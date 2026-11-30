@@ -3,6 +3,9 @@
 		"Build a ship out of ordinary blocks, put a helm on it, christen it with a bottle and sail the whole thing away as one vessel."
 	],
 	"versions": {
+		"1.4.2": [
+			"The ship's lock asks Who has it, as the chest's and the door's do."
+		],
 		"1.4.1": [
 			"A knick-knack set down on deck is tested to stay aboard through sailing and docking.",
 			"The knick-knack test runs with the rest."
