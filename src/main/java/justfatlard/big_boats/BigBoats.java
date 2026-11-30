@@ -144,7 +144,7 @@ public class BigBoats implements ModInitializer {
 			// nothing aimed, and sharing asks who by face rather than for a name.
 			// A Pandorical before 15.17 sends {players} as typed, so there sharing stays a command.
 			java.util.List<justfatlard.pandorical.api.ActionMenuApi.Button> buttons = new java.util.ArrayList<>(java.util.List.of(
-				justfatlard.pandorical.api.ActionMenuApi.Button.runs("minecraft:oak_boat", "Crew", "ship-lock list"),
+				justfatlard.pandorical.api.ActionMenuApi.Button.runs("minecraft:oak_boat", "Who has it", "ship-lock list"),
 				justfatlard.pandorical.api.ActionMenuApi.Button.runs("minecraft:chain", "Lock", "ship-lock lock"),
 				justfatlard.pandorical.api.ActionMenuApi.Button.runs("minecraft:tripwire_hook", "Unlock", "ship-lock unlock")));
 			if (PandoricalVersion.atLeast("15.17.0")) {
