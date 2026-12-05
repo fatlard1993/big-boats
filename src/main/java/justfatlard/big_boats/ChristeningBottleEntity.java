@@ -8,6 +8,11 @@ import justfatlard.big_boats.ship.ShipBlock;
 import justfatlard.big_boats.ship.ShipConfig;
 import justfatlard.big_boats.util.ShipBlockUtils;
 import net.minecraft.ChatFormatting;
+import net.minecraft.network.protocol.game.ClientboundBundlePacket;
+import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -29,7 +34,9 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import org.slf4j.Logger;
@@ -213,6 +220,39 @@ public class ChristeningBottleEntity extends ThrowableItemProjectile {
 		this.discard();
 	}
 
+	/** The most blocks of a hull that sparkle when it is christened; a bigger hull sparkles every so many. */
+	private static final int MOST_SPARKLES = 256;
+
+	/** How near a player has to be to see a sparkle, as vanilla's own particle range. */
+	private static final double SEEN_WITHIN = 32.0;
+
+	/**
+	 * The whole hull sparkling at once, sent to each player as one bundle.
+	 *
+	 * <p>Once a packet per block, which for a big ship was a couple of thousand packets to
+	 * everyone nearby in a single tick. Now at most {@link #MOST_SPARKLES} blocks, spread evenly
+	 * over the hull and each scattering a little wider for the ones it stands in for, so a big
+	 * ship still lights up end to end.
+	 */
+	private static void sparkle(ServerLevel world, BlockPos helmPos, List<ShipBlock> blocks) {
+		if (blocks.isEmpty()) return;
+		int every = Math.max(1, (blocks.size() + MOST_SPARKLES - 1) / MOST_SPARKLES);
+		float spread = (float) Math.min(0.9, 0.3 * Math.sqrt(every));
+		List<Vec3> at = new ArrayList<>();
+		for (int i = 0; i < blocks.size(); i += every) {
+			at.add(Vec3.atCenterOf(blocks.get(i).relativePos().toWorldPos(helmPos)));
+		}
+		for (ServerPlayer player : world.players()) {
+			List<Packet<? super ClientGamePacketListener>> motes = new ArrayList<>();
+			for (Vec3 spot : at) {
+				if (!player.position().closerThan(spot, SEEN_WITHIN)) continue;
+				motes.add(new ClientboundLevelParticlesPacket(ParticleTypes.HAPPY_VILLAGER,
+					false, false, spot.x, spot.y, spot.z, spread, spread, spread, 0F, 3));
+			}
+			if (!motes.isEmpty()) player.connection.send(new ClientboundBundlePacket(motes));
+		}
+	}
+
 	/**
 	 * Called when christening succeeds: converts the structure to a ship entity.
 	 */
@@ -233,14 +273,7 @@ public class ChristeningBottleEntity extends ThrowableItemProjectile {
 			0.5F, 1.2F
 		);
 
-		for (ShipBlock block : result.blocks()) {
-			BlockPos worldPos = block.relativePos().toWorldPos(helmPos);
-			world.sendParticles(
-				ParticleTypes.HAPPY_VILLAGER,
-				worldPos.getX() + 0.5, worldPos.getY() + 0.5, worldPos.getZ() + 0.5,
-				3, 0.3, 0.3, 0.3, 0.0
-			);
-		}
+		sparkle(world, helmPos, result.blocks());
 
 		// Spawn the multi-block ship entity at helm block corner
 		MultiBlockShipEntity ship = new MultiBlockShipEntity(
