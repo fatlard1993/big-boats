@@ -8,6 +8,7 @@
 	"environment": "*",
 	"entrypoints": {
 		"fabric-client-gametest": [
+			"justfatlard.big_boats.gametest.SmokeTest",
 			"justfatlard.big_boats.gametest.LaddersAtSea",
 			"justfatlard.big_boats.gametest.DryHoldAtSea",
 			"justfatlard.big_boats.gametest.DrawnAtSea",
