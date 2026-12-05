@@ -24,9 +24,8 @@ import net.minecraft.world.item.crafting.Recipe;
  * <p>The kit is deliberately not a ship. It is planks, a helm and one bottle:
  * enough to make the idea concrete and not nearly enough to skip the building.
  *
- * <p>The christening bottle is the real gift. It is a heart of the sea and a
- * glass bottle, and a heart of the sea is otherwise a trophy that sits in a
- * chest for the length of a world because vanilla gives it exactly one use.
+ * <p>The christening bottle is the real gift: a ship starts with one, and
+ * nothing in the world says that an empty glass bottle makes the next.
  */
 public final class BoatKitDialogue {
 	private BoatKitDialogue() {}
@@ -80,14 +79,14 @@ public final class BoatKitDialogue {
 		give(player, new ItemStack(BigBoats.HELM_ITEM));
 		give(player, new ItemStack(BigBoats.CHRISTENING_BOTTLE));
 
-		// The recipes are the half worth paying for: neither is discoverable, and
-		// one of them finally answers what a heart of the sea is for.
+		// The recipes are the half worth paying for: the helm's turns up only once
+		// you hold its parts, and nothing hints that a bottle christens anything.
 		player.awardRecipesByKey(List.of(HELM_RECIPE, BOTTLE_RECIPE));
 
 		return DialogueRegistry.Reply.of(
 			"Build the hull like a house, then put the helm where you would stand. "
 			+ "Break the bottle on it and it stops being a building. "
-			+ "The bottle is a heart of the sea in glass - you have been carrying one about for years, I expect.")
+			+ "Any empty bottle will make you another - you have a dozen about you, I expect.")
 			.walkAway("To the water, then.");
 	}
 
