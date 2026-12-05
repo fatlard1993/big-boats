@@ -34,6 +34,7 @@ A Minecraft Fabric mod that lets you build and sail multi-block ships. Build any
 - Ships have **momentum-based physics**; they accelerate and coast
 - **Speed builds on open water**: a ship reaches harbour speed (about 3.6 blocks a second) in a second or so, handy for channels and docks, and keeps gathering speed while W stays held, to about 16 blocks a second after some sixteen seconds of clear water. Let go and it slows back to harbour speed in three or four seconds. Reversing tops out at harbour speed
 - A keel: a ship barely slides sideways, so at speed it turns where it points rather than drifting
+- At the helm the view goes to third person and pulls back with the size of the ship, from 6 blocks to 20; on a cushion it pulls back 4
 - **Collision detection** stops ships at terrain and other ships (breaks through plants, coral and loose rock)
 - Ships **snap to grid** when you dismount for clean docking
 - Anyone standing on the deck is carried along, through the snap to the grid included. On a current Pandorical client you walk the deck you see: your client holds you on it and moves you with it. Mobs and dropped items stand on every block of her, cabins and inner walls included. A client too old to walk structures cannot stand on her at sea; sit on a cushion instead
@@ -63,16 +64,16 @@ Clicking blocks at sea needs Pandorical on the client. Other mods' blocks join i
 
 ## Learning It
 
-The helm turns up in your recipe book as soon as you are holding planks, a stick or an iron ingot, which is the one hint the game gives you on its own. Nothing else points at ships: no ore to find, no structure to stumble on, and no way to guess that a helm turns the hull around it into a boat.
+The helm turns up in your recipe book as soon as you are holding planks, a stick or an iron ingot, and the christening bottle as soon as you hold a glass bottle. Those are the only hints the game gives you on its own. Nothing points at ships: no ore to find, no structure to stumble on, and no way to guess that a helm and a bottle turn the hull around them into a boat.
 
-So with [village-quests](https://github.com/fatlard1993/village-quests) installed, a fisherman who trusts you (50 reputation) will sell you the makings: 32 planks, a helm and a christening bottle for 24 emeralds, and the two recipes to go with them.
+So with [village-quests](https://github.com/fatlard1993/village-quests) installed, a fisherman who trusts you (50 reputation) will sell you the makings: 32 oak planks, a helm and a christening bottle for 24 emeralds, and the two recipes to go with them.
 
 This is a shop rather than a quest, because nothing here needs doing. The kit is deliberately not a ship: enough to make the idea concrete, nowhere near enough to skip the building.
 
 ## Items
 
 ### Christening Bottle
-Thrown item that converts a block structure into a sailable ship entity.
+Thrown item that converts a block structure into a sailable ship entity. Stacks to 16.
 
 **Recipe** (shapeless):
 - 1x Glass Bottle
@@ -135,7 +136,9 @@ Big Boats goes on the server only, and **Pandorical is required there and on eve
 | `/ship-lock unlock` | everyone | Opens it to anyone again |
 | `/ship-lock share <player>` | everyone | Lets someone else sail it |
 | `/ship-lock unshare <player>` | everyone | Takes that back |
-| `/ship-lock list` | everyone | Who owns it, whether it is locked, and who is aboard the crew |
+| `/ship-lock list` | everyone | Who owns it, whether it is locked, and who it is shared with; a locked ship tells only its owner and crew |
+
+Whoever throws the christening bottle owns the ship, and she starts unlocked: anyone can sail her until the owner locks her, and only the owner can lock, unlock or share. On a Pandorical client the same lock is a **Ship** action menu: Who has it, Lock and Unlock, and Share and Unshare, which ask who by face.
 
 ## Known Limitations
 
