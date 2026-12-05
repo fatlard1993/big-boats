@@ -3,7 +3,7 @@
 	"id": "big-boats-justfatlard",
 	"version": "${version}",
 	"name": "Big Boats",
-	"description": "Build multi-block ships from any blocks and sail them with momentum-based physics.",
+	"description": "Ships built of any blocks, christened with a bottle and sailed from the helm",
 	"authors": [
 		"justfatlard"
 	],
