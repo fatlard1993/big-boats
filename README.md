@@ -138,7 +138,7 @@ Big Boats goes on the server only, and **Pandorical is required there and on eve
 | `/ship-lock unshare <player>` | everyone | Takes that back |
 | `/ship-lock list` | everyone | Who owns it, whether it is locked, and who it is shared with; a locked ship tells only its owner and crew |
 
-Whoever throws the christening bottle owns the ship, and she starts unlocked: anyone can sail her until the owner locks her, and only the owner can lock, unlock or share. On a Pandorical client the same lock is a **Ship** action menu: Who has it, Lock and Unlock, and Share and Unshare, which ask who by face.
+Whoever throws the christening bottle owns the ship, and she starts unlocked: anyone can sail her until the owner locks her, and only the owner can lock, unlock or share. Locked, only the owner and those she is shared with can break her blocks or her helm, or have her absorb what she touches when she sets out; making her public opens the helm to everyone, not the hull. On a Pandorical client the same lock is a **Ship** action menu: Who has it, Lock and Unlock, and Share and Unshare, which ask who by face.
 
 ## Known Limitations
 

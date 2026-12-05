@@ -174,6 +174,8 @@ public class MultiBlockShipEntity extends Entity {
 
 
 	private int lastRescanRejectedBlocks = 0;
+	/** Blocks the last rescan found touching her and left ashore, because her pilot may not alter her. */
+	private int lastRescanRefusedBlocks = 0;
 
 	// Hull world positions for ship-to-ship collision, read by other ships'
 	// gatherNearbyShipHullPositions; kept for as long as the pose and the blocks they came from.
@@ -378,6 +380,15 @@ public class MultiBlockShipEntity extends Entity {
 	 * </ul>
 	 */
 	public void undock() {
+		undock(true);
+	}
+
+	/**
+	 * Undocks, adding what she touches only if {@code absorb}: absorbing is altering her, which a
+	 * locked ship lets only her owner and crew do ({@link ShipLock.Use#ALTER}). Somebody sailing a
+	 * public ship sets out with her as she is, and what touched her stays ashore.
+	 */
+	public void undock(boolean absorb) {
 		if (state != ShipState.DOCKED || !(this.level() instanceof ServerLevel world)) {
 			return;
 		}
@@ -386,7 +397,7 @@ public class MultiBlockShipEntity extends Entity {
 		blocksLeftWorld = false;
 
 		try {
-			if (!undockInner(world)) {
+			if (!undockInner(world, absorb)) {
 				// Rescan or validation failed; blocks are still in the world, just abort.
 				state = ShipState.DOCKED;
 				return;
@@ -419,13 +430,13 @@ public class MultiBlockShipEntity extends Entity {
 	 * @return true if undock completed, false if aborted safely (blocks still in world)
 	 * @throws RuntimeException if failure occurs after blocks were removed from world
 	 */
-	private boolean undockInner(ServerLevel world) {
+	private boolean undockInner(ServerLevel world, boolean absorb) {
 		LOGGER.debug("Undocking ship ({} blocks)", blocks.size());
 
 		// Re-detect ship structure to include/remove blocks changed while docked.
 		// If rescan fails, return false; blocks are still in the world, safe to abort.
 		BlockPos helmWorldPos = BlockPos.containing(helmX, this.getY(), helmZ);
-		if (!rescanShipStructure(world, helmWorldPos)) {
+		if (!rescanShipStructure(world, helmWorldPos, absorb)) {
 			LOGGER.warn("Aborting undock — rescan failed, ship structure may be missing");
 			for (Entity p : this.getPassengers()) {
 				if (p instanceof ServerPlayer sp) {
@@ -565,6 +576,21 @@ public class MultiBlockShipEntity extends Entity {
 		return lock == null || lock.permits(player, use);
 	}
 
+	/**
+	 * The locked, moored ship this block is part of, helm included, or null if it is part of none.
+	 * Only a moored ship has blocks in the world to break; at sea they are drawn. Searched as far
+	 * from her helm as christening looks for a ship already standing on a block.
+	 */
+	public static MultiBlockShipEntity lockedDockedAt(Level level, BlockPos pos) {
+		for (MultiBlockShipEntity ship : level.getEntities(
+				EntityTypeTest.forClass(MultiBlockShipEntity.class),
+				new AABB(pos).inflate(ShipConfig.SHIP_OVERLAP_SEARCH_RANGE),
+				candidate -> candidate.lock != null && candidate.isDocked())) {
+			if (pos.equals(ship.getHelmBlockPos()) || ship.docking.getDockedBlockPositions().contains(pos)) return ship;
+		}
+		return null;
+	}
+
 	public ShipState getShipState() {
 		return state;
 	}
@@ -573,7 +599,7 @@ public class MultiBlockShipEntity extends Entity {
 	 * Re-scans the ship structure from the helm position.
 	 * @return true if rescan succeeded, false if detection failed (ship structure may be corrupted)
 	 */
-	private boolean rescanShipStructure(ServerLevel world, BlockPos helmWorldPos) {
+	private boolean rescanShipStructure(ServerLevel world, BlockPos helmWorldPos, boolean absorb) {
 		float yawDegrees = (float) Math.toDegrees(yawRadians);
 		ShipBlockUtils.SnappedRotation snap = ShipBlockUtils.snappedRotation(yawDegrees);
 		int cos = snap.cos();
@@ -663,6 +689,13 @@ public class MultiBlockShipEntity extends Entity {
 				ShipBlock newBlock = new ShipBlock(newRelPos, localState, detectedBlock.blockEntityData());
 				newBlocks.add(newBlock);
 			}
+		}
+
+		// Absorbing alters her: a pilot the lock does not let alter her sails without them.
+		lastRescanRefusedBlocks = 0;
+		if (!absorb && !newBlocks.isEmpty()) {
+			lastRescanRefusedBlocks = newBlocks.size();
+			newBlocks = new ArrayList<>();
 		}
 
 		// Cap absorbed blocks to prevent exceeding MAX_BLOCKS
@@ -805,7 +838,8 @@ public class MultiBlockShipEntity extends Entity {
 				&& this.level() instanceof ServerLevel) {
 			// Grounding already checked in tryMount().
 			int blocksBefore = blocks.size();
-			undock();
+			// A rider that is no player can be asked nothing, so it absorbs only on an unlocked ship.
+			undock(passenger instanceof Player rider ? permits(rider.getUUID(), ShipLock.Use.ALTER) : lock == null);
 			int blocksAfter = blocks.size();
 
 			if (passenger instanceof ServerPlayer player) {
@@ -813,6 +847,11 @@ public class MultiBlockShipEntity extends Entity {
 				if (absorbed > 0) {
 					player.sendSystemMessage(
 						Component.translatable("big-boats.ship.absorbed", absorbed).withStyle(ChatFormatting.GREEN), true);
+				}
+				if (lastRescanRefusedBlocks > 0) {
+					player.sendSystemMessage(
+						Component.translatable("big-boats.ship.absorption_locked", lastRescanRefusedBlocks)
+							.withStyle(ChatFormatting.YELLOW), true);
 				}
 				if (lastRescanRejectedBlocks > 0) {
 					player.sendSystemMessage(

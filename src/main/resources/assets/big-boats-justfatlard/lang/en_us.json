@@ -13,6 +13,7 @@
   "big-boats.ship.lost_contents": "%d container(s) lost contents during docking - items dropped nearby",
   "big-boats.ship.deck_needs_pandorical": "Sit on a cushion to ride: standing on a deck at sea needs the Pandorical client.",
   "big-boats.ship.absorbed": "Absorbed %d new blocks into ship!",
+  "big-boats.ship.absorption_locked": "%d touching blocks left ashore: only her owner and crew can add to this ship",
   "big-boats.ship.absorption_capped": "%d adjacent blocks left behind - helm is rated for %d blocks",
   "big-boats.ship.piloting": "Now piloting ship",
   "big-boats.ship.piloting_named": "Now piloting %s",
