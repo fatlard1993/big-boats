@@ -217,6 +217,18 @@ public class BigBoats implements ModInitializer {
 				? ship.getHold().use(player, new justfatlard.big_boats.util.RelativeBlockPos(pos.x(), pos.y(), pos.z()))
 				: InteractionResult.PASS);
 
+		// A moored ship's blocks are real blocks, and breaking one - or her helm, which disbands
+		// her - alters her: on a locked ship, that is her owner's and her crew's to do.
+		net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> {
+			MultiBlockShipEntity ship = MultiBlockShipEntity.lockedDockedAt(level, pos);
+			if (ship == null || ship.permits(player.getUUID(), justfatlard.big_boats.ship.ShipLock.Use.ALTER)) return true;
+			if (player instanceof ServerPlayer serverPlayer) {
+				serverPlayer.sendSystemMessage(Component.translatable("big-boats.ship.locked", ship.getLock().ownerName())
+					.withStyle(net.minecraft.ChatFormatting.RED), true);
+			}
+			return false;
+		});
+
 		ShipLockCommand.register();
 
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
