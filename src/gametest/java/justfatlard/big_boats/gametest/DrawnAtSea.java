@@ -5,6 +5,7 @@ import justfatlard.big_boats.ship.ShipBlock;
 import justfatlard.pandorical.api.CellsDrawing;
 import justfatlard.pandorical.api.PandoricalApi;
 import justfatlard.pandorical.gametest.Pictures;
+import justfatlard.pandorical.gametest.Smoke;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerConnection;
@@ -31,6 +32,8 @@ public final class DrawnAtSea implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		// A smoke run is the SmokeTest's; this builds a world, so only a full run or a pictures run comes here.
+		if (!Smoke.full() && !Pictures.wanted()) return;
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
 			TestServerContext server = world.getServer();
 			TestServerConnection connection = world.getConnection();
