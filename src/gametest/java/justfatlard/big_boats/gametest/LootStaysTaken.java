@@ -60,7 +60,7 @@ public final class LootStaysTaken implements FabricClientGameTest {
 			// The first chest is looted where it stands, before the ship ever sails.
 			server.runOnServer(s -> {
 				ChestBlockEntity box = (ChestBlockEntity) s.overworld().getBlockEntity(chest);
-				box.unpackLootTable(connection.getServerPlayer());
+				loot(box, connection.getServerPlayer());
 				check(!box.isEmpty(), "the chest held loot to take: the scene is wrong, not the ship");
 				box.clearContent();
 			});
@@ -83,19 +83,40 @@ public final class LootStaysTaken implements FabricClientGameTest {
 					MultiBlockShipEntity ship = ship(s, x, deck, z);
 					BlockPos looted = chestNear(s, ship, chest);
 					ChestBlockEntity box = (ChestBlockEntity) s.overworld().getBlockEntity(looted);
-					box.unpackLootTable(connection.getServerPlayer());
+					loot(box, connection.getServerPlayer());
 					check(box.isEmpty(), "voyage " + v + ": a chest emptied before sailing came back full");
 
 					// The second is opened at sea's end, the first time; from then on it is spent too.
 					BlockPos other = chestNear(s, ship, second);
 					ChestBlockEntity unopened = (ChestBlockEntity) s.overworld().getBlockEntity(other);
-					unopened.unpackLootTable(connection.getServerPlayer());
+					loot(unopened, connection.getServerPlayer());
 					if (v == 1) check(!unopened.isEmpty(), "a chest nobody opened still has its loot after a voyage");
 					else check(unopened.isEmpty(), "voyage 2: a chest emptied after the first voyage came back full");
 					unopened.clearContent();
 				});
 			}
 		}
+	}
+
+	/**
+	 * Vanilla's unpackLootTable, by hand: the loot rolled into the chest and its table cleared. The
+	 * test client always loads Loot Ender, which cancels the real call so the table stays for
+	 * everybody's own copy; that side, at sea, is LocksAndLootAtSea's. This one is the chest a ship
+	 * carries where Loot Ender isn't installed.
+	 */
+	private static void loot(ChestBlockEntity box, net.minecraft.server.level.ServerPlayer player) {
+		ResourceKey<net.minecraft.world.level.storage.loot.LootTable> key = box.getLootTable();
+		if (key == null) return;
+		net.minecraft.server.level.ServerLevel level = (net.minecraft.server.level.ServerLevel) box.getLevel();
+		var table = level.getServer().reloadableRegistries().getLootTable(key);
+		box.setLootTable(null);
+		var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+			.withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN,
+				net.minecraft.world.phys.Vec3.atCenterOf(box.getBlockPos()))
+			.withLuck(player.getLuck())
+			.withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.THIS_ENTITY, player)
+			.create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
+		table.fill(box, params, box.getLootTableSeed());
 	}
 
 	private static MultiBlockShipEntity ship(net.minecraft.server.MinecraftServer s, int x, int y, int z) {
