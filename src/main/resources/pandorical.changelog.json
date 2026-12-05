@@ -3,6 +3,9 @@
 		"Build a ship out of ordinary blocks, put a helm on it, christen it with a bottle and sail the whole thing away as one vessel."
 	],
 	"versions": {
+		"1.4.3": [
+			"The short description says what a ship is made of and how she is launched and sailed, in the house form."
+		],
 		"1.4.2": [
 			"The ship's lock asks Who has it, as the chest's and the door's do."
 		],
