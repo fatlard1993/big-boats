@@ -101,6 +101,21 @@ public class BigBoats implements ModInitializer {
 		Identifier.fromNamespaceAndPath(MOD_ID, "tonnage")
 	);
 
+	/** How much terrain a ship ploughs through. Three levels, and the plain helm below them. */
+	public static final ResourceKey<Enchantment> RAM = ResourceKey.create(
+		Registries.ENCHANTMENT,
+		Identifier.fromNamespaceAndPath(MOD_ID, "ram")
+	);
+
+	/**
+	 * A helm with a breeze rod bound into it, so its pilot can climb and dive. Only a breeze rod
+	 * used on a placed helm grants it; no table, trade or chest does.
+	 */
+	public static final ResourceKey<Enchantment> WINDBORNE = ResourceKey.create(
+		Registries.ENCHANTMENT,
+		Identifier.fromNamespaceAndPath(MOD_ID, "windborne")
+	);
+
 	public static final BlockEntityType<HelmBlockEntity> HELM_BLOCK_ENTITY_TYPE =
 		new BlockEntityType<>(HelmBlockEntity::new, java.util.Set.of(HELM_BLOCK));
 
@@ -140,6 +155,14 @@ public class BigBoats implements ModInitializer {
 				.maxStackSize(16)
 				.hasGlint(true));
 			PandoricalApi.content().registerModAssets(MOD_ID);
+			// The breeze rod on a Windborne helm is drawn with the item's own sprite, which lives in
+			// the items atlas; block models read the blocks atlas, so it is added there. Outside the
+			// mod's namespace, so registerModAssets does not reach it.
+			try (var atlas = BigBoats.class.getResourceAsStream("/assets/minecraft/atlases/blocks.json")) {
+				if (atlas != null) PandoricalApi.content().registerAsset("assets/minecraft/atlases/blocks.json", atlas.readAllBytes());
+			} catch (java.io.IOException e) {
+				LOGGER.warn("Could not read the blocks atlas addition; a Windborne helm's rod will be drawn missing", e);
+			}
 			// The lock as a menu: the ship is the one you are aboard or nearest, so a button needs
 			// nothing aimed, and sharing asks who by face rather than for a name.
 			// A Pandorical before 15.17 sends {players} as typed, so there sharing stays a command.

@@ -84,6 +84,12 @@ public class ShipPhysics {
 		velocityZ = 0;
 	}
 
+	/** Keep this share of her speed: what ploughing through terrain leaves her. */
+	public void scale(double kept) {
+		velocityX *= kept;
+		velocityZ *= kept;
+	}
+
 	public void stopX() {
 		velocityX = 0;
 	}

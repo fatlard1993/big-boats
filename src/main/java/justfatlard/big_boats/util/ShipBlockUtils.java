@@ -7,6 +7,8 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.BaseCoralPlantTypeBlock;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.IceBlock;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.FlowerBlock;
@@ -61,34 +63,50 @@ public final class ShipBlockUtils {
 
 	/**
 	 * Most solid neighbours a block of natural terrain can have and still be knocked loose by a
-	 * hull: a spur of reef, a lone rock on the seabed, the corner of a ledge.
+	 * hull: a spur of reef, a lone rock on the seabed, the corner of a ledge. Each level of Ram on
+	 * the helm allows one more, so Ram III takes any terrain with a face open to the water.
 	 */
 	public static final int LOOSE_AT_MOST_SUPPORTS = 2;
+
+	/** Whether a hull with an unenchanted helm clears this block from its path. */
+	public static boolean isKnockedLooseByShip(BlockGetter world, BlockPos pos, BlockState state) {
+		return isKnockedLooseByShip(world, pos, state, 0);
+	}
 
 	/**
 	 * Whether a sailing hull clears this block from its path rather than stopping at it: coral
 	 * growing on the reef, and natural terrain held on by no more than
-	 * {@link #LOOSE_AT_MOST_SUPPORTS} faces.
+	 * {@link #LOOSE_AT_MOST_SUPPORTS} faces, plus one face for each level of {@code ram}. From
+	 * Ram I a hull also breaks ice and the leaves of a tree, however they are held.
 	 *
 	 * <p>Only natural terrain, because the rule cannot tell a spur of reef from the end of a jetty,
-	 * and a ship should not take out a pier post by bumping it. Kept out of
-	 * {@link #isBreakableByShip}, which also decides what a ship can be built from, so a coral
-	 * fan or a sea pickle on deck is still part of the ship.
+	 * and a ship should not take out a pier post by bumping it. Ram widens what counts as loose,
+	 * never what counts as natural: no level breaks a block somebody built. Leaves count only
+	 * when they grew there, which the game records; plain ice is taken to be the sea's, and
+	 * packed and blue ice, which do not form on water, are left as somebody's road.
+	 *
+	 * <p>Kept out of {@link #isBreakableByShip}, which also decides what a ship can be built from,
+	 * so a coral fan or a sea pickle on deck is still part of the ship.
 	 *
 	 * <p>Support is counted on the world as it stands; a caller breaking several blocks in one
 	 * move should decide all of them before breaking any, or one broken block loosens the next.
 	 */
-	public static boolean isKnockedLooseByShip(BlockGetter world, BlockPos pos, BlockState state) {
+	public static boolean isKnockedLooseByShip(BlockGetter world, BlockPos pos, BlockState state, int ram) {
 		Block block = state.getBlock();
 		if (block instanceof BaseCoralPlantTypeBlock || block instanceof SeaPickleBlock) return true;
+		if (ram > 0 && (block instanceof IceBlock
+				|| block instanceof LeavesBlock && !state.getValue(LeavesBlock.PERSISTENT))) {
+			return true;
+		}
 		if (!isNaturalTerrain(state)) return false;
 
+		int allowed = LOOSE_AT_MOST_SUPPORTS + Math.max(0, ram);
 		int supports = 0;
 		for (Direction side : Direction.values()) {
 			BlockPos neighbourPos = pos.relative(side);
 			// Unloaded reads as air; a neighbour nobody can see is not evidence of a spur.
 			if (world instanceof LevelReader reader && !reader.hasChunkAt(neighbourPos)) {
-				if (++supports > LOOSE_AT_MOST_SUPPORTS) return false;
+				if (++supports > allowed) return false;
 				continue;
 			}
 			BlockState neighbour = world.getBlockState(neighbourPos);
@@ -96,7 +114,7 @@ public final class ShipBlockUtils {
 					|| neighbour.getCollisionShape(world, neighbourPos).isEmpty()) {
 				continue;
 			}
-			if (++supports > LOOSE_AT_MOST_SUPPORTS) return false;
+			if (++supports > allowed) return false;
 		}
 		return true;
 	}

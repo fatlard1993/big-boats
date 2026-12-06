@@ -22,7 +22,8 @@ A Minecraft Fabric mod that lets you build and sail multi-block ships. Build any
 - Craft and place a **Helm block** as your ship's wheel
 - The helm determines the ship's forward direction
 - Right-click the helm to board your ship; right-click it again while piloting to stop and dock
-- Enchant the helm with **Tonnage** to command a bigger ship
+- Enchant the helm with **Tonnage** to command a bigger ship, and **Ram** to plough through more of the sea floor
+- Use a **breeze rod** on a placed helm to make it **Windborne**: her pilot can climb into the air and dive under the sea
 
 ### Christening
 - Craft a **Christening Bottle** to launch your ship
@@ -35,7 +36,7 @@ A Minecraft Fabric mod that lets you build and sail multi-block ships. Build any
 - **Speed builds on open water**: a ship reaches harbour speed (about 3.6 blocks a second) in a second or so, handy for channels and docks, and keeps gathering speed while W stays held, to about 16 blocks a second after some sixteen seconds of clear water. Let go and it slows back to harbour speed in three or four seconds. Reversing tops out at harbour speed
 - A keel: a ship barely slides sideways, so at speed it turns where it points rather than drifting
 - At the helm the view goes to third person and pulls back with the size of the ship, from 6 blocks to 20; on a cushion it pulls back 4
-- **Collision detection** stops ships at terrain and other ships (breaks through plants, coral and loose rock)
+- **Collision detection** stops ships at terrain and other ships (breaks through plants, coral and loose rock; more with **Ram**)
 - Ships **snap to grid** when you dismount for clean docking
 - Anyone standing on the deck is carried along, through the snap to the grid included. On a current Pandorical client you walk the deck you see: your client holds you on it and moves you with it. Mobs and dropped items stand on every block of her, cabins and inner walls included. A client too old to walk structures cannot stand on her at sea; sit on a cushion instead
 - **Coral and loose rock give way**: coral, coral fans and sea pickles are knocked aside like kelp, and natural terrain (coral block, stone, dirt, sand, gravel, clay, sandstone, magma) held on by no more than two faces breaks when the hull hits it, so reefs and shallows can be threaded. Anything more firmly set, or built rather than grown, stops the ship
@@ -103,6 +104,21 @@ An enchantment for the helm, from the enchanting table, books, loot and trades. 
 
 The rating is kept when the helm is placed, and a broken helm drops with its Tonnage. A bottle thrown at a ship too big for its helm is refused, with a message saying so.
 
+### Ram
+An enchantment for the helm, from the same places as Tonnage. A hull always breaks plants, coral, and natural rock, sand or earth held on by two faces or fewer: a spur of reef, a lone rock. Each level of Ram lets one more face hold and the block still gives:
+
+| Helm | Knocks loose |
+|------|--------------|
+| Plain | coral, and terrain held on 2 faces or fewer |
+| Ram I | terrain held on 3 faces, and ice and wild leaves however they are held: an icebreaker |
+| Ram II | terrain held on 4 faces: through ridges and ledges |
+| Ram III | terrain held on 5 faces: anything with a face open to the water, so she can bore into a cliff |
+
+Every block of terrain she knocks loose costs speed by its hardness: a rock of sand is barely felt, a cliff of stone brings her to a crawl, and deepslate slower still. At most 12 go in one move. No level breaks a block somebody built, ores, packed or blue ice, or leaves that were placed. Turning never breaks anything, so she cannot swing her hull into a cliff. Ice broken over water goes back to water.
+
+### Windborne
+Use a **breeze rod** on a placed helm, moored ship or not, and the rod binds into it, standing out of the pedestal like a lever, at sea as well as moored, and on the helm item once it is broken. Her pilot then climbs with **jump** and dives with **sprint**, about three blocks a second, and she keeps whatever height she is left at. She can moor in the sky or on the seabed. Under the sea she keeps the water out of everything her sides enclose, up to her highest block, so whoever is aboard breathes. The helm shows Windborne on its tooltip and keeps it when broken. Nothing else grants it.
+
 ## Controls
 
 | Key | Action |
@@ -112,6 +128,8 @@ The rating is kept when the helm is placed, and a broken helm drops with its Ton
 | A | Rotate left |
 | D | Rotate right |
 | Shift | Dismount (docks the ship) |
+| Space | Climb (Windborne helm) |
+| Sprint | Dive (Windborne helm) |
 
 ## Technical Details
 

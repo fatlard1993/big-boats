@@ -1,6 +1,20 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "big-boats-justfatlard:item/helm"
+    "type": "minecraft:select",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "cases": [
+      {
+        "when": "windborne",
+        "model": {
+          "type": "minecraft:model",
+          "model": "big-boats-justfatlard:item/helm_windborne"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "big-boats-justfatlard:item/helm"
+    }
   }
 }

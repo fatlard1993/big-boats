@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "big-boats-justfatlard:tonnage"
+    "big-boats-justfatlard:tonnage",
+    "big-boats-justfatlard:ram"
   ]
 }

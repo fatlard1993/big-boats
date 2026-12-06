@@ -1,0 +1,76 @@
+{
+  "textures": {
+    "rod": "big-boats-justfatlard:block/breeze_rod",
+    "base": "minecraft:block/dark_oak_log",
+    "particle": "minecraft:block/dark_oak_planks"
+  },
+  "elements": [
+    {
+      "name": "rod_socket",
+      "from": [
+        10,
+        3,
+        7
+      ],
+      "to": [
+        11,
+        6,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#base"
+        },
+        "east": {
+          "texture": "#base"
+        },
+        "south": {
+          "texture": "#base"
+        },
+        "west": {
+          "texture": "#base"
+        },
+        "up": {
+          "texture": "#base"
+        },
+        "down": {
+          "texture": "#base"
+        }
+      }
+    },
+    {
+      "name": "breeze_rod",
+      "from": [
+        8,
+        1.5,
+        8
+      ],
+      "to": [
+        20,
+        13.5,
+        8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ],
+          "texture": "#rod"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#rod"
+        }
+      },
+      "shade": false
+    }
+  ]
+}

@@ -23,6 +23,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -129,8 +130,18 @@ public class MultiBlockShipEntity extends Entity {
 	 */
 	private volatile int capacity = ShipConfig.MAX_BLOCKS;
 
+	/** Her helm's Ram level: how much terrain she ploughs through. Read off the helm as she casts off. */
+	private volatile int ram;
+
+	/** Whether her helm is Windborne, so her pilot can climb and dive. Read off the helm as she casts off. */
+	private volatile boolean windborne;
+
+	/** The block her helm stood in when the dry hold was last measured; it is measured again when she leaves it. */
+	private int dryMeasuredAtY = Integer.MIN_VALUE;
+
 	/**
-	 * The height this ship keeps, set once at christening and never tracked to anything.
+	 * The height this ship keeps, set at christening and moved only by the pilot of a Windborne
+	 * helm; never tracked to anything.
 	 *
 	 * <p>The NBT key is {@code target_y}, which does not match the field name; it is what existing
 	 * saves are written with and renaming it would strand every ship already afloat.
@@ -459,6 +470,10 @@ public class MultiBlockShipEntity extends Entity {
 				blocks.get(i).relativePos(), helmX, this.getY(), helmZ, snap.cos(), snap.sin());
 			posToBlockIndex.put(worldPos, i);
 		}
+
+		// Her helm's ratings, while it is still a block: a breeze rod or a new helm set on her
+		// while she lay moored counts from this voyage, not her next christening.
+		readHelm(world, helmWorldPos);
 
 		// Capture decorations, snapshot block entities, remove blocks from world
 		replaceBlocks(docking.removeBlocks(world, blocks, helmX, this.getY(), helmZ, snap, posToBlockIndex, seats));
@@ -861,6 +876,10 @@ public class MultiBlockShipEntity extends Entity {
 				Component pilotMessage = hasShipName()
 					? Component.translatable("big-boats.ship.piloting_named", shipName).withStyle(ChatFormatting.GOLD)
 					: Component.translatable("big-boats.ship.piloting").withStyle(ChatFormatting.GOLD);
+				if (windborne) {
+					pilotMessage = pilotMessage.copy().append(
+						Component.translatable("big-boats.ship.windborne_controls").withStyle(ChatFormatting.AQUA));
+				}
 				player.sendSystemMessage(pilotMessage, true);
 
 				applyPilotingCameraHints(player);
@@ -924,6 +943,7 @@ public class MultiBlockShipEntity extends Entity {
 		if (current.isEmpty()) return;
 		ShipPose pose = pose();
 		int helmY = net.minecraft.util.Mth.floor(this.getY());
+		dryMeasuredAtY = helmY;
 
 		// Her footprint in the world: each block's centre turned, and half a cell's diagonal round it.
 		double minX = Double.MAX_VALUE, minZ = Double.MAX_VALUE, maxX = -Double.MAX_VALUE, maxZ = -Double.MAX_VALUE;
@@ -1024,6 +1044,7 @@ public class MultiBlockShipEntity extends Entity {
 			yVelocity = Math.max(-ShipConfig.HOLD_MAX_Y_SPEED, Math.min(ShipConfig.HOLD_MAX_Y_SPEED, yVelocity));
 		}
 
+		boolean climbing = false;
 		ServerPlayer controller = null;
 		if (this.isVehicle() && this.getFirstPassenger() instanceof ServerPlayer passenger) {
 			controller = passenger;
@@ -1060,6 +1081,15 @@ public class MultiBlockShipEntity extends Entity {
 
 			// W/S applies acceleration
 			physics.applyAcceleration(forward, helmFacing, yawRadians);
+
+			// Jump climbs and sprint dives, as on a happy ghast; sneak is already the way off.
+			if (windborne) {
+				int climb = (input.jump() ? 1 : 0) - (input.sprint() ? 1 : 0);
+				if (climb != 0) {
+					yVelocity = climbWithinWorld(climb * ShipConfig.CLIMB_SPEED);
+					climbing = true;
+				}
+			}
 		}
 
 		physics.applyDrag(helmFacing, yawRadians);
@@ -1077,31 +1107,43 @@ public class MultiBlockShipEntity extends Entity {
 
 		if (velX != 0 && Math.abs(helmX + velX) < worldLimit) {
 			ShipPose movedPose = new ShipPose(helmX + velX, this.getY(), helmZ, yawRadians);
-			if (!collision.checkMoveBlocked(this.level(), movedPose, otherShipHullPositions)) {
+			ShipCollision.Move move = collision.checkMove(this.level(), movedPose, otherShipHullPositions, ram);
+			if (!move.blocked()) {
 				helmX += velX;
 			} else {
 				physics.stopX();
 			}
+			physics.scale(move.speedKept());
 		} else if (velX != 0) {
 			physics.stopX();
 		}
 
 		if (velZ != 0 && Math.abs(helmZ + velZ) < worldLimit) {
 			ShipPose movedPose = new ShipPose(helmX, this.getY(), helmZ + velZ, yawRadians);
-			if (!collision.checkMoveBlocked(this.level(), movedPose, otherShipHullPositions)) {
+			ShipCollision.Move move = collision.checkMove(this.level(), movedPose, otherShipHullPositions, ram);
+			if (!move.blocked()) {
 				helmZ += velZ;
 			} else {
 				physics.stopZ();
 			}
+			physics.scale(move.speedKept());
 		} else if (velZ != 0) {
 			physics.stopZ();
 		}
 
 		if (yVelocity != 0) {
 			ShipPose movedPose = new ShipPose(helmX, this.getY() + yVelocity, helmZ, yawRadians);
-			if (!collision.checkMoveBlocked(this.level(), movedPose, otherShipHullPositions)) {
-				newY += yVelocity;
+			// Slowed, not just stopped, by what she ploughs through: a dive into the seabed on Ram
+			// grinds down through it rather than boring a shaft at full speed.
+			ShipCollision.Move move = collision.checkMove(this.level(), movedPose, otherShipHullPositions, ram);
+			if (!move.blocked()) {
+				newY += yVelocity * move.speedKept();
 			}
+		}
+		if (climbing) {
+			// Wherever the climb got her is the height she now keeps; held further on, a climb
+			// stopped by the seabed would leave her straining at it after the key came up.
+			heldY = newY;
 		}
 
 		// Anchor the entity at the passenger seat with setPos, never move(): swept collision
@@ -1111,6 +1153,13 @@ public class MultiBlockShipEntity extends Entity {
 		Vec3 seatWorld = computeSeatWorldPos();
 		this.setDeltaMovement(seatWorld.x - this.getX(), newY - this.getY(), seatWorld.z - this.getZ());
 		this.setPos(seatWorld.x, newY, seatWorld.z);
+
+		// The waterline is measured with her height fixed; a Windborne ship that has climbed or
+		// dived into another block is measured again, so her hold is dry under the sea and not
+		// kept dry in the open air.
+		if (Mth.floor(newY) != dryMeasuredAtY && this.level() instanceof ServerLevel dryWorld) {
+			refreshDry(dryWorld);
+		}
 
 		// Sync structure pose: pushed every tick while sailing (Pandorical's client-side
 		// interpolation expects a steady stream; see StructureManager's docs).
@@ -1222,6 +1271,8 @@ public class MultiBlockShipEntity extends Entity {
 		this.helmFacing = loaded.getAxis().isHorizontal() ? loaded : Direction.NORTH;
 
 		this.capacity = view.getIntOr("capacity", ShipConfig.MAX_BLOCKS);
+		this.ram = view.getIntOr("ram", 0);
+		this.windborne = view.getBooleanOr("windborne", false);
 		this.heldY = view.getDoubleOr("target_y", this.getY());
 
 		float savedYawDegrees = view.getFloatOr("ship_yaw", 0f);
@@ -1287,6 +1338,8 @@ public class MultiBlockShipEntity extends Entity {
 		// backward compatibility. readAdditionalSaveData bounds-checks and guards horizontals.
 		view.putInt("helm_facing", helmFacing.ordinal());
 		view.putInt("capacity", capacity);
+		view.putInt("ram", ram);
+		view.putBoolean("windborne", windborne);
 		view.putDouble("target_y", heldY);
 		view.putFloat("ship_yaw", (float) Math.toDegrees(yawRadians));
 		view.putDouble("helm_x", helmX);
@@ -1421,6 +1474,36 @@ public class MultiBlockShipEntity extends Entity {
 	public double getHelmX() { return helmX; }
 	public double getHelmZ() { return helmZ; }
 	public float getYawRadians() { return yawRadians; }
+
+	/**
+	 * Take her Ram and Windborne ratings off the helm standing here. Anything that is not a helm
+	 * rates her as a plain one.
+	 */
+	public void readHelm(Level world, BlockPos helmPos) {
+		BlockState helm = world.getBlockState(helmPos);
+		this.ram = world.getBlockEntity(helmPos) instanceof justfatlard.big_boats.block.HelmBlockEntity rated
+			? rated.getRam() : 0;
+		this.windborne = helm.getBlock() instanceof HelmBlock && helm.getValue(HelmBlock.WINDBORNE);
+	}
+
+	public int getRam() { return ram; }
+	public boolean isWindborne() { return windborne; }
+
+	/**
+	 * Clip a climb so no block of her leaves the height the world builds in: she has to come back
+	 * down to dock, and a block placed past the top of the world is a block lost.
+	 */
+	private double climbWithinWorld(double climb) {
+		int lowest = Integer.MAX_VALUE, highest = Integer.MIN_VALUE;
+		for (ShipBlock block : blocks) {
+			lowest = Math.min(lowest, block.relativePos().y());
+			highest = Math.max(highest, block.relativePos().y());
+		}
+		double floor = this.level().getMinY() - lowest;
+		double ceiling = this.level().getMaxY() - highest;
+		double target = Math.max(floor, Math.min(ceiling, this.getY() + climb));
+		return Math.max(-Math.abs(climb), Math.min(Math.abs(climb), target - this.getY()));
+	}
 
 	/** Set from the helm's Tonnage rating when the ship is christened. */
 	public void setCapacity(int capacity) {

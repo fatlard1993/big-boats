@@ -1,0 +1,9 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:item/breeze_rod",
+      "sprite": "big-boats-justfatlard:block/breeze_rod"
+    }
+  ]
+}

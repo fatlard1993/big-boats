@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.IceBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import it.unimi.dsi.fastutil.longs.LongIterator;
@@ -144,23 +145,38 @@ public class ShipCollision {
 	}
 
 	/**
+	 * What a move found: whether something stopped it, and how much of her speed she kept
+	 * through what she knocked loose on the way.
+	 */
+	public record Move(boolean blocked, double speedKept) {
+		static final Move CLEAR = new Move(false, 1);
+	}
+
+	/**
 	 * Checks if moving the ship would collide with world terrain or another ship. Fragile blocks
 	 * (plants, kelp, cobwebs, etc.) and loose terrain ({@link ShipBlockUtils#isKnockedLooseByShip})
 	 * are broken and dropped instead of blocking movement, whether or not something else stops it.
 	 *
+	 * <p>Terrain knocked loose costs speed by how hard it is ({@link ShipConfig#RAM_DRAG}), so a
+	 * spur of sand is barely felt and a hull boring into a cliff on Ram III grinds to a crawl.
+	 * At most {@link ShipConfig#RAM_MOST_PER_MOVE} terrain blocks go in one move; past that the
+	 * move is held up while she works through them.
+	 *
+	 * @param ram the helm's Ram level, 0 for none
 	 * @param otherShipPositions Combined hull positions of all nearby ships
-	 * @return true if collision detected (movement blocked), false if path is clear
 	 */
-	public boolean checkMoveBlocked(Level world, ShipPose movedPose, LongSet otherShipPositions) {
+	public Move checkMove(Level world, ShipPose movedPose, LongSet otherShipPositions, int ram) {
 		LongSet positionsToCheck = gatherCollisionPositions(movedPose);
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 		List<BlockPos> toBreak = new ArrayList<>();
 		boolean blocked = false;
+		int rammed = 0;
+		double speedKept = 1;
 
 		for (LongIterator it = positionsToCheck.iterator(); it.hasNext(); ) {
 			pos.set(it.nextLong());
 			if (!world.isLoaded(pos)) {
-				return true;
+				return new Move(true, 1);
 			}
 
 			BlockState worldBlock = world.getBlockState(pos);
@@ -172,9 +188,19 @@ public class ShipCollision {
 				continue;
 			}
 
-			if (ShipBlockUtils.isBreakableByShip(worldBlock)
-					|| ShipBlockUtils.isKnockedLooseByShip(world, pos, worldBlock)) {
+			if (ShipBlockUtils.isBreakableByShip(worldBlock)) {
 				toBreak.add(pos.immutable());
+				continue;
+			}
+
+			if (ShipBlockUtils.isKnockedLooseByShip(world, pos, worldBlock, ram)) {
+				if (rammed >= ShipConfig.RAM_MOST_PER_MOVE) {
+					blocked = true;
+					continue;
+				}
+				rammed++;
+				toBreak.add(pos.immutable());
+				speedKept *= Math.max(0, 1 - ShipConfig.RAM_DRAG * Math.max(0, worldBlock.getDestroySpeed(world, pos)));
 				continue;
 			}
 
@@ -184,9 +210,27 @@ public class ShipCollision {
 		// Broken only once every block has been judged against the world as it was, so knocking
 		// one loose cannot loosen the next in the same move and let a hull chew through a reef.
 		if (world instanceof ServerLevel) {
-			for (BlockPos broken : toBreak) world.destroyBlock(broken, true, null, 512);
+			for (BlockPos broken : toBreak) breakInPath(world, broken);
 		}
-		return blocked || overlapsShips(positionsToCheck, otherShipPositions);
+		boolean stopped = blocked || overlapsShips(positionsToCheck, otherShipPositions);
+		return stopped || speedKept < 1 ? new Move(stopped, Math.max(ShipConfig.RAM_LEAST_KEPT, speedKept)) : Move.CLEAR;
+	}
+
+	/** A move with an unenchanted helm: true if it is stopped. */
+	public boolean checkMoveBlocked(Level world, ShipPose movedPose, LongSet otherShipPositions) {
+		return checkMove(world, movedPose, otherShipPositions, 0).blocked();
+	}
+
+	/**
+	 * Break a block in her path. Ice over water goes back to water, as ice broken by hand does,
+	 * or an icebreaker would leave a dry trench behind her across a frozen sea.
+	 */
+	private static void breakInPath(Level world, BlockPos pos) {
+		boolean ice = world.getBlockState(pos).getBlock() instanceof IceBlock;
+		world.destroyBlock(pos, true, null, 512);
+		if (!ice) return;
+		BlockState below = world.getBlockState(pos.below());
+		if (below.isSolid() || below.liquid()) world.setBlockAndUpdate(pos, IceBlock.meltsInto());
 	}
 
 	/**
@@ -196,6 +240,9 @@ public class ShipCollision {
 	 * turn neither stops for them nor destroys them, so a ship turning through kelp leaves the
 	 * kelp standing inside its hull until it next moves. Worth knowing before changing it - the
 	 * alternative is a turn that shears a garden while standing still.
+	 *
+	 * <p>Judged without the helm's Ram: passing over everything Ram III would break would let a
+	 * ship turn her hull into a cliff face she never broke.
 	 *
 	 * @return true if something solid is in the way, false if the turn is clear
 	 */
