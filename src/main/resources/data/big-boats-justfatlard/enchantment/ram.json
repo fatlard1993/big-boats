@@ -1,0 +1,20 @@
+{
+  "description": {
+    "translate": "enchantment.big-boats-justfatlard.ram"
+  },
+  "supported_items": "#big-boats-justfatlard:enchantable/helm",
+  "primary_items": "#big-boats-justfatlard:enchantable/helm",
+  "weight": 5,
+  "max_level": 3,
+  "anvil_cost": 4,
+  "min_cost": {
+    "base": 10,
+    "per_level_above_first": 10
+  },
+  "max_cost": {
+    "base": 30,
+    "per_level_above_first": 10
+  },
+  "slots": ["any"],
+  "effects": {}
+}

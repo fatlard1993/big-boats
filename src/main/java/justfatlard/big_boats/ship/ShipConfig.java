@@ -150,6 +150,28 @@ public final class ShipConfig {
 	// Maximum Y velocity in blocks/tick. Prevents jarring vertical jumps.
 	public static final double HOLD_MAX_Y_SPEED = 0.1;
 
+	/**
+	 * How fast a Windborne helm climbs or dives while its pilot holds jump or sprint, in blocks a
+	 * tick: a little quicker than she eases back to her held height, so the key is felt at once.
+	 */
+	public static final double CLIMB_SPEED = 0.15;
+
+	/**
+	 * Speed lost to each block of terrain a hull knocks loose, per point of the block's hardness:
+	 * sand (0.5) keeps 95%, stone (1.5) 85%, deepslate (3) 70%.
+	 */
+	public static final double RAM_DRAG = 0.1;
+
+	/** The least of her speed one move can keep, however much she ploughs through at once. */
+	public static final double RAM_LEAST_KEPT = 0.25;
+
+	/**
+	 * Most terrain blocks one move knocks loose. A broad hull meeting a cliff face on Ram III
+	 * would otherwise break the whole face in one tick and bury the sea in drops; past this she
+	 * is held up a tick while she works through it.
+	 */
+	public static final int RAM_MOST_PER_MOVE = 12;
+
 	// --- Entity tracking ---
 
 	// Tracking range in chunks. 32 ensures large ships remain visible at distance.

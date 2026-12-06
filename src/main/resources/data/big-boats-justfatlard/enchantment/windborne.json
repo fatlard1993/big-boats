@@ -1,0 +1,19 @@
+{
+  "description": {
+    "translate": "enchantment.big-boats-justfatlard.windborne"
+  },
+  "supported_items": "#big-boats-justfatlard:enchantable/helm",
+  "weight": 1,
+  "max_level": 1,
+  "anvil_cost": 8,
+  "min_cost": {
+    "base": 25,
+    "per_level_above_first": 0
+  },
+  "max_cost": {
+    "base": 50,
+    "per_level_above_first": 0
+  },
+  "slots": ["any"],
+  "effects": {}
+}

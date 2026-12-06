@@ -1,8 +1,80 @@
 {
-  "variants": {
-    "facing=north": {"model": "big-boats-justfatlard:block/helm", "y": 0},
-    "facing=south": {"model": "big-boats-justfatlard:block/helm", "y": 180},
-    "facing=west": {"model": "big-boats-justfatlard:block/helm", "y": 270},
-    "facing=east": {"model": "big-boats-justfatlard:block/helm", "y": 90}
-  }
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "big-boats-justfatlard:block/helm",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "big-boats-justfatlard:block/helm",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "big-boats-justfatlard:block/helm",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "big-boats-justfatlard:block/helm",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "windborne": "true"
+      },
+      "apply": {
+        "model": "big-boats-justfatlard:block/helm_breeze_rod",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "windborne": "true"
+      },
+      "apply": {
+        "model": "big-boats-justfatlard:block/helm_breeze_rod",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "windborne": "true"
+      },
+      "apply": {
+        "model": "big-boats-justfatlard:block/helm_breeze_rod",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "windborne": "true"
+      },
+      "apply": {
+        "model": "big-boats-justfatlard:block/helm_breeze_rod",
+        "y": 90
+      }
+    }
+  ]
 }

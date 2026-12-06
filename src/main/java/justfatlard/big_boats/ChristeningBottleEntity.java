@@ -285,6 +285,7 @@ public class ChristeningBottleEntity extends ThrowableItemProjectile {
 			helmFacing
 		);
 		ship.setCapacity(justfatlard.big_boats.block.HelmBlock.capacityAt(world, helmPos));
+		ship.readHelm(world, helmPos);
 		if (this.getOwner() instanceof ServerPlayer christener) {
 			// Owned from the first moment, and unlocked until its owner says otherwise: the lock
 			// has somebody to belong to without changing who can sail it.

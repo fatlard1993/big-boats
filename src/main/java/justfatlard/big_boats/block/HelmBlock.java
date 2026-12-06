@@ -11,6 +11,7 @@ import justfatlard.big_boats.ship.ShipConfig;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -51,14 +52,62 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class HelmBlock extends HorizontalDirectionalBlock implements EntityBlock {
 	private static final VoxelShape OUTLINE_SHAPE = Block.box(2, 0, 2, 14, 16, 14);
 
+	/**
+	 * A breeze rod bound into the helm, drawn as a lever standing out of its pedestal. In the
+	 * state rather than the block entity because it is seen, and a ship carries her blocks' states
+	 * to sea, so the rod is drawn on the helm under way as well as moored.
+	 */
+	/** The custom model data string a Windborne helm item is drawn with its rod by. */
+	public static final String WINDBORNE_MODEL = "windborne";
+
+	public static final net.minecraft.world.level.block.state.properties.BooleanProperty WINDBORNE =
+		net.minecraft.world.level.block.state.properties.BooleanProperty.create("windborne");
+
 	public HelmBlock(Properties settings) {
 		super(settings);
-		this.registerDefaultState(this.getStateDefinition().any().setValue(FACING, Direction.NORTH));
+		this.registerDefaultState(this.getStateDefinition().any().setValue(FACING, Direction.NORTH).setValue(WINDBORNE, false));
 	}
 
 	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-		builder.add(FACING);
+		builder.add(FACING, WINDBORNE);
+	}
+
+	/**
+	 * A breeze rod used on the helm binds into it and makes it Windborne: her pilot can climb into
+	 * the air and dive under the sea. Spent like any ingredient, once; a helm already Windborne
+	 * takes the click as an ordinary one and is boarded.
+	 *
+	 * <p>Recorded on the helm item as the Windborne enchantment, which nothing else grants, so it
+	 * shows on the tooltip and comes back with the helm when it is broken.
+	 */
+	@Override
+	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos,
+			Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
+		if (!stack.is(net.minecraft.world.item.Items.BREEZE_ROD) || state.getValue(WINDBORNE)) {
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
+		}
+		if (!(world instanceof ServerLevel serverWorld) || !(player instanceof ServerPlayer serverPlayer)) {
+			return InteractionResult.SUCCESS;
+		}
+
+		MultiBlockShipEntity locked = MultiBlockShipEntity.lockedDockedAt(world, pos);
+		if (locked != null && !locked.permits(player.getUUID(), justfatlard.big_boats.ship.ShipLock.Use.ALTER)) {
+			serverPlayer.sendSystemMessage(net.minecraft.network.chat.Component
+				.translatable("big-boats.ship.locked", locked.getLock().ownerName())
+				.withStyle(net.minecraft.ChatFormatting.RED), true);
+			return InteractionResult.FAIL;
+		}
+
+		world.setBlock(pos, state.setValue(WINDBORNE, true), Block.UPDATE_ALL);
+		stack.consume(1, player);
+		serverWorld.playSound(null, pos, net.minecraft.sounds.SoundEvents.BREEZE_WIND_CHARGE_BURST.value(),
+			net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 1.0F);
+		serverWorld.sendParticles(net.minecraft.core.particles.ParticleTypes.GUST,
+			pos.getX() + 0.5, pos.getY() + 0.6, pos.getZ() + 0.5, 1, 0, 0, 0, 0);
+		serverPlayer.sendSystemMessage(net.minecraft.network.chat.Component
+			.translatable("big-boats.helm.windborne").withStyle(net.minecraft.ChatFormatting.AQUA), true);
+		return InteractionResult.SUCCESS;
 	}
 
 	@Override
@@ -116,7 +165,7 @@ public class HelmBlock extends HorizontalDirectionalBlock implements EntityBlock
 	}
 
 	/**
-	 * Carry the helm's Tonnage rating from the item onto the block.
+	 * Carry the helm's enchantments - Tonnage, Ram, Windborne - from the item onto the block.
 	 *
 	 * <p>This is the one moment the two exist together. After it the stack is gone, and a block
 	 * that did not take a note here has no way to find out later what it was rated for.
@@ -128,47 +177,64 @@ public class HelmBlock extends HorizontalDirectionalBlock implements EntityBlock
 
 		if (world.getBlockEntity(pos) instanceof HelmBlockEntity helm) {
 			helm.setTonnage(tonnageOf(stack, world));
+			helm.setRam(levelOf(stack, world, BigBoats.RAM));
 		}
 	}
 
 	/**
-	 * Give the rating back when the helm comes up.
+	 * Give the ratings back when the helm comes up.
 	 *
-	 * <p>Otherwise enchanting a helm would be a one-way trade: place it once and the Tonnage is
-	 * spent, because the block drops the plain item its loot table names and the enchantment is
-	 * simply gone. Breaking your own helm to move it is an ordinary thing to do.
+	 * <p>Otherwise enchanting a helm would be a one-way trade: place it once and the enchantments
+	 * are spent, because the block drops the plain item its loot table names and they are simply
+	 * gone. Breaking your own helm to move it is an ordinary thing to do.
 	 */
 	@Override
 	protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
 		List<ItemStack> drops = super.getDrops(state, params);
 
-		if (!(params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof HelmBlockEntity helm)
-				|| helm.getTonnage() <= 0) {
+		if (!(params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof HelmBlockEntity helm)) {
 			return drops;
 		}
 
-		Holder<Enchantment> tonnage = tonnageHolder(params.getLevel());
-		if (tonnage == null) return drops;
-
 		for (ItemStack drop : drops) {
-			if (drop.is(BigBoats.HELM_ITEM)) drop.enchant(tonnage, helm.getTonnage());
+			if (!drop.is(BigBoats.HELM_ITEM)) continue;
+			enchant(drop, params.getLevel(), BigBoats.TONNAGE, helm.getTonnage());
+			enchant(drop, params.getLevel(), BigBoats.RAM, helm.getRam());
+			enchant(drop, params.getLevel(), BigBoats.WINDBORNE, state.getValue(WINDBORNE) ? 1 : 0);
+			if (state.getValue(WINDBORNE)) {
+				// What the item model reads to draw the rod: a model can test this component, and
+				// cannot ask which enchantments a stack carries.
+				drop.set(DataComponents.CUSTOM_MODEL_DATA, new net.minecraft.world.item.component.CustomModelData(
+					List.of(), List.of(), List.of(WINDBORNE_MODEL), List.of()));
+			}
 		}
 		return drops;
 	}
 
-	/** The Tonnage level on a helm stack, or 0 when it carries none. */
-	public static int tonnageOf(ItemStack stack, Level world) {
-		Holder<Enchantment> tonnage = tonnageHolder(world);
-		if (tonnage == null) return 0;
-
-		return stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY)
-			.getLevel(tonnage);
+	private static void enchant(ItemStack stack, Level world, ResourceKey<Enchantment> key, int level) {
+		if (level <= 0) return;
+		Holder<Enchantment> holder = holder(world, key);
+		if (holder != null) stack.enchant(holder, level);
 	}
 
-	private static Holder<Enchantment> tonnageHolder(Level world) {
+	/** The Tonnage level on a helm stack, or 0 when it carries none. */
+	public static int tonnageOf(ItemStack stack, Level world) {
+		return levelOf(stack, world, BigBoats.TONNAGE);
+	}
+
+	/** The level of one of the helm's enchantments on a stack, or 0 when it carries none. */
+	public static int levelOf(ItemStack stack, Level world, ResourceKey<Enchantment> key) {
+		Holder<Enchantment> holder = holder(world, key);
+		if (holder == null) return 0;
+
+		return stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY)
+			.getLevel(holder);
+	}
+
+	private static Holder<Enchantment> holder(Level world, ResourceKey<Enchantment> key) {
 		return world.registryAccess()
 			.lookupOrThrow(Registries.ENCHANTMENT)
-			.get(BigBoats.TONNAGE)
+			.get(key)
 			.orElse(null);
 	}
 
@@ -182,7 +248,8 @@ public class HelmBlock extends HorizontalDirectionalBlock implements EntityBlock
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext ctx) {
 		Direction facing = ctx.getPlayer() != null ? ctx.getPlayer().getDirection().getOpposite() : Direction.NORTH;
-		return defaultBlockState().setValue(FACING, facing);
+		return defaultBlockState().setValue(FACING, facing)
+			.setValue(WINDBORNE, levelOf(ctx.getItemInHand(), ctx.getLevel(), BigBoats.WINDBORNE) > 0);
 	}
 
 	@Override
