@@ -3,6 +3,13 @@
 		"Build a ship out of ordinary blocks, put a helm on it, christen it with a bottle and sail the whole thing away as one vessel."
 	],
 	"versions": {
+		"1.4.4": [
+			"Only a locked ship's owner and crew can break her blocks or helm, or have her absorb what she touches.",
+			"The fisherman says any empty bottle makes another christening bottle, as the recipe has it, instead of a heart of the sea in glass.",
+			"Builds against Fabric API 0.168.0 and Loader 0.20.1, the suite's pin.",
+			"The build names a missing village-quests, chest-utils or knick-knacks checkout instead of failing on a missing package, and warns when loot-ender is absent from the tests.",
+			"Christening a big ship sparkles it end to end in one bundle to each player, at most 256 blocks of it, rather than a packet for every block."
+		],
 		"1.4.3": [
 			"The short description says what a ship is made of and how she is launched and sailed, in the house form."
 		],
