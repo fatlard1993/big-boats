@@ -1,5 +1,6 @@
 {
   "demo": {
+    "guide": { "name": "Old Salt", "disguise": "minecraft:villager" },
     "name": "Big Boats",
     "icon": "big-boats-justfatlard:helm",
     "about": [
