@@ -74,7 +74,7 @@ public final class WindAndRam implements FabricClientGameTest {
 				check(player.getMainHandItem().getCount() == 1, "a Windborne helm does not take a second rod");
 
 				useRod(level, player, spare);
-				var drops = Block.getDrops(level.getBlockState(spare), level, spare, level.getBlockEntity(spare));
+				var drops = Block.getDrops(level.getBlockState(spare), level, spare, level.getBlockEntity(spare), null, net.minecraft.world.item.ItemStack.EMPTY);
 				check(!drops.isEmpty() && HelmBlock.levelOf(drops.get(0), level, BigBoats.WINDBORNE) == 1,
 					"a broken Windborne helm drops as Windborne");
 				var model = drops.get(0).get(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA);
@@ -128,7 +128,7 @@ public final class WindAndRam implements FabricClientGameTest {
 			server.runOnServer(s -> {
 				var level = s.overworld();
 				var player = connection.getServerPlayer();
-				var drop = Block.getDrops(level.getBlockState(spare), level, spare, level.getBlockEntity(spare)).get(0);
+				var drop = Block.getDrops(level.getBlockState(spare), level, spare, level.getBlockEntity(spare), null, net.minecraft.world.item.ItemStack.EMPTY).get(0);
 				player.setItemInHand(InteractionHand.MAIN_HAND, drop);
 				// A plain helm beside it, so the frame shows what the rod adds.
 				player.getInventory().setItem(1, new ItemStack(BigBoats.HELM_ITEM));

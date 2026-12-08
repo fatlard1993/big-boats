@@ -226,11 +226,11 @@ public class ShipCollision {
 	 * or an icebreaker would leave a dry trench behind her across a frozen sea.
 	 */
 	private static void breakInPath(Level world, BlockPos pos) {
-		boolean ice = world.getBlockState(pos).getBlock() instanceof IceBlock;
+		IceBlock ice = world.getBlockState(pos).getBlock() instanceof IceBlock block ? block : null;
 		world.destroyBlock(pos, true, null, 512);
-		if (!ice) return;
+		if (ice == null) return;
 		BlockState below = world.getBlockState(pos.below());
-		if (below.isSolid() || below.liquid()) world.setBlockAndUpdate(pos, IceBlock.meltsInto());
+		if (below.isSolid() || below.liquid()) world.setBlockAndUpdate(pos, ice.meltsInto());
 	}
 
 	/**

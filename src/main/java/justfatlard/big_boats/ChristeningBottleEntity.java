@@ -192,7 +192,7 @@ public class ChristeningBottleEntity extends ThrowableItemProjectile {
 		world.playSound(
 			null,
 			this.getX(), this.getY(), this.getZ(),
-			SoundEvents.GLASS_BREAK,
+			SoundEvents.GLASS.breakSound().orElseThrow().value(),
 			SoundSource.PLAYERS,
 			1.0F, 0.8F
 		);

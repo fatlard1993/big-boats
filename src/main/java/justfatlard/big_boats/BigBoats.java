@@ -44,6 +44,7 @@ import org.slf4j.LoggerFactory;
 import java.util.ArrayDeque;
 import java.util.Queue;
 
+import net.minecraft.commands.CommandPermissionLevels;
 public class BigBoats implements ModInitializer {
 	public static final String MOD_ID = "big-boats-justfatlard";
 	private static final Logger LOGGER = LoggerFactory.getLogger(BigBoats.class);
@@ -241,7 +242,7 @@ public class BigBoats implements ModInitializer {
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
 			dispatcher.register(
 				Commands.literal("bigboats")
-					.requires(source -> Commands.LEVEL_GAMEMASTERS.check(source.permissions()))
+					.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 					.then(Commands.literal("cleanup-lights")
 						.executes(BigBoats::cleanupLightsCommand)
 					)
