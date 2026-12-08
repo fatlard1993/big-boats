@@ -3,6 +3,9 @@
 		"Build a ship out of ordinary blocks, put a helm on it, christen it with a bottle and sail the whole thing away as one vessel."
 	],
 	"versions": {
+		"1.5.1": [
+			"The helm and christening bottle are in the Tools and Utilities tab after the last of vanilla's boats, in place of a tab of their own and the ends of two others."
+		],
 		"1.5.0": [
 			"Ram, a new helm enchantment in three levels: a ship ploughs through rock held on by more sides at each level, and from Ram I breaks ice and wild leaves, an icebreaker. Harder rock slows her more, and nothing anyone built is ever broken.",
 			"Use a breeze rod on a placed helm to make it Windborne: her pilot climbs with jump and dives with sprint, into the sky or under the sea, and whoever is aboard can breathe below. The rod stands out of the helm like a lever, on the helm item too.",
