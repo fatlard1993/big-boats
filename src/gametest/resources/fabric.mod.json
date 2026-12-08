@@ -27,6 +27,9 @@
 	},
 	"depends": {
 		"big-boats-justfatlard": "*",
+		"chest-utils": "*",
+		"loot-ender": "*",
+		"knick-knacks-justfatlard": "*",
 		"fabric-client-gametest-api-v1": "*"
 	}
 }
