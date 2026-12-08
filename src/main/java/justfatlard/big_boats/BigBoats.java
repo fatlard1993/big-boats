@@ -13,7 +13,6 @@ import justfatlard.pandorical.api.PandoricalApi;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
-import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -33,10 +32,9 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Interaction;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -198,24 +196,10 @@ public class BigBoats implements ModInitializer {
 			PandoricalApi.registerEntityRenderer(CHRISTENING_BOTTLE_ENTITY_TYPE, "thrown_item");
 		}
 
-		ResourceKey<CreativeModeTab> tabKey = ResourceKey.create(
-			Registries.CREATIVE_MODE_TAB, Identifier.fromNamespaceAndPath(MOD_ID, "big_boats"));
-		CreativeModeTab bigBoatsGroup = FabricCreativeModeTab.builder()
-			.title(Component.translatable("itemGroup.big-boats-justfatlard.big_boats"))
-			.icon(() -> new ItemStack(CHRISTENING_BOTTLE))
-			.displayItems((context, entries) -> {
-				entries.accept(new ItemStack(CHRISTENING_BOTTLE));
-				entries.accept(new ItemStack(HELM_ITEM));
-			})
-			.build();
-		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, tabKey, bigBoatsGroup);
-
-		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(entries -> {
-			entries.accept(CHRISTENING_BOTTLE);
-		});
-		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(entries -> {
-			entries.accept(HELM_ITEM);
-		});
+		// After the last of vanilla's boats, where a player looking to go to sea already is: the
+		// helm that makes a ship of a build, then the bottle that launches it.
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output ->
+			output.insertAfter(Items.BAMBOO_CHEST_RAFT, HELM_ITEM, CHRISTENING_BOTTLE));
 
 		UseEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
 			if (entity instanceof Interaction && player instanceof ServerPlayer serverPlayer) {
