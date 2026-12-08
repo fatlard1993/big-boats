@@ -72,7 +72,7 @@ public final class DryHoldAtSea implements FabricClientGameTest {
 					"the player lost air in her hold: " + player.getAirSupply() + " of " + player.getMaxAirSupply());
 			});
 			check(!context.computeOnClient(client -> client.player.isInWater()), "the client has the player swimming in her hold");
-			check(context.computeOnClient(client -> client.gameRenderer.mainCamera().getFluidInCamera()) == FogType.NONE,
+			check(context.computeOnClient(client -> client.gameRenderer.mainCamera().getFogType()) == FogType.NONE,
 				"the camera sees water in her hold");
 
 			// Ashore again, her hold is bailed and the sea beside her is not.
