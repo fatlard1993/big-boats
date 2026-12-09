@@ -3,6 +3,9 @@
 		"Build a ship out of ordinary blocks, put a helm on it, christen it with a bottle and sail the whole thing away as one vessel."
 	],
 	"versions": {
+		"1.5.2": [
+			"Runs on Minecraft 26.4, and builds against Fabric API 0.169.2 and Loader 0.20.1, the suite's pin."
+		],
 		"1.5.1": [
 			"The helm and christening bottle are in the Tools and Utilities tab after the last of vanilla's boats, in place of a tab of their own and the ends of two others."
 		],
