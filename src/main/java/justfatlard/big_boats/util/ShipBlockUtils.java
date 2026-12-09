@@ -7,6 +7,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.BaseCoralPlantTypeBlock;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.BrittleIceBlock;
 import net.minecraft.world.level.block.IceBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.Blocks;
@@ -39,6 +40,12 @@ public final class ShipBlockUtils {
 	 * <p>{@link DoublePlantBlock} covers both tall seagrass and tall flowers; the
 	 * subclasses other mappings name {@code TallSeagrassBlock}/{@code TallFlowerBlock}
 	 * share this common parent on the current version.</p>
+	 *
+	 * <p>Brittle ice is here rather than with the ice Ram breaks: it cracks under a footstep, so
+	 * it is no more a ship's material than kelp is, and no more in her way. The water beside a
+	 * blue-ice keel freezes into it whenever anything changes nearby, christening and docking
+	 * included; were it hull, she would take on a skirt of it, and were it ice, a ship without
+	 * Ram could be frozen in at her own mooring.</p>
 	 */
 	public static boolean isBreakableByShip(BlockState state) {
 		Block block = state.getBlock();
@@ -53,7 +60,8 @@ public final class ShipBlockUtils {
 			|| block instanceof VineBlock
 			|| block instanceof SnowLayerBlock
 			|| block instanceof WebBlock
-			|| block instanceof LightBlock) {
+			|| block instanceof LightBlock
+			|| block instanceof BrittleIceBlock) {
 			return true;
 		}
 
