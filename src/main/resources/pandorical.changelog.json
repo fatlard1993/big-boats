@@ -3,6 +3,9 @@
 		"Build a ship out of ordinary blocks, put a helm on it, christen it with a bottle and sail the whole thing away as one vessel."
 	],
 	"versions": {
+		"1.5.3": [
+			"Brittle ice gives way to any hull and never joins one, so a blue-ice keel no longer grows a skirt of it or gets frozen in at her mooring."
+		],
 		"1.5.2": [
 			"Runs on Minecraft 26.4, and builds against Fabric API 0.169.2 and Loader 0.20.1, the suite's pin."
 		],
