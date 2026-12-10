@@ -50,6 +50,13 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * the real custom block's model like any other resource pack entry.</p>
  */
 public class HelmBlock extends HorizontalDirectionalBlock implements EntityBlock {
+	/**
+	 * The rod seating in the pedestal and the wind it holds rushing into the helm, composed on a
+	 * Pandorical client from wood, a lever's click and air (assets/.../composed/windborne.json): a
+	 * wind charge's burst would tell anyone in earshot a breeze or a wind charge was there.
+	 */
+	private static final net.minecraft.sounds.SoundEvent WINDBORNE_BOUND = net.minecraft.sounds.SoundEvent.createVariableRangeEvent(
+		net.minecraft.resources.Identifier.fromNamespaceAndPath(BigBoats.MOD_ID, "windborne"));
 	private static final VoxelShape OUTLINE_SHAPE = Block.box(2, 0, 2, 14, 16, 14);
 
 	/**
@@ -101,8 +108,7 @@ public class HelmBlock extends HorizontalDirectionalBlock implements EntityBlock
 
 		world.setBlock(pos, state.setValue(WINDBORNE, true), Block.UPDATE_ALL);
 		stack.consume(1, player);
-		serverWorld.playSound(null, pos, net.minecraft.sounds.SoundEvents.BREEZE_WIND_CHARGE_BURST.value(),
-			net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 1.0F);
+		serverWorld.playSound(null, pos, WINDBORNE_BOUND, net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 1.0F);
 		serverWorld.sendParticles(net.minecraft.core.particles.ParticleTypes.GUST,
 			pos.getX() + 0.5, pos.getY() + 0.6, pos.getZ() + 0.5, 1, 0, 0, 0, 0);
 		serverPlayer.sendSystemMessage(net.minecraft.network.chat.Component
