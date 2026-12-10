@@ -1,0 +1,25 @@
+{
+  "sound": "minecraft:block.wood.place",
+  "volume": 1.0,
+  "pitch": 0.8,
+  "layers": [
+    { "sound": "minecraft:block.wood.place" },
+    { "sound": "minecraft:block.lever.click", "volume": 0.5, "pitch": 0.7, "delay": 1 },
+    {
+      "sound": "minecraft:item.elytra.flying",
+      "volume": 1.0,
+      "pitch": 1.4,
+      "delay": 2,
+      "start": 0.6,
+      "length": 1.0,
+      "attack": 0.2,
+      "release": 0.6,
+      "treble": 0.55
+    }
+  ],
+  "pattern": [
+    { "delay": 0 },
+    { "delay": 8, "pitch": 1.2, "volume": 0.5 }
+  ],
+  "subtitle": "subtitles.big-boats-justfatlard.windborne"
+}

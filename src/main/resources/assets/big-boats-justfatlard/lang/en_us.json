@@ -35,5 +35,6 @@
   "big-boats.lock.shared": "Shared with %s",
   "big-boats.lock.unshared": "Removed %s",
   "big-boats.lock.list": "Owner %s, %s, shared with: %s",
-  "big-boats.lock.list_unowned": "Nobody owns that ship; anyone can sail it"
+  "big-boats.lock.list_unowned": "Nobody owns that ship; anyone can sail it",
+  "subtitles.big-boats-justfatlard.windborne": "Breeze rod binds into a helm"
 }
