@@ -141,6 +141,7 @@ Use a **breeze rod** on a placed helm, moored ship or not, and the rod binds int
 - Collision checks all block corners to prevent clipping
 - Hull-only collision optimization skips interior blocks
 - **Blocks at sea**: while a ship sails, her blocks answer from coordinates far above any build height (y 1600 and up, x from 30,000,000), one stretch per ship. Nothing is placed there and no chunk loads; it is where a log line about a block at sea will point
+- **On the minimap**: every ship near enough to somebody to be loaded shows on [Map++](https://github.com/fatlard1993/map-plus-plus)'s minimap where she is, as a small wood-coloured square, and on any other map that reads Pandorical's map markers (15.47.0 or later on the server). A ship far from everyone is not loaded and not shown
 - Crash recovery: ships sailing when the server stops are force-docked on restart with all blocks restored. A ship whose undock was interrupted part-way resolves to whichever side of that it had reached, rather than being saved mid-transition
 
 ## Pandorical

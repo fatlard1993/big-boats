@@ -174,6 +174,8 @@ public class BigBoats implements ModInitializer {
 				buttons.add(justfatlard.pandorical.api.ActionMenuApi.Button.runs("minecraft:skeleton_skull", "Unshare", "ship-lock unshare {players}"));
 			}
 			PandoricalApi.actionMenus().suggestMenu(MOD_ID + ":ship", "Ship", buttons);
+			// Ships on the minimap and any other map reading Pandorical's markers.
+			if (PandoricalVersion.atLeast("15.47.0")) ShipMarkers.register();
 		}
 
 		Registry.register(BuiltInRegistries.BLOCK, HELM_BLOCK_KEY.identifier(), HELM_BLOCK);
