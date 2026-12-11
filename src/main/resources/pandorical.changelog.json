@@ -3,6 +3,9 @@
 		"Build a ship out of ordinary blocks, put a helm on it, christen it with a bottle and sail the whole thing away as one vessel."
 	],
 	"versions": {
+		"1.5.4": [
+			"Binding a breeze rod into a helm sounds of wood seating and wind rushing in, for a Pandorical player, in place of a wind charge bursting."
+		],
 		"1.5.3": [
 			"Brittle ice gives way to any hull and never joins one, so a blue-ice keel no longer grows a skirt of it or gets frozen in at her mooring."
 		],
