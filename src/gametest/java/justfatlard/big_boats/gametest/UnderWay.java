@@ -79,6 +79,16 @@ public final class UnderWay implements FabricClientGameTest {
 				double run = ship(s, origin).position().distanceTo(start);
 				check(run > 6, "she is under way: she sailed only " + run + " blocks");
 			});
+			// Marked on every map where she has got to, not where she was christened
+			server.runOnServer(s -> {
+				MultiBlockShipEntity ship = ship(s, origin);
+				justfatlard.pandorical.api.PandoricalApi.maps().markersChanged(justfatlard.big_boats.ShipMarkers.KIND);
+				var marks = justfatlard.pandorical.api.PandoricalApi.maps().markersForEveryone(s).stream()
+					.filter(m -> m.kind().equals(justfatlard.big_boats.ShipMarkers.KIND) && m.id().equals(ship.getUUID().toString())).toList();
+				check(marks.size() == 1, "the ship is one marker on the map, not " + marks);
+				check(Math.abs(marks.get(0).x() - ship.getX()) < 2 && Math.abs(marks.get(0).z() - ship.getZ()) < 2,
+					"the ship's marker is not where she is: " + marks.get(0) + " for a ship at " + ship.position());
+			});
 
 			server.runOnServer(s -> check(connection.getServerPlayer().onClimbable(),
 				"the server does not see the player on the ladder of a ship under way"));
