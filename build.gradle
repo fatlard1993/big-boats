@@ -150,15 +150,16 @@ fabricApi {
 	}
 }
 
-// The game tests sail a locked chest, a loot chest and a knick-knack, so they load the mods that make them so.
-// Test-only: the mod itself still only suggests either. The tests import chest-utils' and
-// knick-knacks' classes, so those two are needed to compile them; loot-ender is only loaded.
+// The game tests sail a locked chest, a loot chest and a knick-knack, and have a village build the
+// boatwright's slip, so they load the mods that make them so. Test-only: the mod itself still only
+// suggests them. The tests import chest-utils', knick-knacks' and village-builder's classes, so those
+// three are needed to compile them; loot-ender is only loaded.
 dependencies {
 	// Each path written out whole: the nightly release finds what to clone by reading these paths,
 	// and one assembled from a variable is invisible to it.
-	def importedByTests = ["chest-utils", "knick-knacks"]
+	def importedByTests = ["chest-utils", "knick-knacks", "village-builder"]
 	for (File properties : [file("../chest-utils/gradle.properties"), file("../loot-ender/gradle.properties"),
-			file("../knick-knacks/gradle.properties")]) {
+			file("../knick-knacks/gradle.properties"), file("../village-builder/gradle.properties")]) {
 		def mod = properties.parentFile.name
 		if (!properties.exists()) {
 			if (mod in importedByTests) {

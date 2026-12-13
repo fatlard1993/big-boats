@@ -31,7 +31,8 @@
 	},
 	"suggests": {
 		"village-quests-justfatlard": "*",
-		"chest-utils": ">=1.1.1"
+		"chest-utils": ">=1.1.1",
+		"village-builder": "*"
 	},
 	"custom": {
 		"modmenu": {

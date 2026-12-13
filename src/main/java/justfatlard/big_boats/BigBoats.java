@@ -141,6 +141,8 @@ public class BigBoats implements ModInitializer {
 		if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("village-quests-justfatlard")) {
 			justfatlard.big_boats.integration.BoatKitDialogue.register();
 		}
+		// Checks for village-builder itself, and reaches it only by reflection.
+		justfatlard.big_boats.integration.BoatwrightsSlip.register();
 
 		if (PandoricalApi.isAvailable()) {
 			PandoricalApi.content().registerBlock(MOD_ID + ":helm", new BlockRegistration()

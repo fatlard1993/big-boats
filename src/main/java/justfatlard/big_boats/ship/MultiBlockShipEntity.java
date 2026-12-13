@@ -214,6 +214,13 @@ public class MultiBlockShipEntity extends Entity {
 	 */
 	private ShipLock lock = null;
 
+	/**
+	 * Hers who takes the helm first: a ship built by somebody other than a player, a village's
+	 * boatwright say, belongs to nobody until then, and a ship nobody owns can never be locked.
+	 * Spent the moment she is taken.
+	 */
+	private boolean forTheTaking = false;
+
 	public MultiBlockShipEntity(EntityType<?> entityType, Level world) {
 		super(entityType, world);
 		this.setPermanentlyInvulnerable(true);
@@ -586,6 +593,15 @@ public class MultiBlockShipEntity extends Entity {
 		this.lock = lock;
 	}
 
+	/** Makes her the first pilot's: see {@link #forTheTaking}. */
+	public void setForTheTaking(boolean forTheTaking) {
+		this.forTheTaking = forTheTaking;
+	}
+
+	public boolean isForTheTaking() {
+		return forTheTaking;
+	}
+
 	/** Whether this player may do this with the ship. An unlocked ship permits everything. */
 	public boolean permits(java.util.UUID player, ShipLock.Use use) {
 		return lock == null || lock.permits(player, use);
@@ -842,7 +858,14 @@ public class MultiBlockShipEntity extends Entity {
 			}
 		}
 
-		return player.startRiding(this);
+		boolean mounted = player.startRiding(this);
+		if (mounted && forTheTaking && lock == null) {
+			// Owned and unlocked, exactly as a ship is when her christener throws the bottle.
+			forTheTaking = false;
+			lock = ShipLock.of(player.getUUID(), player.getGameProfile().name()).published(true);
+			player.sendSystemMessage(Component.translatable("big-boats.ship.taken").withStyle(ChatFormatting.GREEN), false);
+		}
+		return mounted;
 	}
 
 	@Override
@@ -1295,6 +1318,7 @@ public class MultiBlockShipEntity extends Entity {
 		}
 
 		this.lock = view.read("lock", ShipLock.CODEC).orElse(null);
+		this.forTheTaking = view.getBooleanOr("for_the_taking", false);
 
 		// Held for the tick to deal with, not swept here: during a load neither this ship nor the
 		// entities it is asking about are in the level's lookup yet, so every answer would be null
@@ -1363,6 +1387,9 @@ public class MultiBlockShipEntity extends Entity {
 
 		if (lock != null) {
 			view.store("lock", ShipLock.CODEC, lock);
+		}
+		if (forTheTaking) {
+			view.putBoolean("for_the_taking", true);
 		}
 
 		// Carried across the save so a second crash mid-sweep does not lose the handle on them.

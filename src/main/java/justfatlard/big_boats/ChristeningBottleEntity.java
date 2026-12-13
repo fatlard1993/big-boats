@@ -3,7 +3,7 @@ package justfatlard.big_boats;
 import justfatlard.big_boats.block.HelmBlock;
 import justfatlard.big_boats.detection.DetectionResult;
 import justfatlard.big_boats.detection.FloodFillDetector;
-import justfatlard.big_boats.ship.MultiBlockShipEntity;
+import justfatlard.big_boats.ship.Christening;
 import justfatlard.big_boats.ship.ShipBlock;
 import justfatlard.big_boats.ship.ShipConfig;
 import justfatlard.big_boats.util.ShipBlockUtils;
@@ -28,16 +28,12 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.entity.EntityTypeTest;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -104,46 +100,28 @@ public class ChristeningBottleEntity extends ThrowableItemProjectile {
 			return;
 		}
 
-		BlockState helmState = world.getBlockState(helmPos);
-		Direction helmFacing = helmState.getValue(HelmBlock.FACING);
+		// The bottle's owner owns her from the first moment, and she is unlocked until they say
+		// otherwise: the lock has somebody to belong to without changing who can sail it.
+		ItemStack bottleStack = this.getItem();
+		Component customName = bottleStack.get(net.minecraft.core.component.DataComponents.CUSTOM_NAME);
+		String shipName = customName != null ? customName.getString() : null;
+		ServerPlayer christener = this.getOwner() instanceof ServerPlayer owner ? owner : null;
 
-		// What this particular helm can hold together, not what the mod can: a plain helm is rated
-		// for a boat, and Tonnage is what buys a ship.
-		int capacity = justfatlard.big_boats.block.HelmBlock.capacityAt(world, helmPos);
-		DetectionResult result = FloodFillDetector.detect(world, helmPos, capacity);
-
-		if (!(result instanceof DetectionResult.Success success)) {
-			String reason = result instanceof DetectionResult.Failure failure
-				? failure.message() : "Detection failed";
-			failChristening(serverWorld, targetPos, reason);
-			return;
-		}
-
-		// Check if any detected block overlaps with an existing ship
-		Set<BlockPos> shipPositions = new HashSet<>();
-		for (ShipBlock block : success.blocks()) {
-			shipPositions.add(block.relativePos().toWorldPos(helmPos));
-		}
-		for (MultiBlockShipEntity existingShip : serverWorld.getEntities(
-				EntityTypeTest.forClass(MultiBlockShipEntity.class),
-				new AABB(helmPos).inflate(ShipConfig.SHIP_OVERLAP_SEARCH_RANGE),
-				MultiBlockShipEntity::isDocked)) {
-			for (BlockPos existingPos : existingShip.getDockedBlockPositions()) {
-				if (shipPositions.contains(existingPos)) {
-					failChristening(serverWorld, targetPos, "These blocks are already part of a ship!");
-					return;
-				}
+		Christening.Outcome outcome = Christening.launch(serverWorld, helmPos, ship -> {
+			if (christener != null) {
+				ship.setLock(justfatlard.big_boats.ship.ShipLock
+					.of(christener.getUUID(), christener.getGameProfile().name())
+					.published(true));
+			}
+			if (shipName != null) ship.setShipName(shipName);
+		});
+		switch (outcome) {
+			case Christening.Refused refused -> failChristening(serverWorld, targetPos, refused.reason());
+			case Christening.Launched launched -> {
+				LOGGER.info("Christened a ship at {} with {} blocks", helmPos, launched.hull().blockCount());
+				successChristening(serverWorld, helmPos, launched.hull(), shipName);
 			}
 		}
-		var groundingResult = FloodFillDetector.detectGrounding(
-			serverWorld, shipPositions, success.blockCount(), capacity, helmPos);
-		if (!groundingResult.canUndock()) {
-			failChristening(serverWorld, targetPos, "Ship is connected to land - disconnect it first!");
-			return;
-		}
-
-		LOGGER.info("Christening ship at {} with {} blocks", helmPos, success.blockCount());
-		successChristening(serverWorld, helmPos, helmFacing, success);
 	}
 
 	/**
@@ -254,9 +232,9 @@ public class ChristeningBottleEntity extends ThrowableItemProjectile {
 	}
 
 	/**
-	 * Called when christening succeeds: converts the structure to a ship entity.
+	 * Called when christening succeeds, the ship already made: the splash, the sparkle and the word.
 	 */
-	private void successChristening(ServerLevel world, BlockPos helmPos, Direction helmFacing, DetectionResult.Success result) {
+	private void successChristening(ServerLevel world, BlockPos helmPos, DetectionResult.Success result, String shipName) {
 		world.playSound(
 			null,
 			helmPos.getX() + 0.5, helmPos.getY() + 0.5, helmPos.getZ() + 0.5,
@@ -274,40 +252,6 @@ public class ChristeningBottleEntity extends ThrowableItemProjectile {
 		);
 
 		sparkle(world, helmPos, result.blocks());
-
-		// Spawn the multi-block ship entity at helm block corner
-		MultiBlockShipEntity ship = new MultiBlockShipEntity(
-			world,
-			helmPos.getX(),
-			helmPos.getY(),
-			helmPos.getZ(),
-			result.blocks(),
-			helmFacing
-		);
-		ship.setCapacity(justfatlard.big_boats.block.HelmBlock.capacityAt(world, helmPos));
-		ship.readHelm(world, helmPos);
-		if (this.getOwner() instanceof ServerPlayer christener) {
-			// Owned from the first moment, and unlocked until its owner says otherwise: the lock
-			// has somebody to belong to without changing who can sail it.
-			ship.setLock(justfatlard.big_boats.ship.ShipLock
-				.of(christener.getUUID(), christener.getGameProfile().name())
-				.published(true));
-		}
-
-		// Transfer custom name from christening bottle to ship
-		ItemStack bottleStack = this.getItem();
-		String shipName = null;
-		if (bottleStack.has(net.minecraft.core.component.DataComponents.CUSTOM_NAME)) {
-			Component customName = bottleStack.get(net.minecraft.core.component.DataComponents.CUSTOM_NAME);
-			if (customName != null) {
-				shipName = customName.getString();
-				ship.setShipName(shipName);
-			}
-		}
-
-		// Initialize ship BEFORE spawning to prevent tick() firing on uninitialized state
-		ship.initializeShip(helmPos);
-		world.addFreshEntity(ship);
 
 		if (this.getOwner() instanceof ServerPlayer player) {
 			Component message = shipName != null
