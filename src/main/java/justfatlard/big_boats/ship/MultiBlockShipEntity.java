@@ -635,6 +635,21 @@ public class MultiBlockShipEntity extends Entity {
 	 * @return true if rescan succeeded, false if detection failed (ship structure may be corrupted)
 	 */
 	private boolean rescanShipStructure(ServerLevel world, BlockPos helmWorldPos, boolean absorb) {
+		return rescan(world, helmWorldPos, absorb, true) == null;
+	}
+
+	/**
+	 * Why the rescan an undock starts with would fail, changing nothing, or null when it would not.
+	 * Asked before a pilot mounts: a rescan failing inside {@link #addPassenger} dismounts them in
+	 * the middle of vanilla's startRiding, which then reads their vehicle and throws, and the server
+	 * kicks them.
+	 */
+	private String rescanRefusal(ServerLevel world, BlockPos helmWorldPos) {
+		return rescan(world, helmWorldPos, false, false);
+	}
+
+	/** Null when the rescan succeeded, otherwise why it failed, in words for the player. */
+	private String rescan(ServerLevel world, BlockPos helmWorldPos, boolean absorb, boolean commit) {
 		float yawDegrees = (float) Math.toDegrees(yawRadians);
 		ShipBlockUtils.SnappedRotation snap = ShipBlockUtils.snappedRotation(yawDegrees);
 		int cos = snap.cos();
@@ -656,9 +671,9 @@ public class MultiBlockShipEntity extends Entity {
 		var detectionResult = FloodFillDetector.detect(world, helmWorldPos, capacity, currentWorldPositions);
 		if (!(detectionResult instanceof justfatlard.big_boats.detection.DetectionResult.Success successResult)) {
 			String reason = detectionResult instanceof justfatlard.big_boats.detection.DetectionResult.Failure failure
-				? failure.message() : "unknown";
+				? failure.message() : "Ship detection failed";
 			LOGGER.warn("Rescan detection failed: {} — ship structure may be corrupt", reason);
-			return false;
+			return reason;
 		}
 
 		// Build set of detected world positions
@@ -691,8 +706,9 @@ public class MultiBlockShipEntity extends Entity {
 		if (survivingBlocks.size() < ShipConfig.MIN_BLOCKS) {
 			LOGGER.warn("Ship reduced to {} blocks (minimum {}) — aborting rescan",
 				survivingBlocks.size(), ShipConfig.MIN_BLOCKS);
-			return false;
+			return new justfatlard.big_boats.detection.DetectionResult.TooSmall(survivingBlocks.size(), ShipConfig.MIN_BLOCKS).message();
 		}
+		if (!commit) return null;
 
 		if (removedCount > 0) {
 			LOGGER.debug("Removed {} missing blocks during rescan", removedCount);
@@ -765,7 +781,7 @@ public class MultiBlockShipEntity extends Entity {
 			}
 		}
 
-		return true;
+		return null;
 	}
 
 	private void initializeStructure() {
@@ -858,6 +874,12 @@ public class MultiBlockShipEntity extends Entity {
 			if (!groundingResult.canUndock()) {
 				player.sendSystemMessage(
 					Component.translatable("big-boats.ship.grounded").withStyle(ChatFormatting.RED), true);
+				return false;
+			}
+
+			String refusal = rescanRefusal(world, helmPos);
+			if (refusal != null) {
+				player.sendSystemMessage(Component.literal(refusal).withStyle(ChatFormatting.RED), true);
 				return false;
 			}
 		}
