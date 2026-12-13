@@ -335,6 +335,13 @@ public class ShipDocking {
 				Integer locked = posToBlockIndex.get(pos);
 				if (locked != null) updatedBlocks.set(locked, updatedBlocks.get(locked).withLock(lock));
 
+				// Her state as it stands now, not as it stood at her christening: a breeze rod bound
+				// into the helm while she lay moored, or a door left open, sails and docks as it is.
+				BlockState standing = world.getBlockState(pos);
+				if (locked != null && !standing.isAir()) {
+					updatedBlocks.set(locked, updatedBlocks.get(locked).withState(standing.rotate(inverseRotation)));
+				}
+
 				BlockEntity blockEntity = world.getBlockEntity(pos);
 				if (blockEntity != null) {
 					Integer blockIndex = posToBlockIndex.get(pos);

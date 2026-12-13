@@ -483,6 +483,7 @@ public class MultiBlockShipEntity extends Entity {
 		readHelm(world, helmWorldPos);
 
 		// Capture decorations, snapshot block entities, remove blocks from world
+		List<ShipBlock> moored = blocks;
 		replaceBlocks(docking.removeBlocks(world, blocks, helmX, this.getY(), helmZ, snap, posToBlockIndex, seats));
 		blocksLeftWorld = true;
 
@@ -491,6 +492,9 @@ public class MultiBlockShipEntity extends Entity {
 		this.setPos(seatWorld.x, this.getY(), seatWorld.z);
 
 		if (structure != null) {
+			for (int i = 0; i < blocks.size(); i++) {
+				if (blocks.get(i).blockState() != moored.get(i).blockState()) structure.updateBlockState(blocks.get(i));
+			}
 			structure.setVisible(true);
 			structure.updatePose(pose());
 		}

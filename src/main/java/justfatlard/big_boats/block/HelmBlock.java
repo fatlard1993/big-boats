@@ -59,14 +59,14 @@ public class HelmBlock extends HorizontalDirectionalBlock implements EntityBlock
 		net.minecraft.resources.Identifier.fromNamespaceAndPath(BigBoats.MOD_ID, "windborne"));
 	private static final VoxelShape OUTLINE_SHAPE = Block.box(2, 0, 2, 14, 16, 14);
 
+	/** The custom model data string a Windborne helm item is drawn with its rod by. */
+	public static final String WINDBORNE_MODEL = "windborne";
+
 	/**
 	 * A breeze rod bound into the helm, drawn as a lever standing out of its pedestal. In the
 	 * state rather than the block entity because it is seen, and a ship carries her blocks' states
 	 * to sea, so the rod is drawn on the helm under way as well as moored.
 	 */
-	/** The custom model data string a Windborne helm item is drawn with its rod by. */
-	public static final String WINDBORNE_MODEL = "windborne";
-
 	public static final net.minecraft.world.level.block.state.properties.BooleanProperty WINDBORNE =
 		net.minecraft.world.level.block.state.properties.BooleanProperty.create("windborne");
 

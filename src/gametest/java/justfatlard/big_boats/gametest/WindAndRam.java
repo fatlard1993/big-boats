@@ -67,13 +67,12 @@ public final class WindAndRam implements FabricClientGameTest {
 
 				// The rod binds in and is spent; a second one is not.
 				player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BREEZE_ROD, 2));
-				useRod(level, player, helm);
-				check(level.getBlockState(helm).getValue(HelmBlock.WINDBORNE), "the rod makes the helm Windborne");
+				useRod(level, player, spare);
+				check(level.getBlockState(spare).getValue(HelmBlock.WINDBORNE), "the rod makes the helm Windborne");
 				check(player.getMainHandItem().getCount() == 1, "the rod is spent");
-				useRod(level, player, helm);
+				useRod(level, player, spare);
 				check(player.getMainHandItem().getCount() == 1, "a Windborne helm does not take a second rod");
 
-				useRod(level, player, spare);
 				var drops = Block.getDrops(level.getBlockState(spare), level, spare, level.getBlockEntity(spare), null, net.minecraft.world.item.ItemStack.EMPTY);
 				check(!drops.isEmpty() && HelmBlock.levelOf(drops.get(0), level, BigBoats.WINDBORNE) == 1,
 					"a broken Windborne helm drops as Windborne");
@@ -143,11 +142,15 @@ public final class WindAndRam implements FabricClientGameTest {
 			server.runCommand("summon big-boats-justfatlard:christening_bottle %d %d %d {Motion:[0.0,-0.4,0.0]}".formatted(x, deck + 10, z + 1));
 			context.waitTicks(60);
 
+			// Bound into her helm after her christening, while she lies moored: she holds the states
+			// she was christened with, and the rod has to reach them.
 			double before = server.computeOnServer(s -> {
 				MultiBlockShipEntity ship = ship(s, origin);
-				check(ship.isWindborne(), "the ship takes Windborne off her helm");
+				check(!ship.isWindborne(), "a plain helm christens a plain ship");
+				useRod(s.overworld(), connection.getServerPlayer(), helm);
 				check(ship.tryMount(connection.getServerPlayer()), "the ship takes her pilot");
 				ship.undock();
+				check(ship.isWindborne(), "the ship takes Windborne off her helm");
 				return ship.getY();
 			});
 			context.waitTicks(5);
@@ -164,6 +167,16 @@ public final class WindAndRam implements FabricClientGameTest {
 			double dived = server.computeOnServer(s -> ship(s, origin).getY());
 			check(held - dived > 1.5, "sprint dives: she sank only " + (held - dived));
 			hold(context, server, connection, Input.EMPTY, 1);
+
+			server.runOnServer(s -> {
+				MultiBlockShipEntity ship = ship(s, origin);
+				connection.getServerPlayer().stopRiding();
+				ship.dock();
+				BlockPos moored = BlockPos.containing(ship.getHelmX(), ship.getY(), ship.getHelmZ());
+				var standing = s.overworld().getBlockState(moored);
+				check(standing.getBlock() instanceof HelmBlock && standing.getValue(HelmBlock.WINDBORNE),
+					"the rod bound while she lay moored is still in her helm when she docks");
+			});
 		}
 	}
 
