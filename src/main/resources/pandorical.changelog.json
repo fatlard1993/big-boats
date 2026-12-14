@@ -3,6 +3,9 @@
 		"Build a ship out of ordinary blocks, put a helm on it, christen it with a bottle and sail the whole thing away as one vessel."
 	],
 	"versions": {
+		"1.5.8": [
+			"A Windborne ship dives with jump while her pilot looks down, not with sprint, so sailing ahead on a controller, or with toggle sprint, no longer sinks her."
+		],
 		"1.5.7": [
 			"A breeze rod bound into a moored ship's helm stays in it when she docks again, where she used to give it up.",
 			"Taking the helm of a moored ship that can't set sail says why, such as being too big for any helm, instead of kicking you from the server."
