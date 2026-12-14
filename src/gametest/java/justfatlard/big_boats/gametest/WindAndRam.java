@@ -28,7 +28,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * A breeze rod makes a helm Windborne, the helm keeps it when broken, and her pilot climbs on jump
- * and dives on sprint. Ram lets a hull knock loose rock held on by more faces, and ice and wild
+ * and dives on jump while looking down. Ram lets a hull knock loose rock held on by more faces, and ice and wild
  * leaves, and never anything somebody built.
  */
 public final class WindAndRam implements FabricClientGameTest {
@@ -163,9 +163,16 @@ public final class WindAndRam implements FabricClientGameTest {
 			double held = server.computeOnServer(s -> ship(s, origin).getY());
 			check(Math.abs(held - risen) < 0.5, "she keeps the height she climbed to, not " + held + " after " + risen);
 
-			hold(context, server, connection, new Input(false, false, false, false, false, false, true), 20);
+			// A controller latches sprint with the stick full forward: sailing ahead keeps her height.
+			hold(context, server, connection, new Input(true, false, false, false, false, false, true), 20);
+			double sailed = server.computeOnServer(s -> ship(s, origin).getY());
+			check(Math.abs(sailed - held) < 0.5, "forward with sprint held sank her from " + held + " to " + sailed);
+
+			context.runOnClient(client -> client.player.setXRot(60));
+			hold(context, server, connection, new Input(false, false, false, false, true, false, false), 20);
 			double dived = server.computeOnServer(s -> ship(s, origin).getY());
-			check(held - dived > 1.5, "sprint dives: she sank only " + (held - dived));
+			check(sailed - dived > 1.5, "jump looking down dives: she sank only " + (sailed - dived));
+			context.runOnClient(client -> client.player.setXRot(0));
 			hold(context, server, connection, Input.EMPTY, 1);
 
 			server.runOnServer(s -> {

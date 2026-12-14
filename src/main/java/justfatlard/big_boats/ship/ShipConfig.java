@@ -151,10 +151,13 @@ public final class ShipConfig {
 	public static final double HOLD_MAX_Y_SPEED = 0.1;
 
 	/**
-	 * How fast a Windborne helm climbs or dives while its pilot holds jump or sprint, in blocks a
-	 * tick: a little quicker than she eases back to her held height, so the key is felt at once.
+	 * How fast a Windborne helm climbs or dives while its pilot holds jump, in blocks a tick: a
+	 * little quicker than she eases back to her held height, so the key is felt at once.
 	 */
 	public static final double CLIMB_SPEED = 0.15;
+
+	/** How far down a Windborne pilot looks, in degrees below level, for jump to dive instead of climb. */
+	public static final float DIVE_PITCH = 45;
 
 	/**
 	 * Speed lost to each block of terrain a hull knocks loose, per point of the block's hardness:

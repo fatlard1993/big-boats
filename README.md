@@ -127,7 +127,7 @@ Every block of terrain she knocks loose costs speed by its hardness: a rock of s
 Brittle ice, which cracks under a footstep, is never part of a ship and gives way to any hull. Blue ice can be: the sea freezes into brittle ice against it wherever she is built or docks, and she leaves that ring behind when she sails.
 
 ### Windborne
-Use a **breeze rod** on a placed helm, moored ship or not, and the rod binds into it, standing out of the pedestal like a lever, at sea as well as moored, and on the helm item once it is broken. Her pilot then climbs with **jump** and dives with **sprint**, about three blocks a second, and she keeps whatever height she is left at. She can moor in the sky or on the seabed. Under the sea she keeps the water out of everything her sides enclose, up to her highest block, so whoever is aboard breathes. The helm shows Windborne on its tooltip and keeps it when broken. Nothing else grants it.
+Use a **breeze rod** on a placed helm, moored ship or not, and the rod binds into it, standing out of the pedestal like a lever, at sea as well as moored, and on the helm item once it is broken. Her pilot then climbs with **jump**, and dives with **jump while looking down**, about three blocks a second, and she keeps whatever height she is left at. She can moor in the sky or on the seabed. Under the sea she keeps the water out of everything her sides enclose, up to her highest block, so whoever is aboard breathes. The helm shows Windborne on its tooltip and keeps it when broken. Nothing else grants it.
 
 ## Controls
 
@@ -139,7 +139,7 @@ Use a **breeze rod** on a placed helm, moored ship or not, and the rod binds int
 | D | Rotate right |
 | Shift | Dismount (docks the ship) |
 | Space | Climb (Windborne helm) |
-| Sprint | Dive (Windborne helm) |
+| Space, looking down | Dive (Windborne helm) |
 
 ## Technical Details
 

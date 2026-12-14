@@ -1131,13 +1131,13 @@ public class MultiBlockShipEntity extends Entity {
 			// W/S applies acceleration
 			physics.applyAcceleration(forward, helmFacing, yawRadians);
 
-			// Jump climbs and sprint dives, as on a happy ghast; sneak is already the way off.
-			if (windborne) {
-				int climb = (input.jump() ? 1 : 0) - (input.sprint() ? 1 : 0);
-				if (climb != 0) {
-					yVelocity = climbWithinWorld(climb * ShipConfig.CLIMB_SPEED);
-					climbing = true;
-				}
+			// Jump climbs, or dives with the pilot looking down. Not sprint: a controller latches
+			// it with the stick full forward, and toggle-sprint latches it on any keyboard, so
+			// sailing ahead sank her. Sneak is already the way off.
+			if (windborne && input.jump()) {
+				int climb = controller.getXRot() >= ShipConfig.DIVE_PITCH ? -1 : 1;
+				yVelocity = climbWithinWorld(climb * ShipConfig.CLIMB_SPEED);
+				climbing = true;
 			}
 		}
 
