@@ -37,16 +37,13 @@
 		],
 		"1.4.4": [
 			"Only a locked ship's owner and crew can break her blocks or helm, or have her absorb what she touches.",
-			"The fisherman says any empty bottle makes another christening bottle, as the recipe has it, instead of a heart of the sea in glass.",
-			"The build names a missing village-quests, chest-utils or knick-knacks checkout instead of failing on a missing package, and warns when loot-ender is absent from the tests.",
-			"Christening a big ship sparkles it end to end in one bundle to each player, at most 256 blocks of it, rather than a packet for every block."
+			"The fisherman says any empty bottle makes another christening bottle, as the recipe has it, instead of a heart of the sea in glass."
 		],
 		"1.4.2": [
 			"The ship's lock asks Who has it, as the chest's and the door's do."
 		],
 		"1.4.1": [
-			"A knick-knack set down on deck is tested to stay aboard through sailing and docking.",
-			"The knick-knack test runs with the rest."
+			"A knick-knack set down on deck is tested to stay aboard through sailing and docking."
 		],
 		"1.4.0": [
 			"A block another mod draws as something else, such as a Minicraft miniature, is drawn that way while she sails: the miniature shows its little build on deck instead of nothing.",
@@ -71,8 +68,7 @@
 		],
 		"1.3.0": [
 			"A ship's hold stays dry while she sails: below the waterline is air, not sea, so you walk it, see it clearly and don't drown in it.",
-			"An open boat's hull keeps the water out too, as long as her sides stand above it, and what was dry at sea is still dry when she docks.",
-			"Needs Pandorical 15.18."
+			"An open boat's hull keeps the water out too, as long as her sides stand above it, and what was dry at sea is still dry when she docks."
 		],
 		"1.2.1": [
 			"A Ship action menu: who's crew, lock, unlock, and sharing with or taking back from players picked by face."
@@ -83,8 +79,7 @@
 			"Bells ring and note blocks play from the deck.",
 			"A locked chest stays locked at sea and is still locked, to the same owner, wherever she docks.",
 			"A loot chest aboard opens as each player's own copy, at sea as ashore.",
-			"Ladders and vines climb at sea.",
-			"Clicking blocks on a ship at sea needs Pandorical 15.13 on the client."
+			"Ladders and vines climb at sea."
 		],
 		"1.1.1": [
 			"A block added to a ship keeps the way it was laid when the ship docks again.",
