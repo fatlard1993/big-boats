@@ -29,6 +29,10 @@
 		"java": ">=25",
 		"pandorical": ">=15.48.0"
 	},
+	"conflicts": {
+		"valkyrienskies": "*",
+		"vs_eureka": "*"
+	},
 	"suggests": {
 		"village-quests-justfatlard": "*",
 		"chest-utils": ">=1.1.1",

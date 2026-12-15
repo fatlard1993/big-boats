@@ -180,6 +180,10 @@ Clicking blocks at sea needs Pandorical on the client. Other mods' blocks join i
 - **On other maps**: a ship shows on any map that reads Pandorical's map markers
 - Crash recovery: ships sailing when the server stops are force-docked on restart with all blocks restored. A ship whose undock was interrupted part-way resolves to whichever side of that it had reached, rather than being saved mid-transition
 
+### Mods that do the same job
+
+Valkyrien Skies and Eureka! Ships sail ships built of blocks too. Each is listed as a conflict in this mod's manifest, so the loader says so at startup.
+
 ### Development
 
 Installing, building and where to report problems are in [DEVELOPMENT.md](DEVELOPMENT.md).
