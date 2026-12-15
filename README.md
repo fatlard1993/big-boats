@@ -1,49 +1,57 @@
 # Big Boats
 
-A Minecraft Fabric mod that lets you build and sail multi-block ships. Build any structure, add a helm, christen it, and sail away.
-
-## Screenshots
+Build a ship out of ordinary blocks, put a helm on it, christen it with a bottle and sail the whole thing away as one vessel.
 
 ![A ship built out of blocks, riding at anchor: hull, mast, sail and the wheel on its raised stern](ship.png)
 ![The same ship christened and under way, with somebody at the wheel](sailing.png)
 
-## Features
-
-### Ship Building
+## Ship Building
 - **Build any structure** using standard Minecraft blocks
 - A plain helm holds a ship of up to **100 blocks**; the **Tonnage** enchantment on the helm raises that to 400, 1,000 and **2,000 blocks**
+- A ship is at least **two blocks**: the helm and one more
 - Supports **block entities** (chests, furnaces, signs); contents persist
 - **Item frames and paintings** travel with the ship and restore on dock
 - **Doors, trapdoors, and fence gates** remain interactive while sailing
 - **Cushions** stay aboard while sailing, and sitting on one is a way to ride as a passenger. Docked, each is back on the block it was placed on, whichever way the ship now faces
 - With [chest-utils](https://github.com/fatlard1993/chest-utils) installed, a **painted chest** keeps its colour through a voyage
 
-### The Helm
+## The Helm
 - Craft and place a **Helm block** as your ship's wheel
 - The helm determines the ship's forward direction
 - Right-click the helm to board your ship; right-click it again while piloting to stop and dock
 - Enchant the helm with **Tonnage** to command a bigger ship, and **Ram** to plough through more of the sea floor
 - Use a **breeze rod** on a placed helm to make it **Windborne**: her pilot can climb into the air and dive under the sea
 
-### Christening
+## Christening
 - Craft a **Christening Bottle** to launch your ship
 - Throw the bottle at any part of your ship structure
 - Name the bottle in an anvil to name your ship
 
-### Sailing
-- **WASD controls**: W/S for forward/back thrust, A/D to rotate
+## Sailing
 - Ships have **momentum-based physics**; they accelerate and coast
 - **Speed builds on open water**: a ship reaches harbour speed (about 3.6 blocks a second) in a second or so, handy for channels and docks, and keeps gathering speed while W stays held, to about 16 blocks a second after some sixteen seconds of clear water. Let go and it slows back to harbour speed in three or four seconds. Reversing tops out at harbour speed
 - A keel: a ship barely slides sideways, so at speed it turns where it points rather than drifting
 - At the helm the view goes to third person and pulls back with the size of the ship, from 6 blocks to 20; on a cushion it pulls back 4
 - **Collision detection** stops ships at terrain and other ships (breaks through plants, coral, brittle ice and loose rock; more with **Ram**)
 - Ships **snap to grid** when you dismount for clean docking
-- Anyone standing on the deck is carried along, through the snap to the grid included. On a current Pandorical client you walk the deck you see: your client holds you on it and moves you with it. Mobs and dropped items stand on every block of her, cabins and inner walls included. A client too old to walk structures cannot stand on her at sea; sit on a cushion instead
+- Anyone standing on the deck is carried along, through the snap to the grid included. You walk the deck you see: your client holds you on it and moves you with it. Mobs and dropped items stand on every block of her, cabins and inner walls included
 - **Coral and loose rock give way**: coral, coral fans and sea pickles are knocked aside like kelp, and natural terrain (coral block, stone, dirt, sand, gravel, clay, sandstone, magma) held on by no more than two faces breaks when the hull hits it, so reefs and shallows can be threaded. Anything more firmly set, or built rather than grown, stops the ship
 - A ship holds the height it was christened at
 - **A dry hold**: below the waterline she is air, not sea. Walk the hold, see across it and breathe in it while she sails; an open boat stays dry too, as long as her sides stand above the water, and what was dry at sea is still dry when she docks
 
-### Working at Sea
+### Controls
+
+| Key | Action |
+|-----|--------|
+| W | Accelerate forward |
+| S | Accelerate backward |
+| A | Rotate left |
+| D | Rotate right |
+| Shift | Dismount (docks the ship) |
+| Space | Climb (Windborne helm) |
+| Space, looking down | Dive (Windborne helm) |
+
+## Working at Sea
 A ship at sea is still a working ship. Walk her deck and use what is on it the way you would ashore:
 - **Doors, trapdoors and fence gates** open and shut
 - **Chests, barrels, shulker boxes, dispensers, droppers, hoppers, crafters and lecterns** open, and what you put in comes ashore with her
@@ -53,15 +61,11 @@ A ship at sea is still a working ship. Walk her deck and use what is on it the w
 - **Ladders and vines** climb
 - A chest locked with [Chest Utils](https://github.com/fatlard1993/chest-utils) 1.1.1 or newer stays locked at sea and is still locked to its owner wherever she docks, and a [Loot Ender](https://github.com/fatlard1993/loot-ender) loot chest aboard opens as each player's own copy
 
-Clicking blocks at sea needs Pandorical on the client. Other mods' blocks join in through the `pandorical:usable_on_structures` block tag (to be clicked) and `big-boats-justfatlard:ticks_at_sea` (to keep running while she sails). A block its own mod draws as something else through Pandorical's structure drawings, such as a [Minicraft](https://github.com/fatlard1993/minicraft) miniature showing its little build, is drawn that way at sea too.
+A block its own mod draws as something else through Pandorical's structure drawings, such as a [Minicraft](https://github.com/fatlard1993/minicraft) miniature showing its little build, is drawn that way at sea too.
 
-### Docking System
-- Ships **auto-dock** when you dismount (places real blocks back)
-- Ships **auto-undock** when you board (converts to a rendered Pandorical structure)
-- **Block absorption**: Small structures touching your ship may be absorbed when undocking
-- **Grounding detection**: Can't sail if connected to a large landmass. Touching means the shapes meet: a slab beside a slab of the other half, or a block a step above a bottom slab, is not a connection
-- **Occupied check**: Only one pilot at a time
-- **Structure damage detection**: Can't undock if the ship structure is broken
+## Docking
+
+Board and she casts off; step off and she docks, her blocks set back in the world. Something small touching her may come along when she sets out. She will not sail while joined to a large landmass, or while she is broken. Touching means the shapes meet: a slab beside a slab of the other half, or a block a step above a bottom slab, is not a connection. One pilot at a time.
 
 ## Learning It
 
@@ -82,7 +86,7 @@ The slip is a jetty in the village's own wood, run out from the shore on log pil
 ## Items
 
 ### Christening Bottle
-Thrown item that converts a block structure into a sailable ship entity. Stacks to 16.
+Throw it at a ship you have built and she is launched. Stacks to 16.
 
 **Recipe** (shapeless):
 - 1x Glass Bottle
@@ -129,38 +133,10 @@ Brittle ice, which cracks under a footstep, is never part of a ship and gives wa
 ### Windborne
 Use a **breeze rod** on a placed helm, moored ship or not, and the rod binds into it, standing out of the pedestal like a lever, at sea as well as moored, and on the helm item once it is broken. Her pilot then climbs with **jump**, and dives with **jump while looking down**, about three blocks a second, and she keeps whatever height she is left at. She can moor in the sky or on the seabed. Under the sea she keeps the water out of everything her sides enclose, up to her highest block, so whoever is aboard breathes. The helm shows Windborne on its tooltip and keeps it when broken. Nothing else grants it.
 
-## Controls
-
-| Key | Action |
-|-----|--------|
-| W | Accelerate forward |
-| S | Accelerate backward |
-| A | Rotate left |
-| D | Rotate right |
-| Shift | Dismount (docks the ship) |
-| Space | Climb (Windborne helm) |
-| Space, looking down | Dive (Windborne helm) |
-
-## Technical Details
-
-- **Minimum ship size**: 2 blocks (helm + at least one other)
-- **Maximum ship size**: 100 blocks on a plain helm, 2,000 at Tonnage III
-- **Ship lighting**: Light-emitting blocks on ships place invisible light blocks that move with the ship
-- Collision checks all block corners to prevent clipping
-- Hull-only collision optimization skips interior blocks
-- **Blocks at sea**: while a ship sails, her blocks answer from coordinates far above any build height (y 1600 and up, x from 30,000,000), one stretch per ship. Nothing is placed there and no chunk loads; it is where a log line about a block at sea will point
-- **On the minimap**: every ship near enough to somebody to be loaded shows on [Map++](https://github.com/fatlard1993/map-plus-plus)'s minimap where she is, as a small wood-coloured square, and on any other map that reads Pandorical's map markers (15.47.0 or later on the server). A ship far from everyone is not loaded and not shown
-- Crash recovery: ships sailing when the server stops are force-docked on restart with all blocks restored. A ship whose undock was interrupted part-way resolves to whichever side of that it had reached, rather than being saved mid-transition
-
-## Pandorical
-
-Big Boats goes on the server only, and **Pandorical is required there and on every player's client**: the helm and the christening bottle are new items, and a client without Pandorical has no entry for them. Pandorical is also what draws a ship and carries a player on its deck, so a client without it, or with an older Pandorical, sees no ship at all.
-
 ## Commands
 
 | Command | Permission | Description |
 |---------|-----------|-------------|
-| `/bigboats cleanup-lights` | GAMEMASTERS | Removes orphaned light blocks within 50 blocks of you. Active ships re-place theirs next tick. |
 | `/ship-lock lock` | everyone | Locks the ship you are on, or nearest to, so only you and your crew can sail it |
 | `/ship-lock unlock` | everyone | Opens it to anyone again |
 | `/ship-lock share <player>` | everyone | Lets someone else sail it |
@@ -169,15 +145,41 @@ Big Boats goes on the server only, and **Pandorical is required there and on eve
 
 Whoever throws the christening bottle owns the ship, and she starts unlocked: anyone can sail her until the owner locks her, and only the owner can lock, unlock or share. Locked, only the owner and those she is shared with can break her blocks or her helm, or have her absorb what she touches when she sets out; making her public opens the helm to everyone, not the hull. On a Pandorical client the same lock is a **Ship** action menu: Who has it, Lock and Unlock, and Share and Unshare, which ask who by face.
 
+## On The Map
+
+Every ship near enough to somebody to be loaded shows on [Map++](https://github.com/fatlard1993/map-plus-plus)'s minimap where she is, as a small wood-coloured square. A ship far from everyone is not loaded and not shown.
+
 ## Known Limitations
 
 - Blocks that need a redstone signal, or that grow, wait until she docks
-- Single driver only
 
-## Development
+## For server owners
+
+### Pandorical
+
+Big Boats goes on the server only, and **Pandorical is required there and on every player's client**: the helm and the christening bottle are new items, and a client without Pandorical has no entry for them. Pandorical is also what draws a ship and carries a player on its deck, so a client without it, or with an older Pandorical, sees no ship at all. A client too old to walk structures cannot stand on her at sea; sit on a cushion instead.
+
+### Blocks at sea from other mods
+
+Clicking blocks at sea needs Pandorical on the client. Other mods' blocks join in through the `pandorical:usable_on_structures` block tag (to be clicked) and `big-boats-justfatlard:ticks_at_sea` (to keep running while she sails).
+
+### Commands for ops
+
+`/bigboats cleanup-lights` removes orphaned light blocks within 50 blocks of you. Active ships re-place theirs next tick.
+
+### Technical Details
+
+- **Ship lighting**: Light-emitting blocks on ships place invisible light blocks that move with the ship
+- Collision checks all block corners to prevent clipping
+- Hull-only collision optimization skips interior blocks
+- **Blocks at sea**: while a ship sails, her blocks answer from coordinates far above any build height (y 1600 and up, x from 30,000,000), one stretch per ship. Nothing is placed there and no chunk loads; it is where a log line about a block at sea will point
+- **On other maps**: a ship shows on any map that reads Pandorical's map markers, with 15.47.0 or later on the server
+- Crash recovery: ships sailing when the server stops are force-docked on restart with all blocks restored. A ship whose undock was interrupted part-way resolves to whichever side of that it had reached, rather than being saved mid-transition
+
+### Development
 
 Installing, building and where to report problems are in [DEVELOPMENT.md](DEVELOPMENT.md).
 
-## License
+### License
 
 MIT, see [LICENSE](LICENSE).
