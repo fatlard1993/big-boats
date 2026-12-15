@@ -96,7 +96,7 @@ public class ChristeningBottleEntity extends ThrowableItemProjectile {
 			// whatever helm is in there, the answer is the same.
 			failChristening(serverWorld, targetPos, helmSearch.gaveUp()
 				? new DetectionResult.TooLarge(ShipConfig.MAX_BLOCKS, ShipConfig.SIZE_REPORT_LIMIT + 1).message()
-				: "No helm block found - build a ship with a helm!");
+				: "There is no helm here: a ship is christened at her helm");
 			return;
 		}
 

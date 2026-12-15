@@ -57,7 +57,7 @@ public final class BoatKitDialogue {
 		// moment the question was clicked; now the fisherman makes the offer,
 		// and the emeralds only move on the button that says they will.
 		DialogueRegistry.registerRichDialogueHandler(OPTION_ID, (villager, player, optionId) ->
-			DialogueRegistry.Reply.of("There is. It is not free, mind - " + PRICE
+			DialogueRegistry.Reply.of("There is. It is not free, mind: " + PRICE
 					+ " emeralds and I will set you up with the makings and tell you the rest.")
 				.option("*pay the " + PRICE + " emeralds*", BoatKitDialogue::sell)
 				.walkAway("Not today, then."));
@@ -66,7 +66,7 @@ public final class BoatKitDialogue {
 	private static DialogueRegistry.Reply sell(net.minecraft.world.entity.npc.villager.Villager villager,
 			ServerPlayer player, String optionId) {
 		if (countEmeralds(player) < PRICE) {
-			return DialogueRegistry.Reply.of("That is not " + PRICE + " emeralds. Come back when it is - the water is patient.")
+			return DialogueRegistry.Reply.of("That is not " + PRICE + " emeralds. Come back when it is. The water is patient.")
 				.walkAway("*count your pockets*");
 		}
 
@@ -86,7 +86,7 @@ public final class BoatKitDialogue {
 		return DialogueRegistry.Reply.of(
 			"Build the hull like a house, then put the helm where you would stand. "
 			+ "Break the bottle on it and it stops being a building. "
-			+ "Any empty bottle will make you another - you have a dozen about you, I expect.")
+			+ "Any empty bottle will make you another, and you have a dozen about you, I expect.")
 			.walkAway("To the water, then.");
 	}
 

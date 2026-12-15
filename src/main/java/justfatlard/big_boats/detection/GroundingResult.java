@@ -24,8 +24,8 @@ public sealed interface GroundingResult {
 		return switch (this) {
 			case FreeFloating f -> "Ship is free-floating";
 			case TouchingTerrain t -> "Ship is touching adjacent terrain (small enough to undock)";
-			case GroundedTooLarge g -> "Ship is grounded — connected to landmass too large to absorb";
-			case GroundedMassive g -> "Ship is grounded — connected landmass is very large";
+			case GroundedTooLarge g -> "She is aground: joined to more land than she can take aboard";
+			case GroundedMassive g -> "She is aground: the land she is joined to is very large";
 		};
 	}
 }
