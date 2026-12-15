@@ -4,6 +4,12 @@
 		"Build a ship out of ordinary blocks, put a helm on it, christen it with a bottle and sail the whole thing away as one vessel."
 	],
 	"versions": {
+		"1.5.9": [
+			"Names the mods that do the same job as conflicts, so the loader says so at startup, and the readme says why.",
+			"A christening that will not take says why the way a shipwright would, not the way the detector sees it.",
+			"Its commands say what they are for, on its page in the mod menu.",
+			"A ship that runs aground, or a bottle thrown with no helm in reach, says so the way a shipwright would, and the ship's other messages lose their dashes."
+		],
 		"1.5.8": [
 			"A Windborne ship dives with jump while her pilot looks down, not with sprint, so sailing ahead on a controller, or with toggle sprint, no longer sinks her."
 		],
