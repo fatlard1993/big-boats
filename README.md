@@ -71,7 +71,7 @@ Board and she casts off; step off and she docks, her blocks set back in the worl
 
 The helm turns up in your recipe book as soon as you are holding planks, a stick or an iron ingot, and the christening bottle as soon as you hold a glass bottle. Those are the only hints the game gives you on its own. Nothing points at ships: no ore to find, no structure to stumble on, and no way to guess that a helm and a bottle turn the hull around them into a boat.
 
-So with [village-quests](https://github.com/fatlard1993/village-quests) installed, a fisherman who trusts you (50 reputation) will sell you the makings: 32 oak planks, a helm and a christening bottle for 24 emeralds, and the two recipes to go with them.
+So with [village-quests](https://github.com/fatlard1993/village-quests) installed, a fisherman who holds you in esteem will sell you the makings: 32 oak planks, a helm and a christening bottle for 24 emeralds, and the two recipes to go with them.
 
 This is a shop rather than a quest, because nothing here needs doing. The kit is deliberately not a ship: enough to make the idea concrete, nowhere near enough to skip the building.
 
@@ -154,6 +154,10 @@ Every ship near enough to somebody to be loaded shows on [Map++](https://github.
 - Blocks that need a redstone signal, or that grow, wait until she docks
 
 ## For server owners
+
+### Village Quests standing
+
+A fisherman sells the makings from 50 standing with his village, where Village Quests' Esteemed begins.
 
 ### Pandorical
 
