@@ -43,7 +43,7 @@ public final class Christening {
 	public static Outcome launch(ServerLevel world, BlockPos helmPos, Consumer<MultiBlockShipEntity> fitOut) {
 		BlockState helmState = world.getBlockState(helmPos);
 		if (!(helmState.getBlock() instanceof HelmBlock)) {
-			return new Refused("No helm block found - build a ship with a helm!");
+			return new Refused("There is no helm here: a ship is christened at her helm");
 		}
 		Direction helmFacing = helmState.getValue(HelmBlock.FACING);
 
@@ -73,7 +73,7 @@ public final class Christening {
 		var groundingResult = FloodFillDetector.detectGrounding(
 			world, shipPositions, success.blockCount(), capacity, helmPos);
 		if (!groundingResult.canUndock()) {
-			return new Refused("Ship is connected to land - disconnect it first!");
+			return new Refused("She is joined to the land: cut her free first");
 		}
 
 		// Spawned at the helm block's corner.

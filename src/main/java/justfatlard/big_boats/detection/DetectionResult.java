@@ -27,14 +27,14 @@ public sealed interface DetectionResult {
 	 */
 	record Unloaded(BlockPos at) implements Failure {
 		public String message() {
-			return "Part of the ship is in an unloaded chunk (" + at.toShortString() + ") — try again from closer";
+			return "Part of the ship is too far off to see (" + at.toShortString() + "): try again from closer";
 		}
 	}
 	record NoBlocks() implements Failure {
-		public String message() { return "No valid blocks found at helm position"; }
+		public String message() { return "Nothing is built onto the helm"; }
 	}
 	record TooSmall(int found, int required) implements Failure {
-		public String message() { return "Ship too small (minimum " + required + " blocks required, found " + found + ")"; }
+		public String message() { return "Too small for a ship: she needs at least " + required + " blocks, and this is " + found; }
 	}
 	/**
 	 * A structure bigger than its helm holds. {@code found} is as far as it was counted: anything
@@ -51,7 +51,7 @@ public sealed interface DetectionResult {
 					+ ShipConfig.MAX_BLOCKS + ")";
 			}
 			return "Ship is too big for this helm (" + size + " blocks, and it holds " + limit
-				+ ") — enchant it with Tonnage " + (tonnage < ROMAN.length ? ROMAN[tonnage] : String.valueOf(tonnage));
+				+ "): enchant the helm with Tonnage " + (tonnage < ROMAN.length ? ROMAN[tonnage] : String.valueOf(tonnage));
 		}
 
 		/** The lowest Tonnage level that holds this many blocks, or -1 when none does. */
