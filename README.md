@@ -177,7 +177,7 @@ Clicking blocks at sea needs Pandorical on the client. Other mods' blocks join i
 - Collision checks all block corners to prevent clipping
 - Hull-only collision optimization skips interior blocks
 - **Blocks at sea**: while a ship sails, her blocks answer from coordinates far above any build height (y 1600 and up, x from 30,000,000), one stretch per ship. Nothing is placed there and no chunk loads; it is where a log line about a block at sea will point
-- **On other maps**: a ship shows on any map that reads Pandorical's map markers, with 15.47.0 or later on the server
+- **On other maps**: a ship shows on any map that reads Pandorical's map markers
 - Crash recovery: ships sailing when the server stops are force-docked on restart with all blocks restored. A ship whose undock was interrupted part-way resolves to whichever side of that it had reached, rather than being saved mid-transition
 
 ### Development
