@@ -57,7 +57,7 @@ public final class WindAndRam implements FabricClientGameTest {
 			server.runCommand("setblock %d %d %d minecraft:stone".formatted(spare.getX(), spare.getY() - 1, spare.getZ()));
 			server.runCommand("setblock %d %d %d big-boats-justfatlard:helm".formatted(spare.getX(), spare.getY(), spare.getZ()));
 			// On the deck, not inside it, before taking a body that can suffocate.
-			server.runCommand("tp @a %d.5 %d %d.5".formatted(x + 1, deck + 1, z + 1));
+			server.runCommand("tp @a %s %d %s".formatted(x + 1.5, deck + 1, z + 1.5));
 			server.runCommand("gamemode survival @a");
 			context.waitTicks(5);
 
@@ -120,7 +120,7 @@ public final class WindAndRam implements FabricClientGameTest {
 			context.waitTicks(5);
 			context.takeScreenshot(net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions.of("windborne_helm_side")
 				.withSize(854, 480).disableCounterPrefix());
-			server.runCommand("tp @a %d.5 %d %d.5".formatted(x + 1, deck + 1, z + 1));
+			server.runCommand("tp @a %s %d %s".formatted(x + 1.5, deck + 1, z + 1.5));
 			server.runCommand("gamemode survival @a");
 			context.waitTicks(5);
 			// Held, as the item is drawn in a hand.
