@@ -7,7 +7,7 @@ Build a ship out of ordinary blocks, put a helm on it, christen it with a bottle
 ![A ship built out of blocks, riding at anchor: hull, mast, sail and the wheel on its raised stern](ship.png)
 ![The same ship christened and under way, with somebody at the wheel](sailing.png)
 
-## Ship Building
+## Ship building
 - **Build any structure** using standard Minecraft blocks
 - A plain helm holds a ship of up to **100 blocks**; the **Tonnage** enchantment on the helm raises that to 400, 1,000 and **2,000 blocks**
 - A ship is at least **two blocks**: the helm and one more
@@ -15,10 +15,10 @@ Build a ship out of ordinary blocks, put a helm on it, christen it with a bottle
 - **Item frames and paintings** travel with the ship and restore on dock
 - **Doors, trapdoors, and fence gates** remain interactive while sailing
 - **Cushions** stay aboard while sailing, and sitting on one is a way to ride as a passenger. Docked, each is back on the block it was placed on, whichever way the ship now faces
-- With [chest-utils](https://github.com/fatlard1993/chest-utils) installed, a **painted chest** keeps its colour through a voyage
+- With [Chest Utils](https://github.com/fatlard1993/chest-utils) installed, a **painted chest** keeps its colour through a voyage
 
-## The Helm
-- Craft and place a **Helm block** as your ship's wheel
+## The helm
+- Craft and place a **Ship's Helm** as your ship's wheel
 - The helm determines the ship's forward direction
 - Right-click the helm to board your ship; right-click it again while piloting to stop and dock
 - Enchant the helm with **Tonnage** to command a bigger ship, and **Ram** to plough through more of the sea floor
@@ -53,7 +53,7 @@ Build a ship out of ordinary blocks, put a helm on it, christen it with a bottle
 | Space | Climb (Windborne helm) |
 | Space, looking down | Dive (Windborne helm) |
 
-## Working at Sea
+## Working at sea
 A ship at sea is still a working ship. Walk her deck and use what is on it the way you would ashore:
 - **Doors, trapdoors and fence gates** open and shut
 - **Chests, barrels, shulker boxes, dispensers, droppers, hoppers, crafters and lecterns** open, and what you put in comes ashore with her
@@ -69,17 +69,17 @@ A block its own mod draws as something else through Pandorical's structure drawi
 
 Board and she casts off; step off and she docks, her blocks set back in the world. Something small touching her may come along when she sets out. She will not sail while joined to a large landmass, or while she is broken. Touching means the shapes meet: a slab beside a slab of the other half, or a block a step above a bottom slab, is not a connection. One pilot at a time.
 
-## Learning It
+## Learning it
 
 The helm turns up in your recipe book as soon as you are holding planks, a stick or an iron ingot, and the christening bottle as soon as you hold a glass bottle. Those are the only hints the game gives you on its own. Nothing points at ships: no ore to find, no structure to stumble on, and no way to guess that a helm and a bottle turn the hull around them into a boat.
 
-So with [village-quests](https://github.com/fatlard1993/village-quests) installed, a fisherman who holds you in esteem will sell you the makings: 32 oak planks, a helm and a christening bottle for 24 emeralds, and the two recipes to go with them.
+So with [Village Quests](https://github.com/fatlard1993/village-quests) installed, a fisherman who holds you in esteem will sell you the makings: 32 oak planks, a helm and a christening bottle for 24 emeralds, and the two recipes to go with them.
 
-This is a shop rather than a quest, because nothing here needs doing. The kit is deliberately not a ship: enough to make the idea concrete, nowhere near enough to skip the building.
+The kit is deliberately not a ship: enough to make the idea concrete, nowhere near enough to skip the building.
 
-## A Slip In The Village
+## A slip in the village
 
-With [village-builder](https://github.com/fatlard1993/village-builder) installed, a village by the water may build a boatwright's slip, one at most. Builders offer it only to a village with somewhere for it: a stretch of shore within about forty blocks of the village's middle where open water runs straight out eight blocks, eight wide, and deep enough that a keel floats clear of the bed. A village with no shore is never set gathering for one.
+With [Village Builder](https://github.com/fatlard1993/village-builder) installed, a village by the water may build a boatwright's slip, one at most. Builders offer it only to a village with somewhere for it: a stretch of shore within about forty blocks of the village's middle where open water runs straight out eight blocks, eight wide, and deep enough that a keel floats clear of the bed. A village with no shore is never set gathering for one.
 
 ![A boatwright's slip on a pond: the jetty on its piles with lanterns at the end and timber stacked by the workbench, and the little sailing boat moored alongside](screenshots/slip.png)
 
@@ -95,7 +95,7 @@ Throw it at a ship you have built and she is launched. Stacks to 16.
 
 A christening that fails drops the bottle back with the reason.
 
-### Helm Block
+### Ship's Helm
 The ship's wheel, required for every ship. Place it facing the direction you want to sail.
 
 **Recipe:**
@@ -147,11 +147,11 @@ Use a **breeze rod** on a placed helm, moored ship or not, and the rod binds int
 
 Whoever throws the christening bottle owns the ship, and she starts unlocked: anyone can sail her until the owner locks her, and only the owner can lock, unlock or share. Locked, only the owner and those she is shared with can break her blocks or her helm, or have her absorb what she touches when she sets out; making her public opens the helm to everyone, not the hull. On a Pandorical client the same lock is a **Ship** action menu: Who has it, Lock and Unlock, and Share and Unshare, which ask who by face.
 
-## On The Map
+## On the map
 
 Every ship near enough to somebody to be loaded shows on [Map++](https://github.com/fatlard1993/map-plus-plus)'s minimap where she is, as a small wood-coloured square. A ship far from everyone is not loaded and not shown.
 
-## Known Limitations
+## Known limitations
 
 - Blocks that need a redstone signal, or that grow, wait until she docks
 
@@ -163,7 +163,7 @@ A fisherman sells the makings from 50 standing with his village, where Village Q
 
 ### Pandorical
 
-Big Boats goes on the server only, and **Pandorical is required there and on every player's client**: the helm and the christening bottle are new items, and a client without Pandorical has no entry for them. Pandorical is also what draws a ship and carries a player on its deck, so a client without it, or with an older Pandorical, sees no ship at all. A client too old to walk structures cannot stand on her at sea; sit on a cushion instead.
+Big Boats goes on the server only, with [Fabric API](https://modrinth.com/mod/fabric-api), and **[Pandorical](https://github.com/fatlard1993/pandorical) is required there and on every player's client**: the helm and the christening bottle are new items, and a client without Pandorical has no entry for them. Pandorical is also what draws a ship and carries a player on its deck, so a client without it, or with an older Pandorical, sees no ship at all. A client too old to walk structures cannot stand on her at sea; sit on a cushion instead.
 
 ### Blocks at sea from other mods
 
@@ -173,7 +173,7 @@ Clicking blocks at sea needs Pandorical on the client. Other mods' blocks join i
 
 `/bigboats cleanup-lights` removes orphaned light blocks within 50 blocks of you. Active ships re-place theirs next tick.
 
-### Technical Details
+### Technical details
 
 - **Ship lighting**: Light-emitting blocks on ships place invisible light blocks that move with the ship
 - Collision checks all block corners to prevent clipping
