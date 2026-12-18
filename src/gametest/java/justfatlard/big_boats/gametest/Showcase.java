@@ -77,13 +77,11 @@ public final class Showcase implements FabricClientGameTest {
 			// is -atan2(dx, dz) of the way to it, and guessing it gets you a picture of empty sea.
 			look(server, x + 13.0, deck + 4.0, z + 11.0, x, deck + 2.0, z);
 			context.waitTicks(40);
-			shoot(context, "ship-docked");
 
 			// Christened the way a player does it: a bottle thrown at the hull.
 			server.runCommand("summon big-boats-justfatlard:christening_bottle %d %d %d {Motion:[0.0,-0.4,0.0]}"
 				.formatted(x, deck + 10, z));
 			context.waitTicks(60);
-			shoot(context, "ship");
 
 			// And under way, with somebody at the wheel: mounted the way the helm mounts a player,
 			// undocked, and watched over the pilot's shoulder.

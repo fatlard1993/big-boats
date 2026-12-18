@@ -11,6 +11,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerConnection;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.Blocks;
@@ -101,7 +102,7 @@ public final class DrawnAtSea implements FabricClientGameTest {
 				Pictures.look(server, at.add(4.5, 3.5, 5.5), at.add(-0.5, 0.5, 0));
 				Pictures.stage(context, server, Pictures.MORNING);
 				context.waitTicks(20);
-				Pictures.shoot(context, connection, "drawn-at-sea");
+				take(context, connection, "drawn-at-sea");
 				// The HUD and the far view stay with the client, and the next test's world never
 				// finishes loading under them: put both back.
 				context.runOnClient(client -> {
@@ -195,5 +196,13 @@ public final class DrawnAtSea implements FabricClientGameTest {
 		for (int y = Math.min(y1, y2); y <= Math.max(y1, y2); y += slab) {
 			server.runCommand("fill %d %d %d %d %d %d %s".formatted(x1, y, z1, x2, Math.min(Math.max(y1, y2), y + slab - 1), z2, block));
 		}
+	}
+
+	/** Settled and taken, but left in the run folder: for looking over a change, not for the readme. */
+	private static void take(ClientGameTestContext context, TestServerConnection connection, String name) {
+		Pictures.settle(context, connection);
+		context.runOnClient(client -> client.gui.hud.getChat().clearMessages(false));
+		context.waitTick();
+		context.takeScreenshot(TestScreenshotOptions.of(name).withSize(Pictures.WIDTH, Pictures.HEIGHT).disableCounterPrefix());
 	}
 }
