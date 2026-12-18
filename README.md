@@ -4,8 +4,7 @@
 
 Build a ship out of ordinary blocks, put a helm on it, christen it with a bottle and sail the whole thing away as one vessel.
 
-![A ship built out of blocks, riding at anchor: hull, mast, sail and the wheel on its raised stern](ship.png)
-![The same ship christened and under way, with somebody at the wheel](sailing.png)
+![A small ship built of planks and logs under way on open water, its sail of white wool set on a log mast, and somebody standing at the wheel on the raised stern](screenshots/sailing.jpg)
 
 ## Ship building
 - **Build any structure** using standard Minecraft blocks
@@ -81,7 +80,7 @@ The kit is deliberately not a ship: enough to make the idea concrete, nowhere ne
 
 With [Village Builder](https://github.com/fatlard1993/village-builder) installed, a village by the water may build a boatwright's slip, one at most. Builders offer it only to a village with somewhere for it: a stretch of shore within about forty blocks of the village's middle where open water runs straight out eight blocks, eight wide, and deep enough that a keel floats clear of the bed. A village with no shore is never set gathering for one.
 
-![A boatwright's slip on a pond: the jetty on its piles with lanterns at the end and timber stacked by the workbench, and the little sailing boat moored alongside](screenshots/slip.png)
+![A boatwright's slip on a pond: the jetty on its piles with lanterns at the end and timber stacked by the workbench, and the little sailing boat moored alongside](screenshots/slip.jpg)
 
 The slip is a jetty in the village's own wood, run out from the shore on log piles, with the boatwright's workbench, a stack of timber and a chest of the yard's stores at its landward end, and two bollards with a rope strung between them. Moored alongside is a little sailing boat of three dozen blocks, a real ship with a plain helm: whoever takes her helm first sails her away and owns her, just as if they had christened her themselves. The village builds one slip and one boat; once she is gone, she is gone.
 
