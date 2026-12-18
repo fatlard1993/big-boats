@@ -1,6 +1,6 @@
 # Big Boats
 
-<a href="https://fatlard1993.github.io/ender-index/mod/github/fatlard1993/big-boats"><img src="https://fatlard1993.github.io/ender-index/badge.svg" alt="Listed on ender index" height="20"></a>
+<a href="https://fatlard1993.github.io/ender-index/mod/github/fatlard1993/big-boats"><img src="https://fatlard1993.github.io/ender-index/badge.svg" alt="Get it on ender index"></a>
 
 Build a ship out of ordinary blocks, put a helm on it, christen it with a bottle and sail the whole thing away as one vessel.
 
