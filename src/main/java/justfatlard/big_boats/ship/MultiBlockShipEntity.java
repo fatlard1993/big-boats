@@ -46,6 +46,8 @@ import java.util.Map;
 import java.util.OptionalDouble;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.ToDoubleFunction;
+import org.jspecify.annotations.Nullable;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -220,6 +222,9 @@ public class MultiBlockShipEntity extends Entity {
 	 * Spent the moment she is taken.
 	 */
 	private boolean forTheTaking = false;
+
+	/** How far a pose of hers lies past the waters she is kept to, or null for anywhere. Never saved. */
+	private @Nullable ToDoubleFunction<ShipPose> waters = null;
 
 	public MultiBlockShipEntity(EntityType<?> entityType, Level world) {
 		super(entityType, world);
@@ -1122,7 +1127,7 @@ public class MultiBlockShipEntity extends Entity {
 				float newYaw = (float) Math.IEEEremainder(
 					yawRadians - sideways * ShipConfig.TURN_SPEED, 2 * Math.PI);
 				ShipPose rotatedPose = new ShipPose(helmX, this.getY(), helmZ, newYaw);
-				if (!collision.checkTurnBlocked(this.level(), rotatedPose, otherShipHullPositions)) {
+				if (!collision.checkTurnBlocked(this.level(), rotatedPose, otherShipHullPositions) && withinWaters(rotatedPose)) {
 					yawRadians = newYaw;
 					this.setYRot((float) Math.toDegrees(yawRadians));
 				}
@@ -1157,7 +1162,7 @@ public class MultiBlockShipEntity extends Entity {
 		if (velX != 0 && Math.abs(helmX + velX) < worldLimit) {
 			ShipPose movedPose = new ShipPose(helmX + velX, this.getY(), helmZ, yawRadians);
 			ShipCollision.Move move = collision.checkMove(this.level(), movedPose, otherShipHullPositions, ram);
-			if (!move.blocked()) {
+			if (!move.blocked() && withinWaters(movedPose)) {
 				helmX += velX;
 			} else {
 				physics.stopX();
@@ -1170,7 +1175,7 @@ public class MultiBlockShipEntity extends Entity {
 		if (velZ != 0 && Math.abs(helmZ + velZ) < worldLimit) {
 			ShipPose movedPose = new ShipPose(helmX, this.getY(), helmZ + velZ, yawRadians);
 			ShipCollision.Move move = collision.checkMove(this.level(), movedPose, otherShipHullPositions, ram);
-			if (!move.blocked()) {
+			if (!move.blocked() && withinWaters(movedPose)) {
 				helmZ += velZ;
 			} else {
 				physics.stopZ();
@@ -1540,6 +1545,21 @@ public class MultiBlockShipEntity extends Entity {
 	}
 
 	public int getRam() { return ram; }
+
+	/**
+	 * Keeps her to some waters: a move or a turn is refused, as land refuses it, when it takes her
+	 * further past them than she already is. {@code past} answers how far a pose lies outside, 0 or
+	 * less for inside; null lets her sail anywhere.
+	 */
+	public void keepTo(@Nullable ToDoubleFunction<ShipPose> past) {
+		this.waters = past;
+	}
+
+	private boolean withinWaters(ShipPose moved) {
+		if (waters == null) return true;
+		double after = waters.applyAsDouble(moved);
+		return after <= 0 || after < waters.applyAsDouble(pose());
+	}
 	public boolean isWindborne() { return windborne; }
 
 	/**

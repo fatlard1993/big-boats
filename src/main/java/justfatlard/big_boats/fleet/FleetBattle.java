@@ -8,10 +8,13 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.ToDoubleFunction;
 import justfatlard.big_boats.BigBoats;
 import justfatlard.big_boats.block.HelmBlockEntity;
 import justfatlard.big_boats.ship.Christening;
 import justfatlard.big_boats.ship.MultiBlockShipEntity;
+import justfatlard.big_boats.ship.ShipBlock;
+import justfatlard.big_boats.ship.ShipPose;
 import justfatlard.big_boats.util.ShipBlockUtils;
 import justfatlard.pvp_dimensions.api.ArenaGame;
 import justfatlard.pvp_dimensions.api.GameRun;
@@ -60,6 +63,9 @@ import org.slf4j.LoggerFactory;
  * stops there, a burning one sets the plank it hits alight and takes it, and TNT going off beside
  * her takes what it would have taken in port. In port she is blocks like any other, broken the
  * usual way, except her helm, which only ever loses strength.
+ *
+ * <p>She is kept to the arena: its border holds players, not ships, and a ship sailed past it
+ * would carry her crew out where the arena sets them back inside, off her deck.
  */
 public final class FleetBattle implements ArenaGame {
 	public static final String ID = BigBoats.MOD_ID + ":fleet_battle";
@@ -84,6 +90,10 @@ public final class FleetBattle implements ArenaGame {
 	static final int BLAST_HIT = 6;
 	static final double BLAST_HULL = 3.0;
 	static final double BLAST_HELM = 5.0;
+	/** How far inside the arena's edge her blocks are kept, so whoever stands at her rail is inside too. */
+	static final double ROOM = 1.5;
+	/** Ticks between telling a pilot she is at the edge of the open water. */
+	static final int EDGE_TOLD_EVERY = 60;
 	/** Ticks between one sailor's blows to a helm: a sword's swing, not a click's. */
 	static final int BLOW_EVERY = 10;
 	/** Seconds a ship may be missing before she is counted lost: long enough for her chunk to come back. */
@@ -111,6 +121,7 @@ public final class FleetBattle implements ArenaGame {
 		@Nullable MultiBlockShipEntity cached;
 		int missing;
 		int hull;
+		int edgeToldAt = -EDGE_TOLD_EVERY;
 
 		Side(int team) {
 			this.team = team;
@@ -375,6 +386,7 @@ public final class FleetBattle implements ArenaGame {
 		Side side = new Side(team);
 		side.ship = launched.ship().getUUID();
 		side.cached = launched.ship();
+		side.cached.keepTo(waters(run, side.cached));
 		side.start = launched.hull().blockCount();
 		side.hull = side.start;
 		side.helm = HELM_STRENGTH;
@@ -423,7 +435,23 @@ public final class FleetBattle implements ArenaGame {
 	private static @Nullable MultiBlockShipEntity ship(GameRun run, Side side) {
 		if (side.cached != null && !side.cached.isRemoved()) return side.cached;
 		side.cached = run.level().getEntity(side.ship) instanceof MultiBlockShipEntity ship && !ship.isRemoved() ? ship : null;
+		if (side.cached != null) side.cached.keepTo(waters(run, side.cached));
 		return side.cached;
+	}
+
+	/** How far the farthest of her blocks lies past the arena's edge, {@link #ROOM} in from it; 0 or less, inside. */
+	static ToDoubleFunction<ShipPose> waters(GameRun run, MultiBlockShipEntity ship) {
+		BlockPos corner = run.at(0, 0, 0);
+		double minX = corner.getX() + ROOM, minZ = corner.getZ() + ROOM;
+		double maxX = corner.getX() + run.width() - ROOM, maxZ = corner.getZ() + run.width() - ROOM;
+		return pose -> {
+			double past = Double.NEGATIVE_INFINITY;
+			for (ShipBlock block : ship.getBlocks()) {
+				Vec3 at = pose.toWorldPoint(new Vec3(block.relativePos().x() + 0.5, 0, block.relativePos().z() + 0.5));
+				past = Math.max(past, Math.max(Math.max(minX - at.x, at.x - maxX), Math.max(minZ - at.z, at.z - maxZ)));
+			}
+			return past;
+		};
 	}
 
 	/** How many blocks she has: at sea what she carries, in port what still stands where she put it. */
@@ -547,8 +575,19 @@ public final class FleetBattle implements ArenaGame {
 			for (PrimedTnt tnt : level.getEntitiesOfClass(PrimedTnt.class, around, tnt -> tnt.isAlive() && tnt.getFuse() <= 1)) {
 				blast(state, side, ship, hull, tnt.position());
 			}
+			if (!ship.isRemoved() && !ship.isDocked()) atTheEdge(state, side, ship);
 		}
 	}
+
+	/** Her pilot told, now and then, that the open water ends here: she stops at the edge as she would on a shore. */
+	private static void atTheEdge(State state, Side side, MultiBlockShipEntity ship) {
+		if (state.ticks - side.edgeToldAt < EDGE_TOLD_EVERY) return;
+		if (!(ship.getControllingPassenger() instanceof ServerPlayer pilot)) return;
+		if (waters(state.run, ship).applyAsDouble(ship.pose()) < -0.5) return;
+		side.edgeToldAt = state.ticks;
+		pilot.sendOverlayMessage(Component.literal("The open water ends here: bring her about"));
+	}
+
 
 	private static boolean friendly(GameRun run, @Nullable Entity owner, Side side) {
 		return owner instanceof ServerPlayer player && side(run, player) == side.team;

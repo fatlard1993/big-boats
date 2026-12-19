@@ -8,6 +8,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import justfatlard.big_boats.ship.MultiBlockShipEntity;
 import justfatlard.big_boats.ship.ShipBlock;
+import justfatlard.big_boats.util.PlayerInputStorage;
 import justfatlard.big_boats.util.RelativeBlockPos;
 import justfatlard.pandorical.gametest.Smoke;
 import justfatlard.pvp_dimensions.api.GameRun;
@@ -22,6 +23,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.item.PrimedTnt;
+import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -33,7 +35,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * A fleet battle fought through: both ships built on the water and christened, a sailor set down
  * on their own deck and sent back to it after dying, their own ship kept from their own hands and
- * the other's helm from their steering, arrows breaking a helm in port, a burning arrow and a
+ * the other's helm from their steering, arrows breaking a helm in port, a ship sailed at the
+ * arena's edge stopping inside it with her pilot aboard, a burning arrow and a
  * blast taking a ship's blocks at sea, the less battered ship crowned when time runs out, a broken
  * helm losing the battle, and both ships gone when it ends.
  *
@@ -110,11 +113,39 @@ public final class FleetBattlePlays implements FabricClientGameTest {
 			});
 			session.waitTicks(10);
 
+			// Astern to the arena's east edge, over water carved out to past it: she stops inside, pilot aboard.
+			ask(session, server -> {
+				MultiBlockShipEntity ours = FleetBattle.shipOf(run, 0);
+				check(!ours.isDocked(), "she did not set sail with her pilot");
+				BlockPos helm = ours.getHelmBlockPos();
+				int beyond = run.at(WIDTH + 8, 0, 0).getX();
+				run.fill(new BlockPos(helm.getX(), helm.getY() - 8, helm.getZ() - 7), new BlockPos(beyond + 1, helm.getY() - 1, helm.getZ() + 7), Blocks.STONE);
+				run.fill(new BlockPos(helm.getX(), helm.getY() - 7, helm.getZ() - 6), new BlockPos(beyond, helm.getY() - 1, helm.getZ() + 6), Blocks.WATER);
+				run.fill(new BlockPos(helm.getX(), helm.getY(), helm.getZ() - 7), new BlockPos(beyond + 1, helm.getY() + 8, helm.getZ() + 7), Blocks.AIR);
+				return null;
+			});
+			Input astern = new Input(false, true, false, false, false, false, false);
+			for (int tick = 0; tick < 400; tick++) {
+				ask(session, server -> {
+					PlayerInputStorage.setInput(session.player().getUUID(), astern);
+					return null;
+				});
+				session.waitTicks(1);
+			}
+			ask(session, server -> {
+				PlayerInputStorage.setInput(session.player().getUUID(), Input.EMPTY);
+				MultiBlockShipEntity ours = FleetBattle.shipOf(run, 0);
+				double past = FleetBattle.waters(run, ours).applyAsDouble(ours.pose());
+				check(past > -1.0, "she never reached the arena's edge to be stopped by it: " + past + " short of it, helm at " + ours.getHelmBlockPos());
+				check(past <= 0, "she sailed " + past + " past the arena's edge");
+				check(session.player().getVehicle() == ours, "her pilot was put off her at the arena's edge");
+				return null;
+			});
+
 			// At sea: a burning arrow into her highest sail.
 			RelativeBlockPos[] sail = new RelativeBlockPos[1];
 			ask(session, server -> {
 				MultiBlockShipEntity ours = FleetBattle.shipOf(run, 0);
-				check(!ours.isDocked(), "she did not set sail with her pilot");
 				ShipBlock top = ours.getBlocks().stream().filter(block -> block.blockState().is(Blocks.WOOL.red()))
 					.max(java.util.Comparator.comparingInt(block -> block.relativePos().y())).orElseThrow();
 				sail[0] = top.relativePos();
@@ -254,7 +285,7 @@ public final class FleetBattlePlays implements FabricClientGameTest {
 			return middle;
 		}
 
-		private void fill(BlockPos from, BlockPos to, Block block) {
+		void fill(BlockPos from, BlockPos to, Block block) {
 			for (BlockPos pos : BlockPos.betweenClosed(from, to)) level.setBlock(pos, block.defaultBlockState(), Block.UPDATE_CLIENTS);
 		}
 

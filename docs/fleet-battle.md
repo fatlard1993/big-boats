@@ -8,7 +8,7 @@ An admin starts one as a preset, under **From other mods** among the kinds of ma
 
 Both ships are built and christened before anyone arrives: real ships, sailed like any other. You start on your own ship's deck, and come back to it when you die, wherever she has sailed.
 
-- **Sailing.** Anyone on your team can take the helm, and everyone standing on the deck is carried along. The other team can't steer your ship.
+- **Sailing.** Anyone on your team can take the helm, and everyone standing on the deck is carried along. The other team can't steer your ship. The open water ends at the arena's border, and she stops there as she would on a shore.
 - **Your helm is the target.** It holds out for 20 hits. A plain arrow is one, a burning arrow two, a blast of TNT beside it six, and while your ship is moored a boarder can hack at it with whatever they hold, a blow a swing. It can't be broken any other way.
 - **Your hull.** In port your ship is blocks like any other: the other team can break them, and TNT and fire take them. At sea her blocks are hers alone, but they still feel it. An arrow that flies into her hull stops there, a burning arrow sets the plank or sail it hits alight and takes it, and TNT going off beside her takes what it would have in port.
 - **Repairs.** Your own team can't break your ship. Planks you set against her while she's moored are taken aboard when she next sets sail, up to what her helm can hold.
