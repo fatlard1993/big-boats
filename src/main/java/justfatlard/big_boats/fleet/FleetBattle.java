@@ -15,6 +15,7 @@ import justfatlard.big_boats.ship.Christening;
 import justfatlard.big_boats.ship.MultiBlockShipEntity;
 import justfatlard.big_boats.ship.ShipBlock;
 import justfatlard.big_boats.ship.ShipPose;
+import justfatlard.big_boats.util.RelativeBlockPos;
 import justfatlard.big_boats.util.ShipBlockUtils;
 import justfatlard.pvp_dimensions.api.ArenaGame;
 import justfatlard.pvp_dimensions.api.GameRun;
@@ -22,6 +23,7 @@ import justfatlard.pvp_dimensions.api.Setting;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -32,6 +34,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -60,9 +63,10 @@ import org.slf4j.LoggerFactory;
  *
  * <p>A ship at sea has no blocks in the world for an arrow or a blast to strike, so the strikes are
  * worked out here, every tick, against her blocks where she is: an arrow that flies into her hull
- * stops there, a burning one sets the plank it hits alight and takes it, and TNT going off beside
- * her takes what it would have taken in port. In port she is blocks like any other, broken the
- * usual way, except her helm, which only ever loses strength.
+ * stops there, a burning one sets the plank it hits alight, and TNT going off beside her takes
+ * what it would have taken in port. Fire at sea burns as {@link Fire} has it, fanned by her
+ * going. In port she is blocks like any other, broken and burnt the usual way, except her helm,
+ * which only ever loses strength.
  *
  * <p>She is kept to the arena: its border holds players, not ships, and a ship sailed past it
  * would carry her crew out where the arena sets them back inside, off her deck.
@@ -94,6 +98,10 @@ public final class FleetBattle implements ArenaGame {
 	static final double ROOM = 1.5;
 	/** Ticks between telling a pilot she is at the edge of the open water. */
 	static final int EDGE_TOLD_EVERY = 60;
+	/** How far round the block a bucket of water is thrown on puts fire out. */
+	static final int DOUSE = 1;
+	/** Ticks between checking who aboard stands in fire. */
+	static final int SCORCH_EVERY = 10;
 	/** Ticks between one sailor's blows to a helm: a sword's swing, not a click's. */
 	static final int BLOW_EVERY = 10;
 	/** Seconds a ship may be missing before she is counted lost: long enough for her chunk to come back. */
@@ -121,6 +129,7 @@ public final class FleetBattle implements ArenaGame {
 		@Nullable MultiBlockShipEntity cached;
 		int missing;
 		int hull;
+		final Fire fire = new Fire();
 		int edgeToldAt = -EDGE_TOLD_EVERY;
 
 		Side(int team) {
@@ -171,6 +180,15 @@ public final class FleetBattle implements ArenaGame {
 				LOGGER.warn("[{}] A blow to a helm failed", BigBoats.MOD_ID, e);
 			}
 			return InteractionResult.PASS;
+		});
+		UseItemCallback.EVENT.register((player, level, hand) -> {
+			if (level.isClientSide() || !(player instanceof ServerPlayer sailor)) return InteractionResult.PASS;
+			try {
+				return thrownWater(sailor, hand);
+			} catch (RuntimeException e) {
+				LOGGER.warn("[{}] A bucket thrown on a fire failed", BigBoats.MOD_ID, e);
+				return InteractionResult.PASS;
+			}
 		});
 	}
 
@@ -536,8 +554,12 @@ public final class FleetBattle implements ArenaGame {
 		for (BlockPos plank : raft) level.setBlock(plank, Blocks.WATER.defaultBlockState(), Block.UPDATE_ALL);
 	}
 
-	/** What the game hands out beside the preset's kit: TNT where it is allowed, and fire arrows where Fire Arrows is installed. */
+	/**
+	 * What the game hands out beside the preset's kit: a bucket of water for fires aboard, TNT where
+	 * it is allowed, and fire arrows where Fire Arrows is installed.
+	 */
 	private static void equip(GameRun run, ServerPlayer player) {
+		player.getInventory().add(new ItemStack(Items.WATER_BUCKET));
 		if (run.toggle(TNT)) {
 			player.getInventory().add(new ItemStack(Items.TNT, 4));
 			player.getInventory().add(new ItemStack(Items.FLINT_AND_STEEL));
@@ -575,7 +597,27 @@ public final class FleetBattle implements ArenaGame {
 			for (PrimedTnt tnt : level.getEntitiesOfClass(PrimedTnt.class, around, tnt -> tnt.isAlive() && tnt.getFuse() <= 1)) {
 				blast(state, side, ship, hull, tnt.position());
 			}
-			if (!ship.isRemoved() && !ship.isDocked()) atTheEdge(state, side, ship);
+			if (ship.isRemoved()) continue;
+			hull = Strikes.of(ship);
+			Fire.Burnt burnt = side.fire.tick(level, ship, hull, state.ticks);
+			if (burnt.scorched() > 0) weaken(state, side, ship, burnt.scorched());
+			take(state, side, ship, burnt.gone());
+			if (!ship.isDocked()) {
+				scorchDeck(state, side, ship);
+				atTheEdge(state, side, ship);
+			}
+		}
+	}
+
+	/** Whoever stands on a burning block of hers at sea catches, as they would on fire in port. */
+	private static void scorchDeck(State state, Side side, MultiBlockShipEntity ship) {
+		if (side.fire.alight() == 0 || state.ticks % SCORCH_EVERY != 0) return;
+		var around = ship.getBoundingBox().inflate(Strikes.of(ship).reach() + 2);
+		for (ServerPlayer player : state.run.players()) {
+			if (player.level() != state.run.level() || !player.getBoundingBox().intersects(around)) continue;
+			Vec3 feet = ship.pose().toLocalPoint(player.position().subtract(0, 0.2, 0));
+			var under = new RelativeBlockPos(Mth.floor(feet.x), Mth.floor(feet.y), Mth.floor(feet.z));
+			if (side.fire.isAlight(under)) player.igniteForSeconds(3);
 		}
 	}
 
@@ -587,7 +629,6 @@ public final class FleetBattle implements ArenaGame {
 		side.edgeToldAt = state.ticks;
 		pilot.sendOverlayMessage(Component.literal("The open water ends here: bring her about"));
 	}
-
 
 	private static boolean friendly(GameRun run, @Nullable Entity owner, Side side) {
 		return owner instanceof ServerPlayer player && side(run, player) == side.team;
@@ -616,15 +657,45 @@ public final class FleetBattle implements ArenaGame {
 		}
 	}
 
-	/** A burning arrow's plank, if it burns: alight, and gone. */
+	/** A burning arrow's block, if it burns, set alight: at sea by {@link Fire}, in port by the game's own fire. */
 	private static void burn(State state, Side side, MultiBlockShipEntity ship, int index) {
-		var block = ship.getBlocks().get(index);
+		ShipBlock block = ship.getBlocks().get(index);
 		if (!block.blockState().ignitedByLava()) return;
 		ServerLevel level = state.run.level();
+		boolean caught = ship.isDocked()
+			? Fire.setAlight(level, Strikes.dockedAt(ship, block))
+			: side.fire.light(block, level.getRandom());
+		if (!caught) return;
 		Vec3 at = ship.pose().toWorldPoint(new Vec3(block.relativePos().x() + 0.5, block.relativePos().y() + 0.5, block.relativePos().z() + 0.5));
 		level.sendParticles(ParticleTypes.FLAME, at.x, at.y, at.z, 12, 0.3, 0.3, 0.3, 0.02);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.8F, 1.0F);
-		take(state, side, ship, List.of(index));
+	}
+
+	/** A bucket of water thrown on a fire aboard a ship at sea, where there is no fire in the world for it to land on. */
+	private static InteractionResult thrownWater(ServerPlayer player, InteractionHand hand) {
+		ItemStack held = player.getItemInHand(hand);
+		if (!held.is(Items.WATER_BUCKET)) return InteractionResult.PASS;
+		for (State state : STATES.values()) {
+			if (state.over || player.level() != state.run.level() || !state.run.players().contains(player)) continue;
+			Vec3 eye = player.getEyePosition();
+			Vec3 reach = eye.add(player.getLookAngle().scale(player.blockInteractionRange()));
+			for (Side side : state.sides) {
+				MultiBlockShipEntity ship = ship(state.run, side);
+				if (ship == null || ship.isDocked() || side.fire.alight() == 0) continue;
+				Strikes.Hull hull = Strikes.of(ship);
+				int index = hull.firstStruck(ship.pose(), eye, reach);
+				if (index < 0) continue;
+				var struck = hull.blocks().get(index).relativePos();
+				if (side.fire.douse(struck, DOUSE) == 0) continue;
+				Vec3 at = ship.pose().toWorldPoint(new Vec3(struck.x() + 0.5, struck.y() + 0.5, struck.z() + 0.5));
+				ServerLevel level = state.run.level();
+				level.sendParticles(ParticleTypes.SPLASH, at.x, at.y + 0.5, at.z, 20, 0.6, 0.3, 0.6, 0.1);
+				level.playSound(null, at.x, at.y, at.z, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.8F, 1.0F);
+				if (!player.hasInfiniteMaterials()) player.setItemInHand(hand, new ItemStack(Items.BUCKET));
+				return InteractionResult.SUCCESS;
+			}
+		}
+		return InteractionResult.PASS;
 	}
 
 	/** TNT about to go off beside her: at sea it takes her blocks itself; in port the blast does, but never the helm. */
@@ -706,6 +777,12 @@ public final class FleetBattle implements ArenaGame {
 	static boolean owes(GameRun run, ServerPlayer player) {
 		State state = STATES.get(run.id());
 		return state != null && state.owedADeck.contains(player.getUUID());
+	}
+
+	/** How many of one side's blocks are alight at sea: for the tests. */
+	static int alight(GameRun run, int team) {
+		State state = state(run);
+		return state == null ? 0 : state.sides[team].fire.alight();
 	}
 
 	/** One side's ship: for the tests. */

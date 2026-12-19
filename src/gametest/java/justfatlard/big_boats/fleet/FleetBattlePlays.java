@@ -35,10 +35,11 @@ import org.jspecify.annotations.Nullable;
 /**
  * A fleet battle fought through: both ships built on the water and christened, a sailor set down
  * on their own deck and sent back to it after dying, their own ship kept from their own hands and
- * the other's helm from their steering, arrows breaking a helm in port, a ship sailed at the
- * arena's edge stopping inside it with her pilot aboard, a burning arrow and a
- * blast taking a ship's blocks at sea, the less battered ship crowned when time runs out, TNT beside a
- * helm breaking it and losing the battle, and both ships gone when it ends.
+ * the other's helm from their steering, arrows weakening a helm in port, a ship sailed at the
+ * arena's edge stopping inside it with her pilot aboard, a burning arrow setting a sail alight at
+ * sea and the fire taking it, a blast taking a ship's blocks at sea, fire carried ashore when she
+ * docks, the less battered ship crowned when time runs out, TNT beside a helm breaking it and losing
+ * the battle, and both ships gone when it ends.
  *
  * <p>Played on a stand-in for PvP Dimensions' arena: the game is handed what an arena hands it,
  * with water in two basins where the arena would have open sea.
@@ -156,8 +157,9 @@ public final class FleetBattlePlays implements FabricClientGameTest {
 			session.waitTicks(10);
 			ask(session, server -> {
 				MultiBlockShipEntity ours = FleetBattle.shipOf(run, 0);
-				check(ours.getBlocks().stream().noneMatch(block -> block.relativePos().equals(sail[0])), "a burning arrow at sea did not take the sail it struck");
-				check(FleetBattle.count(run, 0)[1] == 77, "her hull is counted " + FleetBattle.count(run, 0)[1] + " after losing a sail");
+				check(FleetBattle.alight(run, 0) >= 1, "a burning arrow at sea did not set the sail it struck alight");
+				check(ours.getBlocks().stream().anyMatch(block -> block.relativePos().equals(sail[0])), "a sail struck at sea was gone before it had burnt");
+				check(FleetBattle.count(run, 0)[1] == 78, "her hull is counted " + FleetBattle.count(run, 0)[1] + " with a sail only alight");
 				// On her deck two ahead of the helm: the red sloop's bow points west, her own -x.
 				Vec3 near = ours.pose().toWorldPoint(new Vec3(-1.5, 0.5, 0.5));
 				PrimedTnt tnt = new PrimedTnt(server.overworld(), near.x, near.y, near.z, null);
@@ -168,8 +170,17 @@ public final class FleetBattlePlays implements FabricClientGameTest {
 			session.waitTicks(10);
 			ask(session, server -> {
 				int[] count = FleetBattle.count(run, 0);
-				check(count[1] <= 77 - 5, "TNT beside her at sea took only " + (77 - count[1]) + " blocks");
+				check(count[1] <= 78 - 5, "TNT beside her at sea took only " + (78 - count[1]) + " blocks");
 				check(count[0] == FleetBattle.HELM_STRENGTH - FleetBattle.blastHit(2.0), "TNT two from her helm left it at " + count[0]);
+				return null;
+			});
+			// Long enough for any sail block to burn through.
+			session.waitTicks(240);
+			int[] alightAtSea = new int[1];
+			ask(session, server -> {
+				MultiBlockShipEntity ours = FleetBattle.shipOf(run, 0);
+				check(ours.getBlocks().stream().noneMatch(block -> block.relativePos().equals(sail[0])), "the sail alight at sea never burnt away");
+				alightAtSea[0] = FleetBattle.alight(run, 0);
 				session.player().stopRiding();
 				return null;
 			});
@@ -177,6 +188,18 @@ public final class FleetBattlePlays implements FabricClientGameTest {
 			ask(session, server -> {
 				MultiBlockShipEntity ours = FleetBattle.shipOf(run, 0);
 				check(ours.isDocked(), "she did not dock when her pilot stepped off");
+				if (alightAtSea[0] > 0) {
+					boolean ashore = ours.getDockedBlockPositions().stream().anyMatch(pos -> java.util.Arrays.stream(net.minecraft.core.Direction.values())
+						.anyMatch(side -> server.overworld().getBlockState(pos.relative(side)).is(Blocks.FIRE)));
+					check(ashore, alightAtSea[0] + " of her blocks were alight at sea and none burns in port");
+					check(FleetBattle.alight(run, 0) == 0, "fire at sea outlived her docking");
+					// Put out, so what is left of her is not burnt below a third before the battle is won.
+					for (BlockPos pos : ours.getDockedBlockPositions()) {
+						for (net.minecraft.core.Direction side : net.minecraft.core.Direction.values()) {
+							if (server.overworld().getBlockState(pos.relative(side)).is(Blocks.FIRE)) server.overworld().setBlock(pos.relative(side), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+						}
+					}
+				}
 				int carried = ours.getBlockCount();
 				game.tick(run);
 				check(FleetBattle.count(run, 0)[1] == carried, "in port her hull is counted " + FleetBattle.count(run, 0)[1] + ", carrying " + carried);
