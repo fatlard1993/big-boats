@@ -86,9 +86,9 @@ public final class FleetBattle implements ArenaGame {
 	static final double SINKS_BELOW = 1.0 / 3.0;
 	/** What a burning arrow does to a helm, against a plain arrow's one. */
 	static final int BURNING_HIT = 2;
-	/** What a blast does to a helm within {@link #BLAST_HELM} of it. */
-	static final int BLAST_HIT = 6;
 	static final double BLAST_HULL = 3.0;
+	/** A blast this close to a helm breaks it outright; from here out to {@link #BLAST_HELM} it does less and less. */
+	static final double BLAST_POINT_BLANK = 1.5;
 	static final double BLAST_HELM = 5.0;
 	/** How far inside the arena's edge her blocks are kept, so whoever stands at her rail is inside too. */
 	static final double ROOM = 1.5;
@@ -629,9 +629,18 @@ public final class FleetBattle implements ArenaGame {
 
 	/** TNT about to go off beside her: at sea it takes her blocks itself; in port the blast does, but never the helm. */
 	private static void blast(State state, Side side, MultiBlockShipEntity ship, Strikes.Hull hull, Vec3 at) {
-		if (hull.distanceToHelm(ship.pose(), at) <= BLAST_HELM) weaken(state, side, ship, BLAST_HIT);
+		int hit = blastHit(hull.distanceToHelm(ship.pose(), at));
+		if (hit > 0) weaken(state, side, ship, hit);
 		if (ship.isDocked()) return;
 		take(state, side, ship, hull.within(ship.pose(), at, BLAST_HULL));
+	}
+
+	/** What a blast this far from a helm's middle takes from it: all of it point blank, falling away to nothing at {@link #BLAST_HELM}. */
+	static int blastHit(double distance) {
+		if (distance >= BLAST_HELM) return 0;
+		if (distance <= BLAST_POINT_BLANK) return HELM_STRENGTH;
+		double near = (BLAST_HELM - distance) / (BLAST_HELM - BLAST_POINT_BLANK);
+		return Math.max(1, (int) Math.ceil(HELM_STRENGTH * near * near));
 	}
 
 	/** These blocks of hers gone: at sea from what she carries, in port from where they stand. */

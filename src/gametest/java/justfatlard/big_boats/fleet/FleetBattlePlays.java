@@ -37,8 +37,8 @@ import org.jspecify.annotations.Nullable;
  * on their own deck and sent back to it after dying, their own ship kept from their own hands and
  * the other's helm from their steering, arrows breaking a helm in port, a ship sailed at the
  * arena's edge stopping inside it with her pilot aboard, a burning arrow and a
- * blast taking a ship's blocks at sea, the less battered ship crowned when time runs out, a broken
- * helm losing the battle, and both ships gone when it ends.
+ * blast taking a ship's blocks at sea, the less battered ship crowned when time runs out, TNT beside a
+ * helm breaking it and losing the battle, and both ships gone when it ends.
  *
  * <p>Played on a stand-in for PvP Dimensions' arena: the game is handed what an arena hands it,
  * with water in two basins where the arena would have open sea.
@@ -169,7 +169,7 @@ public final class FleetBattlePlays implements FabricClientGameTest {
 			ask(session, server -> {
 				int[] count = FleetBattle.count(run, 0);
 				check(count[1] <= 77 - 5, "TNT beside her at sea took only " + (77 - count[1]) + " blocks");
-				check(count[0] == FleetBattle.HELM_STRENGTH - FleetBattle.BLAST_HIT, "TNT by her helm left it at " + count[0]);
+				check(count[0] == FleetBattle.HELM_STRENGTH - FleetBattle.blastHit(2.0), "TNT two from her helm left it at " + count[0]);
 				session.player().stopRiding();
 				return null;
 			});
@@ -199,19 +199,22 @@ public final class FleetBattlePlays implements FabricClientGameTest {
 				return null;
 			});
 
-			// Burning arrows at their helm until it breaks.
-			for (int i = 0; i < 9; i++) {
-				ask(session, server -> {
-					shoot(server.overworld(), Vec3.atCenterOf(FleetBattle.shipOf(run, 1).getHelmBlockPos()).add(0, 3, 0), true);
-					return null;
-				});
-				session.waitTicks(6);
-			}
-			session.waitTicks(20);
+			// TNT lit right beside their moored helm breaks it. It goes off harmlessly to the world: an
+			// arena keeps a blast off a helm block, and this stand-in for one does not.
 			ask(session, server -> {
-				check(FleetBattle.count(run, 1)[0] == 0, "their helm still has " + FleetBattle.count(run, 1)[0] + " strength");
+				server.overworld().getGameRules().set(net.minecraft.world.level.gamerules.GameRules.TNT_EXPLODES, false, server);
+				Vec3 beside = Vec3.atBottomCenterOf(FleetBattle.shipOf(run, 1).getHelmBlockPos()).add(1, 0, 0);
+				PrimedTnt tnt = new PrimedTnt(server.overworld(), beside.x, beside.y, beside.z, null);
+				tnt.setFuse(3);
+				server.overworld().addFreshEntity(tnt);
+				return null;
+			});
+			session.waitTicks(10);
+			ask(session, server -> {
+				server.overworld().getGameRules().set(net.minecraft.world.level.gamerules.GameRules.TNT_EXPLODES, true, server);
+				check(FleetBattle.count(run, 1)[0] == 0, "TNT beside their helm left it " + FleetBattle.count(run, 1)[0] + " strength");
 				game.tick(run);
-				check(run.won == 0 && run.how != null && run.how.contains("helm"), "breaking their helm won " + run.won + ": " + run.how);
+				check(run.won == 0 && run.how != null && run.how.contains("helm"), "breaking their helm won " + run.won + ": " + run.how + (run.ended != null ? ", ended: " + run.ended : "") + "; red helm, hull, start " + java.util.Arrays.toString(FleetBattle.count(run, 0)));
 				List<BlockPos> helms = new ArrayList<>();
 				List<MultiBlockShipEntity> ships = new ArrayList<>();
 				for (int team = 0; team < 2; team++) {
