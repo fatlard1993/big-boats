@@ -1,0 +1,31 @@
+{
+  "pvp_preset": 1,
+  "needs": [],
+  "preset": {
+    "name": "Fleet battle",
+    "icon": "big-boats-justfatlard:helm",
+    "goal": "game",
+    "game": "big-boats-justfatlard:fleet_battle",
+    "mode": "teams",
+    "teams": 2,
+    "spawn": "team",
+    "pvp": true,
+    "game_mode": "survival",
+    "entry_kit": [
+      {"slot": 0, "item": {"id": "minecraft:bow", "count": 1}},
+      {"slot": 1, "item": {"id": "minecraft:arrow", "count": 64}},
+      {"slot": 2, "item": {"id": "minecraft:iron_axe", "count": 1}},
+      {"slot": 3, "item": {"id": "minecraft:oak_planks", "count": 32}},
+      {"slot": 4, "item": {"id": "minecraft:cooked_cod", "count": 8}}
+    ],
+    "respawn_kit": "entry",
+    "mobs": "off",
+    "life": 10,
+    "size": 5,
+    "world": "overworld",
+    "shape": "natural",
+    "structures": false,
+    "biome": "minecraft:ocean",
+    "weather": "clear"
+  }
+}

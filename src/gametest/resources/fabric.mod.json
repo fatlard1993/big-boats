@@ -3,7 +3,7 @@
 	"id": "big-boats-gametest",
 	"version": "1.0.0",
 	"name": "Big Boats game tests",
-	"description": "Client gametests: the readme pictures, the pilot the ship has to carry, and the boatwright's slip a village builds by the water.",
+	"description": "Client gametests: the readme pictures, the pilot the ship has to carry, the boatwright's slip a village builds by the water, and a fleet battle fought through.",
 	"license": "MIT",
 	"environment": "*",
 	"entrypoints": {
@@ -26,7 +26,8 @@
 			"justfatlard.big_boats.gametest.Showcase",
 			"justfatlard.big_boats.gametest.CreativeTabPlacing",
 			"justfatlard.big_boats.gametest.SlipByTheWater",
-			"justfatlard.big_boats.gametest.SlipShowcase"
+			"justfatlard.big_boats.gametest.SlipShowcase",
+			"justfatlard.big_boats.fleet.FleetBattlePlays"
 		]
 	},
 	"depends": {
@@ -35,6 +36,7 @@
 		"loot-ender": "*",
 		"knick-knacks-justfatlard": "*",
 		"village-builder": "*",
+		"pvp-dimensions-justfatlard": "*",
 		"fabric-client-gametest-api-v1": "*"
 	}
 }

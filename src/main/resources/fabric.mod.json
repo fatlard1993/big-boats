@@ -17,6 +17,9 @@
 	"entrypoints": {
 		"main": [
 			"justfatlard.big_boats.BigBoats"
+		],
+		"pvp-dimensions-game": [
+			"justfatlard.big_boats.fleet.FleetBattle"
 		]
 	},
 	"mixins": [
@@ -36,7 +39,9 @@
 	"suggests": {
 		"village-quests-justfatlard": "*",
 		"chest-utils": ">=1.1.1",
-		"village-builder": "*"
+		"village-builder": "*",
+		"pvp-dimensions-justfatlard": "*",
+		"fire-arrows-justfatlard": "*"
 	},
 	"custom": {
 		"modmenu": {

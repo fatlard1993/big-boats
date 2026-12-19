@@ -4,6 +4,9 @@
 		"Build a ship out of ordinary blocks, put a helm on it, christen it with a bottle and sail the whole thing away as one vessel."
 	],
 	"versions": {
+		"1.6.0": [
+			"Fleet battle, with PvP Dimensions: two teams, a ship each, built and christened at either end of an open sea. Break the other helm with arrows, TNT and boarding, or shoot and blast her hull down to a third. Sloops or two-masted ships, and TNT on or off."
+		],
 		"1.5.9": [
 			"Names the mods that do the same job as conflicts, so the loader says so at startup, and the readme says why.",
 			"A christening that will not take says why the way a shipwright would, not the way the detector sees it.",

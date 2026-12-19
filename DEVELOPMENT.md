@@ -23,6 +23,16 @@ cd big-boats
 
 The built JAR will be in `build/libs/`.
 
+## Key files
+
+| class | what it holds |
+|---|---|
+| `fleet/FleetBattle` | the fleet battle, a game of PvP Dimensions declared as its `pvp-dimensions-game` entrypoint and so loaded only beside it: both ships laid and christened, sailors set aboard, the strikes worked out each tick, the win |
+| `fleet/Hulls` | the sloop and the two-masted ship, drawn block by block round the helm |
+| `fleet/Strikes` | which of a ship's blocks a path or a blast reaches, wherever she is, in port or at sea |
+
+`build.gradle` compiles against `../pvp-dimensions`' jar `compileOnly`, so it has to be built beside this one. The `FleetBattlePlays` gametest plays a battle through on a stand-in for the arena.
+
 ## Issues & Support
 
 Report bugs and request features on [GitHub Issues](https://github.com/fatlard1993/big-boats/issues).

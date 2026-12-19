@@ -1,0 +1,37 @@
+# Fleet battle
+
+With [PvP Dimensions](https://github.com/fatlard1993/pvp-dimensions) on the server, Big Boats brings a game for two teams: a ship each, moored at either end of an open sea, and a fight to the last helm.
+
+An admin starts one as a preset, under **From other mods** among the kinds of match, or **Played for: Fleet battle** in the editor. A new preset starts on a patch of ocean five chunks across, red against blue, ten minutes long.
+
+## How it's played
+
+Both ships are built and christened before anyone arrives: real ships, sailed like any other. You start on your own ship's deck, and come back to it when you die, wherever she has sailed.
+
+- **Sailing.** Anyone on your team can take the helm, and everyone standing on the deck is carried along. The other team can't steer your ship.
+- **Your helm is the target.** It holds out for 20 hits. A plain arrow is one, a burning arrow two, a blast of TNT beside it six, and while your ship is moored a boarder can hack at it with whatever they hold, a blow a swing. It can't be broken any other way.
+- **Your hull.** In port your ship is blocks like any other: the other team can break them, and TNT and fire take them. At sea her blocks are hers alone, but they still feel it. An arrow that flies into her hull stops there, a burning arrow sets the plank or sail it hits alight and takes it, and TNT going off beside her takes what it would have in port.
+- **Repairs.** Your own team can't break your ship. Planks you set against her while she's moored are taken aboard when she next sets sail, up to what her helm can hold.
+
+A ship is lost when her helm breaks, or when less than a third of her hull is left. When time runs out, the less battered ship wins, her helm and her hull counting half each.
+
+Your line in the corner of the screen shows your helm's strength and how much of your hull is left, and the same for theirs.
+
+## What you carry
+
+A bow and 64 arrows, an iron axe for boarding, 32 oak planks for repairs and some cooked cod. With TNT allowed, four TNT and a flint and steel. With [Fire Arrows](https://github.com/fatlard1993/fire-arrows) installed, eight fire arrows too. You're handed it all again each time you come back.
+
+## Settings
+
+On the Game tab of the editor, beside the built-in ones:
+
+| Setting | Default | |
+|---|---|---|
+| Ships | Sloops | **Sloops**: nine blocks long, one mast, 78 blocks. **Ships**: fifteen long, two masts and a keel, 254 blocks, on a helm with one level of Tonnage |
+| TNT | on | Every sailor carries TNT and flint and steel |
+
+Everything else is the arena's own: the ground, its size, the time, the teams and the kit are all set in the preset like any other.
+
+## Ground
+
+The ships want open water. On ground that isn't, each ship's place is dug out to a pool five blocks deep, and she can sail only as far as that.

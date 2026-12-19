@@ -57,6 +57,27 @@ dependencies {
 	}
 	compileOnly files(chestUtilsJar)
 
+	// Optional: PvP Dimensions plays fleet battles. Only fleet/FleetBattle names its API, and it is
+	// loaded by PvP Dimensions' own entrypoint, so the mod runs without it. On the same terms as the
+	// two above, since that class has to compile; the game tests play a battle with it loaded.
+	def pvpDimensionsProperties = file("../pvp-dimensions/gradle.properties")
+	if (!pvpDimensionsProperties.exists()) {
+		throw new GradleException("../pvp-dimensions is not checked out beside this mod - it compiles against" +
+			" its API (fleet/FleetBattle). Clone github.com/fatlard1993/pvp-dimensions next to this one.")
+	}
+	def pvpDimensionsVersion = new Properties().with {
+		pvpDimensionsProperties.withInputStream { load(it) }
+		getProperty("mod_version")
+	}
+	def pvpDimensionsJar = file("../pvp-dimensions/build/libs/pvp-dimensions-justfatlard-${pvpDimensionsVersion}.jar")
+	if (!pvpDimensionsJar.exists()) {
+		throw new GradleException("pvp-dimensions ${pvpDimensionsVersion} is not built. Run" +
+			" `mc-build pvp-dimensions` (or ./gradlew build in ../pvp-dimensions) first -" +
+			" this mod compiles against its API.")
+	}
+	compileOnly files(pvpDimensionsJar)
+	project.ext.pvpDimensionsJar = pvpDimensionsJar
+
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
@@ -189,6 +210,9 @@ dependencies {
 		gametestCompileOnly files(jar)
 		gametestRuntimeOnly files(jar)
 	}
+	// FleetBattlePlays plays a fleet battle, so PvP Dimensions loads beside it.
+	gametestCompileOnly files(project.ext.pvpDimensionsJar)
+	gametestRuntimeOnly files(project.ext.pvpDimensionsJar)
 }
 
 // Pandorical's test kit, Pictures included.

@@ -27,6 +27,10 @@ Build a ship out of ordinary blocks, put a helm on it, christen it with a bottle
 | Space | Climb (Windborne helm) |
 | Space, looking down | Dive (Windborne helm) |
 
+## Fleet battle
+
+With [PvP Dimensions](https://github.com/fatlard1993/pvp-dimensions) installed, two teams can fight it out at sea: a ship each, built and christened at either end of an open ocean, and the battle lost by whoever's helm breaks first or whose hull is shot and blasted to a third. An admin makes a preset of it under **From other mods**.
+
 ## Learn more
 
 - [Building, the helm and christening](docs/building.md): what a ship can be made of and carry, the helm, and launching her.
@@ -34,6 +38,7 @@ Build a ship out of ordinary blocks, put a helm on it, christen it with a bottle
 - [Working at sea](docs/working-at-sea.md): what aboard works while she sails, and what waits until she docks.
 - [In the village](docs/villages.md): the shipbuilding kit a fisherman sells with [Village Quests](https://github.com/fatlard1993/village-quests), and the boatwright's slip [Village Builder](https://github.com/fatlard1993/village-builder) builds.
 - [Items](docs/items.md): the christening bottle and the helm with their recipes, and the Tonnage, Ram and Windborne enchantments.
+- [Fleet battle](docs/fleet-battle.md): the game for two teams with PvP Dimensions, how a ship is struck at sea and in port, and its settings.
 - [Owning a ship, and the map](docs/owning.md): the `/ship-lock` commands, who can do what to a locked ship, and ships on [Map++](https://github.com/fatlard1993/map-plus-plus)'s minimap.
 
 ## For server owners
