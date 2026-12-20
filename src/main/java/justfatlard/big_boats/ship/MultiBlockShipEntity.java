@@ -315,6 +315,13 @@ public class MultiBlockShipEntity extends Entity {
 		this.setPos(this.getX(), Math.round(this.getY()), this.getZ());
 		ShipPose moored = pose();
 
+		// Sent before the drawn ship is hidden below: a client that walks decks carries its own
+		// player through the snap, to the newest pose it holds as she is hidden, and the hidden
+		// ship keeps that pose to be drawn from when she casts off again.
+		if (structure != null) {
+			structure.updatePose(moored);
+		}
+
 		// The anchor follows the helm to its snapped seat, so the next voyage starts from it.
 		Vec3 mooredSeat = computeSeatWorldPos();
 		this.setPos(mooredSeat.x, this.getY(), mooredSeat.z);
