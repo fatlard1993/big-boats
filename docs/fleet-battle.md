@@ -2,6 +2,8 @@
 
 With [PvP Dimensions](https://github.com/fatlard1993/pvp-dimensions) on the server, Big Boats brings a game for two teams: a ship each, moored at either end of an open sea, and a fight to the last helm.
 
+![The red team's sloop at sea, seen over her pilot's shoulder at the helm: TNT has blown a gap through her deck amidships, her red sail is alight with flames and smoke rising from it, and the hotbar holds a bucket of water, TNT and a flint and steel](../screenshots/fleet_battle.jpg)
+
 An admin starts one as a preset, under **From other mods** among the kinds of match, or **Played for: Fleet battle** in the editor. A new preset starts on a patch of ocean five chunks across, red against blue, ten minutes long.
 
 ## How it's played

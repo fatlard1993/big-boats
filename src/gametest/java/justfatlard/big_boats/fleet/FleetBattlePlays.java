@@ -1,5 +1,9 @@
 package justfatlard.big_boats.fleet;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -10,11 +14,13 @@ import justfatlard.big_boats.ship.MultiBlockShipEntity;
 import justfatlard.big_boats.ship.ShipBlock;
 import justfatlard.big_boats.util.PlayerInputStorage;
 import justfatlard.big_boats.util.RelativeBlockPos;
+import justfatlard.pandorical.gametest.Pictures;
 import justfatlard.pandorical.gametest.Smoke;
 import justfatlard.pvp_dimensions.api.GameRun;
 import justfatlard.pvp_dimensions.api.Setting;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
@@ -143,6 +149,19 @@ public final class FleetBattlePlays implements FabricClientGameTest {
 				return null;
 			});
 
+			// For the picture, the stand-in's basins in the sky become open sea round her, as a real
+			// arena's would be; after the edge has stopped her, so that is tested on the stand-in as ever.
+			if (Pictures.wanted()) ask(session, server -> {
+				int surface = FleetBattle.shipOf(run, 0).getHelmBlockPos().getY() - 1;
+				BlockPos from = run.at(-40, 0, -40), to = run.at(WIDTH + 40, 0, WIDTH + 40);
+				for (BlockPos pos : BlockPos.betweenClosed(from.atY(surface - 3), to.atY(surface))) {
+					var state = server.overworld().getBlockState(pos);
+					if (!state.isAir() && !state.is(Blocks.STONE)) continue;
+					server.overworld().setBlock(pos, (pos.getY() == surface - 3 ? Blocks.STONE : Blocks.WATER).defaultBlockState(), Block.UPDATE_CLIENTS);
+				}
+				return null;
+			});
+
 			// At sea: a burning arrow into her highest sail.
 			RelativeBlockPos[] sail = new RelativeBlockPos[1];
 			ask(session, server -> {
@@ -174,8 +193,14 @@ public final class FleetBattlePlays implements FabricClientGameTest {
 				check(count[0] == FleetBattle.HELM_STRENGTH - FleetBattle.blastHit(2.0), "TNT two from her helm left it at " + count[0]);
 				return null;
 			});
-			// Long enough for any sail block to burn through.
-			session.waitTicks(240);
+			// Long enough for any sail block to burn through, counted in the server's ticks so the
+			// picture taken meanwhile does not give the fire longer.
+			int lit = ask(session, MinecraftServer::getTickCount);
+			if (Pictures.wanted()) {
+				session.waitTicks(40);
+				picture(session, "fleet_battle");
+			}
+			session.waitTicks(Math.max(0, 240 - (ask(session, MinecraftServer::getTickCount) - lit)));
 			int[] alightAtSea = new int[1];
 			ask(session, server -> {
 				MultiBlockShipEntity ours = FleetBattle.shipOf(run, 0);
@@ -253,6 +278,38 @@ public final class FleetBattlePlays implements FabricClientGameTest {
 			});
 		});
 		System.out.println("[big-boats test] PASSED FleetBattlePlays");
+	}
+
+	/**
+	 * The docs' picture: the pilot's own view of her, from behind the helm, with the HUD up for the
+	 * kit in hand. Taken here rather than through {@link Pictures#shoot}, which wants the
+	 * connection a session keeps to itself, and copied into screenshots/ as it would copy it.
+	 */
+	private static void picture(Smoke.Session session, String name) {
+		ClientGameTestContext context = session.context();
+		boolean hidden = context.computeOnClient(client -> client.gui.hud.isHidden());
+		if (hidden) context.runOnClient(client -> client.gui.hud.toggle());
+		context.runOnClient(client -> client.gui.hud.getChat().clearMessages(false));
+		context.waitTick();
+		// Round to her quarter, looking down on her deck and on along the arena; the badge and the
+		// edge's warning out of the way.
+		session.onServer(server -> justfatlard.pandorical.api.PandoricalApi.hud().hide(session.player(), "pandorical:notices_badge"));
+		context.runOnClient(client -> {
+			client.player.setYRot(120F);
+			client.player.setXRot(25F);
+			client.gui.hud.setOverlayMessage(net.minecraft.network.chat.Component.empty(), false);
+		});
+		context.waitTicks(2);
+		Path shot = context.takeScreenshot(TestScreenshotOptions.of(name).withSize(Pictures.WIDTH, Pictures.HEIGHT).disableCounterPrefix());
+		if (hidden) context.runOnClient(client -> client.gui.hud.toggle());
+		// The test runs in build/run/clientGameTest.
+		Path folder = Path.of("").toAbsolutePath().getParent().getParent().getParent().resolve("screenshots");
+		try {
+			Files.createDirectories(folder);
+			Files.copy(shot, folder.resolve(name + ".png"), StandardCopyOption.REPLACE_EXISTING);
+		} catch (IOException e) {
+			throw new AssertionError("could not keep the picture " + name + " in " + folder, e);
+		}
 	}
 
 	private static void shoot(ServerLevel level, Vec3 from, boolean burning) {

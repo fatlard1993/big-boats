@@ -31,7 +31,7 @@ The built JAR will be in `build/libs/`.
 | `fleet/Hulls` | the sloop and the two-masted ship, drawn block by block round the helm |
 | `fleet/Strikes` | which of a ship's blocks a path or a blast reaches, wherever she is, in port or at sea |
 
-`build.gradle` compiles against `../pvp-dimensions`' jar `compileOnly`, so it has to be built beside this one. The `FleetBattlePlays` gametest plays a battle through on a stand-in for the arena.
+`build.gradle` compiles against `../pvp-dimensions`' jar `compileOnly`, so it has to be built beside this one. The `FleetBattlePlays` gametest plays a battle through on a stand-in for the arena. With `-Ppictures` it also takes the fleet battle page's picture, `screenshots/fleet_battle`, from the pilot's view of her burning at sea, the stand-in's basins turned to open sea round her for it; cropped with `mc-shots --crop 380,140,1540,1080`.
 
 ## Issues & Support
 
