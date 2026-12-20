@@ -36,6 +36,9 @@
 		"valkyrienskies": "*",
 		"vs_eureka": "*"
 	},
+	"breaks": {
+		"pvp-dimensions-justfatlard": "<1.17.0"
+	},
 	"suggests": {
 		"village-quests-justfatlard": "*",
 		"chest-utils": ">=1.1.1",
