@@ -30,7 +30,8 @@
 			"justfatlard.big_boats.gametest.CreativeTabPlacing",
 			"justfatlard.big_boats.gametest.SlipByTheWater",
 			"justfatlard.big_boats.gametest.SlipShowcase",
-			"justfatlard.big_boats.fleet.FleetBattlePlays"
+			"justfatlard.big_boats.fleet.FleetBattlePlays",
+			"justfatlard.big_boats.fleet.FleetAtSea"
 		]
 	},
 	"depends": {

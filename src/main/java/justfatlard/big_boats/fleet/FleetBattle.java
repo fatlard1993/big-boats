@@ -2,7 +2,6 @@ package justfatlard.big_boats.fleet;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -142,7 +141,6 @@ public final class FleetBattle implements ArenaGame {
 		final GameRun run;
 		final Side[] sides = new Side[SIDES];
 		boolean over;
-		final Set<UUID> owedADeck = new HashSet<>();
 		final Map<UUID, Integer> lastBlow = new HashMap<>();
 		int ticks;
 
@@ -249,14 +247,16 @@ public final class FleetBattle implements ArenaGame {
 	public void left(GameRun run, ServerPlayer player) {
 		State state = STATES.get(run.id());
 		if (state == null) return;
-		state.owedADeck.remove(player.getUUID());
 		state.lastBlow.remove(player.getUUID());
 	}
 
+	/** A sailor who died is back on their own deck, armed again. */
 	@Override
-	public void died(GameRun run, ServerPlayer victim, @Nullable ServerPlayer killer) {
+	public void respawned(GameRun run, ServerPlayer player) {
 		State state = state(run);
-		if (state != null) state.owedADeck.add(victim.getUUID());
+		if (state == null) return;
+		aboard(state, player);
+		equip(run, player);
 	}
 
 	@Override
@@ -369,11 +369,11 @@ public final class FleetBattle implements ArenaGame {
 	 * open water where levelling filled it, the hull laid and christened. Null if there was no room.
 	 */
 	private static @Nullable Side launch(GameRun run, Hulls.Kind kind, int team) {
-		double angle = Math.PI * team + Math.PI / 4;
-		double radius = run.width() * 0.32;
-		Direction ahead = Math.cos(angle) > 0 ? Direction.WEST : Direction.EAST;
-		int east = (int) Math.round(run.width() / 2.0 + Math.cos(angle) * radius);
-		int south = (int) Math.round(run.width() / 2.0 + Math.sin(angle) * radius);
+		BlockPos start = run.start(team);
+		BlockPos corner = run.at(0, 0, 0);
+		int east = start.getX() - corner.getX();
+		int south = start.getZ() - corner.getZ();
+		Direction ahead = east > run.width() / 2 ? Direction.WEST : Direction.EAST;
 		int reach = kind.reach() + 2;
 		BlockPos middle = run.place(BigBoats.MOD_ID + ":ship_" + team, east, south, reach, kind.height() + HEADROOM, false);
 		if (middle == null) return null;
@@ -575,14 +575,6 @@ public final class FleetBattle implements ArenaGame {
 		state.ticks++;
 		GameRun run = state.run;
 		ServerLevel level = run.level();
-		if (!state.owedADeck.isEmpty()) {
-			for (ServerPlayer player : run.players()) {
-				if (!state.owedADeck.contains(player.getUUID()) || player.isDeadOrDying() || player.level() != level) continue;
-				state.owedADeck.remove(player.getUUID());
-				aboard(state, player);
-				equip(run, player);
-			}
-		}
 		for (Side side : state.sides) {
 			MultiBlockShipEntity ship = ship(run, side);
 			if (ship == null) continue;
@@ -771,12 +763,6 @@ public final class FleetBattle implements ArenaGame {
 		if (state == null) return new int[] {0, 0, 0};
 		Side side = state.sides[team];
 		return new int[] {side.helm, side.hull, side.start};
-	}
-
-	/** Whether a sailor who died is still waiting to be set back aboard: for the tests. */
-	static boolean owes(GameRun run, ServerPlayer player) {
-		State state = STATES.get(run.id());
-		return state != null && state.owedADeck.contains(player.getUUID());
 	}
 
 	/** How many of one side's blocks are alight at sea: for the tests. */

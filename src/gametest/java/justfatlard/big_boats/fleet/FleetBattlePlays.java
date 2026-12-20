@@ -235,7 +235,7 @@ public final class FleetBattlePlays implements FabricClientGameTest {
 
 				ServerPlayer player = session.player();
 				player.teleportTo(server.overworld(), player.getX() + 12, player.getY() + 4, player.getZ(), Set.of(), 0F, 0F, true);
-				game.died(run, player, null);
+				game.respawned(run, player);
 				return null;
 			});
 			session.waitTicks(20);
@@ -243,7 +243,7 @@ public final class FleetBattlePlays implements FabricClientGameTest {
 				MultiBlockShipEntity ours = FleetBattle.shipOf(run, 0);
 				ServerPlayer player = session.player();
 				check(player.blockPosition().distSqr(ours.getHelmBlockPos()) <= 9, "after dying the sailor was not put back aboard: at "
-					+ player.blockPosition() + ", helm " + ours.getHelmBlockPos() + (FleetBattle.owes(run, player) ? ", still owed a deck" : ", no longer owed one"));
+					+ player.blockPosition() + ", helm " + ours.getHelmBlockPos());
 				return null;
 			});
 
@@ -356,6 +356,20 @@ public final class FleetBattlePlays implements FabricClientGameTest {
 		@Override public BlockPos at(int east, int y, int south) { return center.offset(east - WIDTH / 2, y, south - WIDTH / 2); }
 		@Override public int width() { return WIDTH; }
 		@Override public int team(ServerPlayer player) { return 0; }
+		@Override public int teams() { return 2; }
+		@Override public String teamName(int team) { return team == 0 ? "Red" : "Blue"; }
+		@Override public int secondsLeft() { return -1; }
+		@Override public void title(ServerPlayer player, String title, @Nullable String subtitle) {}
+		@Override public void keep(net.minecraft.world.entity.Entity mob) {}
+		@Override public @Nullable BlockPos placed(String name) { return null; }
+		@Override public void release(String name) {}
+
+		/** The two ends of the water, across the middle from each other. */
+		@Override
+		public BlockPos start(int team) {
+			int out = (int) (WIDTH * 0.32 / Math.sqrt(2));
+			return team == 0 ? at(WIDTH / 2 + out, 0, WIDTH / 2 + out) : at(WIDTH / 2 - out, 0, WIDTH / 2 - out);
+		}
 		@Override public CompoundTag data() { return data; }
 		@Override public void tell(String words) { System.out.println("[big-boats test] told: " + words); }
 
