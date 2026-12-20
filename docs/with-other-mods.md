@@ -24,7 +24,7 @@ Each mod's front page has a picture of her afloat: [a pirate brigantine and a lo
 ## Under way
 
 - **[Follow Me](https://github.com/fatlard1993/follow-me)**: following somebody at the wheel puts you on a little sloop of your own, built of the same planks and sail cloth as her, sailing in her wake.
-- **[PvP Dimensions](https://github.com/fatlard1993/pvp-dimensions)**: the [fleet battle](fleet-battle.md), two teams with a ship each at either end of an open sea. With [Fire Arrows](https://github.com/fatlard1993/fire-arrows) installed too, each sailor's kit has eight fire arrows.
+- **[PvP Dimensions](https://github.com/fatlard1993/pvp-dimensions)**: the [fleet battle](fleet-battle.md), two teams with a ship each at either end of an open sea. With [Fire Arrows](https://github.com/fatlard1993/fire-arrows) installed too, each sailor's kit has eight fire arrows. Its **Guess who** game can draw the helm and the christening bottle as suspects too.
 
 ## On the map
 
