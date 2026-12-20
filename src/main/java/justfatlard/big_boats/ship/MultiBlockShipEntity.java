@@ -575,7 +575,7 @@ public class MultiBlockShipEntity extends Entity {
 	 * hull and does not swing outward: rolling it into the diagonal would inflate every box by a
 	 * spar's length, and dropping it would lose whoever is up there.
 	 */
-	private double hullReach() {
+	public double hullReach() {
 		if (hullReachLayout == blockLayout) return hullReach;
 		double acrossX = 1;
 		double acrossZ = 1;

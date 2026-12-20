@@ -9,6 +9,7 @@
 - **Coral and loose rock give way**: coral, coral fans and sea pickles are knocked aside like kelp, and natural terrain (coral block, stone, dirt, sand, gravel, clay, sandstone, magma) held on by no more than two faces breaks when the hull hits it, so reefs and shallows can be threaded. Anything more firmly set, or built rather than grown, stops the ship
 - A ship holds the height it was christened at
 - **A dry hold**: below the waterline she is air, not sea. Walk the hold, see across it and breathe in it while she sails; an open boat stays dry too, as long as her sides stand above the water, and what was dry at sea is still dry when she docks
+- **She sounds like a ship**, with Pandorical's richer ambience on: her timbers creak, and while she sits in the water it laps at her hull, louder the faster she goes, heard at the helm and on her deck
 
 ### Controls
 

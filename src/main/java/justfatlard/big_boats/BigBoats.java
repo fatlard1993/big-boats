@@ -180,6 +180,8 @@ public class BigBoats implements ModInitializer {
 			PandoricalApi.actionMenus().suggestMenu(MOD_ID + ":ship", "Ship", buttons);
 			// Ships on the minimap and any other map reading Pandorical's markers.
 			if (PandoricalVersion.atLeast("15.47.0")) ShipMarkers.register();
+			// Her timbers and the water at her hull, to anyone aboard with the richer ambience on.
+			justfatlard.big_boats.ship.ShipSounds.register();
 		}
 
 		Registry.register(BuiltInRegistries.BLOCK, HELM_BLOCK_KEY.identifier(), HELM_BLOCK);

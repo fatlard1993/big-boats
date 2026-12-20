@@ -1,0 +1,9 @@
+{
+  "family": "water",
+  "kind": "bed",
+  "sound": "minecraft:block.water.ambient",
+  "volume": 0.35,
+  "pitch": 1.1,
+  "amount": "value(\"big-boats-justfatlard:afloat\") * (0.4 + clamp(speed / 8))",
+  "subtitle": "Water laps at the hull"
+}

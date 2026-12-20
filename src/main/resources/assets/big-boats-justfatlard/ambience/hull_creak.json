@@ -1,0 +1,12 @@
+{
+  "family": "added",
+  "kind": "call",
+  "sound": "minecraft:block.wood.hit",
+  "volume": 0.35,
+  "pitch": [
+    0.45,
+    0.6
+  ],
+  "amount": "value(\"big-boats-justfatlard:aboard\") * (6 + gust * 10)",
+  "subtitle": "The hull creaks"
+}
