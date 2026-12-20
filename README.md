@@ -24,6 +24,7 @@ Build a ship out of ordinary blocks, put a helm on it, christen it with a bottle
 | A | Rotate left |
 | D | Rotate right |
 | Shift | Dismount (docks the ship) |
+| Y | Helm view or behind the ship |
 | Space | Climb (Windborne helm) |
 | Space, looking down | Dive (Windborne helm) |
 

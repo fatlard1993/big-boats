@@ -15,6 +15,8 @@
   "big-boats.ship.absorption_locked": "%d touching blocks left ashore: only her owner and crew can add to this ship",
   "big-boats.ship.absorption_capped": "%d adjacent blocks left behind: the helm is rated for %d blocks",
   "big-boats.ship.piloting": "Now piloting ship",
+  "big-boats.ship.view_helm": "At the helm",
+  "big-boats.ship.view_behind": "Behind the ship",
   "big-boats.ship.taken": "She's yours: the boatwright built her for whoever took her helm first",
   "big-boats.ship.piloting_named": "Now piloting %s",
   "big-boats.command.cleanup_lights": "Removed %d orphaned light block(s) in %d-block radius",

@@ -969,15 +969,15 @@ public class MultiBlockShipEntity extends Entity {
 	}
 
 	/**
-	 * Pulls the camera back based on ship size and forces third-person-back view while
-	 * piloting, via Pandorical's CameraApi. No-op for players without Pandorical.
+	 * The pilot's view, via Pandorical's CameraApi: behind the ship, pulled back by her size, or
+	 * first person at the helm, as {@link HelmView} has it. No-op for players without Pandorical.
 	 */
-	private void applyPilotingCameraHints(ServerPlayer player) {
+	void applyPilotingCameraHints(ServerPlayer player) {
 		if (!PandoricalApi.isAvailable(player)) return;
 		float distance = Math.min(ShipConfig.MAX_CAMERA_DISTANCE,
 			Math.max(ShipConfig.MIN_CAMERA_DISTANCE, ShipConfig.MIN_CAMERA_DISTANCE + blocks.size() * ShipConfig.CAMERA_DISTANCE_PER_BLOCK));
 		PandoricalApi.camera().setDistance(player, distance);
-		PandoricalApi.camera().setPerspective(player, "third_person_back");
+		PandoricalApi.camera().setPerspective(player, HelmView.atTheHelm(player) ? "first_person" : "third_person_back");
 	}
 
 	/** A block gone from her at sea - an anvil worn through - taken off her blocks and her hull. */

@@ -2,7 +2,7 @@
 - Ships have **momentum-based physics**; they accelerate and coast
 - **Speed builds on open water**: a ship reaches harbour speed (about 3.6 blocks a second) in a second or so, handy for channels and docks, and keeps gathering speed while W stays held, to about 16 blocks a second after some sixteen seconds of clear water. Let go and it slows back to harbour speed in three or four seconds. Reversing tops out at harbour speed
 - A keel: a ship barely slides sideways, so at speed it turns where it points rather than drifting
-- At the helm the view goes to third person and pulls back with the size of the ship, from 6 blocks to 20; on a cushion it pulls back 4
+- At the helm the view goes to third person and pulls back with the size of the ship, from 6 blocks to 20; on a cushion it pulls back 4. **Y** switches the pilot to the helm view, seeing what the helmsman sees, and back; the choice holds for the next helm you take
 - **Collision detection** stops ships at terrain and other ships (breaks through plants, coral, brittle ice and loose rock; more with **Ram**)
 - Ships **snap to grid** when you dismount for clean docking
 - Anyone standing on the deck is carried along, through the snap to the grid included. You walk the deck you see: your client holds you on it and moves you with it. Mobs and dropped items stand on every block of her, cabins and inner walls included
@@ -20,6 +20,7 @@
 | A | Rotate left |
 | D | Rotate right |
 | Shift | Dismount (docks the ship) |
+| Y | Helm view or behind the ship |
 | Space | Climb (Windborne helm) |
 | Space, looking down | Dive (Windborne helm) |
 
