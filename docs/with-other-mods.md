@@ -1,0 +1,32 @@
+# With other mods
+
+Big Boats needs none of these. Each adds something when it is installed beside it, and the page each link leads to says more.
+
+## Ships to take
+
+- **[Pillager Pirates](https://github.com/fatlard1993/pillager-pirates)**: every pirate ship has a helm at her wheel, rated for exactly her size, Tonnage I on a sloop or a longship up to Tonnage III on a galleon. Clear the crew, throw a christening bottle at her, and she is yours to sail home.
+- **[Villager Tradeships](https://github.com/fatlard1993/villager-tradeships)**: every trading ship has a helm the same way, Tonnage I on a sloop or a cog up to Tonnage III on a carrack. Christen her and she sails, company and all.
+
+Each mod's front page has a picture of her afloat: [a pirate brigantine and a longship](https://github.com/fatlard1993/pillager-pirates#pillager-pirates), [a villager carrack](https://github.com/fatlard1993/villager-tradeships#villager-tradeships).
+
+## In the village
+
+- **[Village Quests](https://github.com/fatlard1993/village-quests)**: a fisherman who holds you in esteem sells the makings of a ship, planks, a helm and a christening bottle, with the recipes. See [In the village](villages.md).
+- **[Village Builder](https://github.com/fatlard1993/village-builder)**: a village by the water may build a boatwright's slip, with a little sailing boat moored alongside for whoever takes her helm first. See [In the village](villages.md#a-slip-in-the-village).
+
+## Aboard
+
+- **[Chest Utils](https://github.com/fatlard1993/chest-utils)**: a painted chest keeps its colour through a voyage, and a locked one stays locked at sea and wherever she docks (1.1.1 or newer).
+- **[Loot Ender](https://github.com/fatlard1993/loot-ender)**: a loot chest aboard opens as each player's own copy, at sea as on land.
+- **[Minicraft](https://github.com/fatlard1993/minicraft)**: a miniature aboard shows its little build while she sails.
+- **[Crosshair Corsair](https://github.com/fatlard1993/crosshair-corsair)**: the christening bottle aims with its crosshair for throwables.
+
+## Under way
+
+- **[Follow Me](https://github.com/fatlard1993/follow-me)**: following somebody at the wheel puts you on a little sloop of your own, built of the same planks and sail cloth as her, sailing in her wake.
+- **[PvP Dimensions](https://github.com/fatlard1993/pvp-dimensions)**: the [fleet battle](fleet-battle.md), two teams with a ship each at either end of an open sea. With [Fire Arrows](https://github.com/fatlard1993/fire-arrows) installed too, each sailor's kit has eight fire arrows.
+
+## On the map
+
+- **[Web Map](https://github.com/fatlard1993/web-map)**: its page has a Ships layer, each ship where she is while somebody is near her, and where she was last seen while nobody is. A ship broken up comes off it.
+- **[Map++](https://github.com/fatlard1993/map-plus-plus)**: each loaded ship is a small wood-coloured square on the minimap, as on any map that reads Pandorical's map markers. See [Owning a ship, and the map](owning.md#on-the-map).

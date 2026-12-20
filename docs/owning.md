@@ -15,3 +15,5 @@ Whoever throws the christening bottle owns the ship, and she starts unlocked: an
 ## On the map
 
 Every ship near enough to somebody to be loaded shows on [Map++](https://github.com/fatlard1993/map-plus-plus)'s minimap where she is, as a small wood-coloured square. A ship far from everyone is not loaded and not shown.
+
+With [Web Map](https://github.com/fatlard1993/web-map) on the server, its page has a Ships layer too: each ship where she is while somebody is near her, and where she was last seen while nobody is, so a ship left at anchor far away is still on the map.

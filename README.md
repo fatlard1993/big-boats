@@ -41,6 +41,7 @@ With [PvP Dimensions](https://github.com/fatlard1993/pvp-dimensions) installed, 
 - [Items](docs/items.md): the christening bottle and the helm with their recipes, and the Tonnage, Ram and Windborne enchantments.
 - [Fleet battle](docs/fleet-battle.md): the game for two teams with PvP Dimensions, how a ship is struck at sea and in port, and its settings.
 - [Owning a ship, and the map](docs/owning.md): the `/ship-lock` commands, who can do what to a locked ship, and ships on [Map++](https://github.com/fatlard1993/map-plus-plus)'s minimap.
+- [With other mods](docs/with-other-mods.md): pirate ships and tradeships to take, following a ship on a sloop of your own, chests that keep their paint and locks at sea, and ships on the web map.
 
 ## For server owners
 
