@@ -4,6 +4,14 @@
 		"Build a ship out of ordinary blocks, put a helm on it, christen it with a bottle and sail the whole thing away as one vessel."
 	],
 	"versions": {
+		"1.6.1": [
+			"A ship in a fleet battle stops at the arena's edge as she would on a shore, where she sailed through it and the arena set her crew back inside, off her deck.",
+			"TNT going off right beside a fleet battle helm breaks it, and a blast further off does less the further it is, where every blast within five blocks took six of its twenty.",
+			"A fleet battle ship at sea catches fire and burns: a burning arrow sets her alight, the fire spreads faster the faster she sails and towards her stern, and a bucket of water puts it out, where a burning arrow took the one plank it struck.",
+			"A player standing on a ship's deck stays on it as she docks off the grid or askew, and as she casts off again, where one far from the helm was left standing on the deck she had before she snapped square and dropped off it.",
+			"A ship at sea sounds like one to whoever is aboard with the richer ambience on: her timbers creak, and the water laps at her hull louder the faster she goes, where she was silent and only a vanilla boat's rider heard the water.",
+			"A pilot can steer from the helm itself: Y switches between the view behind the ship and what the helmsman sees, and the choice holds for the next helm taken."
+		],
 		"1.6.0": [
 			"Fleet battle, with PvP Dimensions: two teams, a ship each, built and christened at either end of an open sea. Break the other helm with arrows, TNT and boarding, or shoot and blast her hull down to a third. Sloops or two-masted ships, and TNT on or off."
 		],
