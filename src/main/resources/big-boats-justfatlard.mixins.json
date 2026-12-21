@@ -14,7 +14,8 @@
     "AtSeaSoundMixin",
     "AtSeaTicksMixin",
     "ArrowsAtSeaMixin",
-    "ThrownAtSeaMixin"
+    "ThrownAtSeaMixin",
+    "FireAtSeaMixin"
   ],
   "injectors": {
     "defaultRequire": 1

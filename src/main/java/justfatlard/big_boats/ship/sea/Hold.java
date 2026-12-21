@@ -145,7 +145,9 @@ public final class Hold {
 		if (released) return false;
 		RelativeBlockPos rel = rel(pos);
 		int i = indexOf(rel);
-		if (i < 0) return false;
+		// Fire set beside her: it burns her blocks, as the game's fire beside them would in port.
+		if (i < 0) return state.getBlock() instanceof net.minecraft.world.level.block.BaseFireBlock
+			&& ship.fire().kindleBeside(ship, rel, level().getRandom());
 
 		BlockState before = ship.getBlocks().get(i).blockState();
 		if (before == state) return true;

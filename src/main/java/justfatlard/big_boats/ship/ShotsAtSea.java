@@ -1,15 +1,12 @@
 package justfatlard.big_boats.ship;
 
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 import justfatlard.big_boats.ship.sea.Hold;
 import justfatlard.big_boats.util.RelativeBlockPos;
-import justfatlard.big_boats.util.ShipBlockUtils;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.BlockGetter;
@@ -36,16 +33,12 @@ public final class ShotsAtSea {
 	private ShotsAtSea() {}
 
 	private static final Set<MultiBlockShipEntity> SAILING = Collections.newSetFromMap(new WeakHashMap<>());
-	private static final Map<MultiBlockShipEntity, Cells> CELLS = new WeakHashMap<>();
 	/**
 	 * Shots that have already struck a hull at sea. An arrow cannot stick in a block that is not
 	 * there, so it drops where it struck; met again by her deck as it falls, it would strike it every
 	 * tick on its way down.
 	 */
 	private static final Set<Projectile> SPENT = Collections.newSetFromMap(new WeakHashMap<>());
-
-	/** Her blocks' places in {@link MultiBlockShipEntity#getBlocks}, good while her layout is. */
-	private record Cells(int layout, Map<RelativeBlockPos, Integer> byPlace) {}
 
 	/** A ship under way, told each tick she sails on the server. */
 	static void sailing(MultiBlockShipEntity ship) {
@@ -83,7 +76,7 @@ public final class ShotsAtSea {
 		Hold hold = ship.getHold();
 		if (hold == null) return null;
 		ShipPose pose = ship.pose();
-		Map<RelativeBlockPos, Integer> cells = cells(ship);
+		Map<RelativeBlockPos, Integer> cells = HullCells.of(ship);
 		var blocks = ship.getBlocks();
 		Vec3 localFrom = pose.toLocalPoint(from);
 		Vec3 localTo = pose.toLocalPoint(to);
@@ -98,22 +91,12 @@ public final class ShotsAtSea {
 		}, ctx -> null);
 		if (local == null) return null;
 		Vec3 at = pose.toWorldPoint(local.getLocation());
-		Vec3 face = local.getDirection().getUnitVec3();
-		Vec3 turned = ShipBlockUtils.rotateXZ(face.x, face.z, pose.yawRadians());
-		Direction facing = Direction.getApproximateNearest(turned.x, face.y, turned.z);
 		// The block struck is named by its place in her stretch, where the game finds her plank: at
-		// its place in the world it finds the air, and a projectile ignores a hit on air.
+		// its place in the world it finds the air, and a projectile ignores a hit on air. Its face
+		// is the one in her own frame, as her stretch stands, so what a hit sets beside the block
+		// it struck (fire, a torch) goes beside it up there.
 		BlockPos cell = local.getBlockPos();
-		return new BlockHitResult(at, facing, hold.virtual(new RelativeBlockPos(cell.getX(), cell.getY(), cell.getZ())), false);
+		return new BlockHitResult(at, local.getDirection(), hold.virtual(new RelativeBlockPos(cell.getX(), cell.getY(), cell.getZ())), false);
 	}
 
-	private static Map<RelativeBlockPos, Integer> cells(MultiBlockShipEntity ship) {
-		Cells known = CELLS.get(ship);
-		if (known != null && known.layout() == ship.blockLayout()) return known.byPlace();
-		var blocks = ship.getBlocks();
-		Map<RelativeBlockPos, Integer> byPlace = new HashMap<>(blocks.size() * 2);
-		for (int i = 0; i < blocks.size(); i++) byPlace.put(blocks.get(i).relativePos(), i);
-		CELLS.put(ship, new Cells(ship.blockLayout(), byPlace));
-		return byPlace;
-	}
 }

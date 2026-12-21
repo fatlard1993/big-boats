@@ -145,6 +145,10 @@ public class BigBoats implements ModInitializer {
 		}
 		// Checks for village-builder itself, and reaches it only by reflection.
 		justfatlard.big_boats.integration.BoatwrightsSlip.register();
+		net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.register((player, level, hand) ->
+			player instanceof net.minecraft.server.level.ServerPlayer sailor
+				? justfatlard.big_boats.ship.sea.Fire.thrownWater(sailor, hand)
+				: net.minecraft.world.InteractionResult.PASS);
 
 		if (PandoricalApi.isAvailable()) {
 			PandoricalApi.content().registerBlock(MOD_ID + ":helm", new BlockRegistration()

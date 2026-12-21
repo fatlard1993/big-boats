@@ -112,6 +112,8 @@ public class MultiBlockShipEntity extends Entity {
 
 	private final ShipPhysics physics = new ShipPhysics();
 	private final ShipCollision collision = new ShipCollision();
+	/** Fire aboard her at sea; in port the game's own. Server only, and not saved. */
+	private final justfatlard.big_boats.ship.sea.Fire fire = new justfatlard.big_boats.ship.sea.Fire();
 	private final ShipLighting lighting = new ShipLighting();
 
 	private final ShipChildEntities children = new ShipChildEntities();
@@ -372,6 +374,7 @@ public class MultiBlockShipEntity extends Entity {
 			replaceBlocks(List.copyOf(remaining));
 		}
 		docking.restoreDecorations(world, helmX, this.getY(), helmZ, snap);
+		fire.handAshore(world, this);
 
 		// Notify nearby players of docking issues
 		if (stats.obstructed() > 0 || stats.lostBlockEntities() > 0) {
@@ -494,10 +497,13 @@ public class MultiBlockShipEntity extends Entity {
 		// while she lay moored counts from this voyage, not her next christening.
 		readHelm(world, helmWorldPos);
 
+		var alightInPort = justfatlard.big_boats.ship.sea.Fire.alightInPort(world, this);
+
 		// Capture decorations, snapshot block entities, remove blocks from world
 		List<ShipBlock> moored = blocks;
 		replaceBlocks(docking.removeBlocks(world, blocks, helmX, this.getY(), helmZ, snap, posToBlockIndex, seats));
 		blocksLeftWorld = true;
+		fire.carriedAboard(this, alightInPort, world.getRandom());
 
 		// Position entity at passenger seat and sync structure
 		Vec3 seatWorld = computeSeatWorldPos();
@@ -1081,6 +1087,7 @@ public class MultiBlockShipEntity extends Entity {
 			refreshDry(sailingIn);
 		}
 		if (hold != null) hold.tick();
+		if (this.level() instanceof ServerLevel burningIn) fire.tick(burningIn, this);
 
 		// A ship holds the height it was christened at, and nothing moves it but its own
 		// collision.
@@ -1501,6 +1508,10 @@ public class MultiBlockShipEntity extends Entity {
 	/** Her stretch was handed back for her, the server stopping. */
 	public void stretchClosed(justfatlard.big_boats.ship.sea.Hold closed) {
 		if (hold == closed) hold = null;
+	}
+
+	public justfatlard.big_boats.ship.sea.Fire fire() {
+		return fire;
 	}
 
 	public justfatlard.big_boats.ship.sea.Hold getHold() {
