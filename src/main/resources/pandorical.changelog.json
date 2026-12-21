@@ -4,6 +4,11 @@
 		"Build a ship out of ordinary blocks, put a helm on it, christen it with a bottle and sail the whole thing away as one vessel."
 	],
 	"versions": {
+		"1.6.2": [
+			"A fleet battle's ships are launched at each team's own end, a sailor is put back aboard as they respawn, and a battle is played through in a real arena at sea.",
+			"A ship at sea shields whoever is aboard as she does in port: arrows, tridents, snowballs, potions and fireballs stop against her hull instead of flying through it.",
+			"A ship at sea burns as she does in port, outside a fleet battle too: a fire arrow or a blaze's fireball sets her alight, fire spreads and burns her blocks away, rain and a thrown bucket of water put it out, and what burns crosses with her when she docks or sets sail."
+		],
 		"1.6.1": [
 			"A ship in a fleet battle stops at the arena's edge as she would on a shore, where she sailed through it and the arena set her crew back inside, off her deck.",
 			"TNT going off right beside a fleet battle helm breaks it, and a blast further off does less the further it is, where every blast within five blocks took six of its twenty.",
