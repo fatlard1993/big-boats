@@ -1073,6 +1073,7 @@ public class MultiBlockShipEntity extends Entity {
 			this.discard();
 			return;
 		}
+		ShotsAtSea.sailing(this);
 
 		if (hold == null && this.level() instanceof ServerLevel sailingIn) {
 			// A ship that came back from a save still at sea: her stretch is made on her first tick.

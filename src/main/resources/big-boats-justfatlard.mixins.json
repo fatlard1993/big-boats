@@ -12,7 +12,9 @@
     "AtSeaBlockEntityMixin",
     "AtSeaReachMixin",
     "AtSeaSoundMixin",
-    "AtSeaTicksMixin"
+    "AtSeaTicksMixin",
+    "ArrowsAtSeaMixin",
+    "ThrownAtSeaMixin"
   ],
   "injectors": {
     "defaultRequire": 1
