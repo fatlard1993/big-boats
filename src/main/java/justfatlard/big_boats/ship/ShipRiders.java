@@ -219,6 +219,19 @@ public final class ShipRiders {
 		return false;
 	}
 
+	/** Whether there is deck under this place in the world, give or take {@code slack} blocks across it. */
+	boolean overDeck(MultiBlockShipEntity ship, List<ShipBlock> blocks, Vec3 at, ShipPose pose, double slack) {
+		indexBlocks(ship, blocks);
+		Vec3 local = toLocal(at, pose);
+		if (hasDeckBeneath(local, AIRBORNE_REACH)) return true;
+		for (double x = -slack; x <= slack; x++) {
+			for (double z = -slack; z <= slack; z++) {
+				if (hasDeckBeneath(local.add(x, 0, z), AIRBORNE_REACH)) return true;
+			}
+		}
+		return false;
+	}
+
 	/** Rebuilt only when blocks are added to or taken off the ship. */
 	private void indexBlocks(MultiBlockShipEntity ship, List<ShipBlock> blocks) {
 		if (ship.blockLayout() == knownLayout) return;

@@ -268,6 +268,20 @@ public class ShipCollision {
 		return overlapsShips(positionsToCheck, otherShipPositions);
 	}
 
+	/**
+	 * Whether a ship with a mob at the helm may lie here: nothing but water and what grows wild in it,
+	 * and no other ship. Changes nothing, and unloaded ground is not clear.
+	 */
+	public boolean clearForMob(Level world, ShipPose pose, LongSet otherShipPositions) {
+		LongSet positions = gatherCollisionPositions(pose);
+		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+		for (LongIterator it = positions.iterator(); it.hasNext(); ) {
+			pos.set(it.nextLong());
+			if (!world.isLoaded(pos) || !justfatlard.big_boats.helm.Lookout.passable(world.getBlockState(pos))) return false;
+		}
+		return !overlapsShips(positions, otherShipPositions);
+	}
+
 	/** Asked by other ships, to find out whether they would be sailing through this one. */
 	public LongSet getWorldHullPositions(ShipPose pose) {
 		return gatherCollisionPositions(pose);

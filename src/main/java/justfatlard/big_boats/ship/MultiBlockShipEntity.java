@@ -228,6 +228,18 @@ public class MultiBlockShipEntity extends Entity {
 	/** How far a pose of hers lies past the waters she is kept to, or null for anywhere. Never saved. */
 	private @Nullable ToDoubleFunction<ShipPose> waters = null;
 
+	/** Who steers for the mob at her helm, or null with a player there or nobody. Never saved: a voyage ends with the server. */
+	private justfatlard.big_boats.helm.@Nullable Pilot pilot;
+
+	/** Where {@link #moor} would have her lie, for the dock it begins; null to dock where she is. */
+	private @Nullable ShipPose mooring;
+
+	/**
+	 * From being read out of a save until her first tick. The mob that had her helm is seated again
+	 * then, while she is moored, and must not cast her off in the middle of loading.
+	 */
+	private boolean justLoaded;
+
 	public MultiBlockShipEntity(EntityType<?> entityType, Level world) {
 		super(entityType, world);
 		this.setPermanentlyInvulnerable(true);
@@ -303,6 +315,13 @@ public class MultiBlockShipEntity extends Entity {
 
 		// The frame everyone aboard is standing in, before the hull snaps out from under them.
 		ShipPose adrift = pose();
+		if (mooring != null) {
+			helmX = mooring.helmX();
+			helmZ = mooring.helmZ();
+			yawRadians = mooring.yawRadians();
+			this.setPos(this.getX(), mooring.helmY(), this.getZ());
+			heldY = mooring.helmY();
+		}
 
 		// Snap rotation and position to block grid
 		float yawDegrees = (float) Math.toDegrees(yawRadians);
@@ -882,24 +901,10 @@ public class MultiBlockShipEntity extends Entity {
 			return false;
 		}
 
-		if (state == ShipState.DOCKED && this.level() instanceof ServerLevel world) {
-			Set<BlockPos> shipPositions = new HashSet<>(docking.getDockedBlockPositions());
-			BlockPos helmPos = BlockPos.containing(helmX, this.getY(), helmZ);
-
-			var groundingResult = FloodFillDetector.detectGrounding(
-				world, shipPositions, blocks.size(), capacity, helmPos);
-
-			if (!groundingResult.canUndock()) {
-				player.sendSystemMessage(
-					Component.translatable("big-boats.ship.grounded").withStyle(ChatFormatting.RED), true);
-				return false;
-			}
-
-			String refusal = rescanRefusal(world, helmPos);
-			if (refusal != null) {
-				player.sendSystemMessage(Component.literal(refusal).withStyle(ChatFormatting.RED), true);
-				return false;
-			}
+		Component refusal = castOffRefusal();
+		if (refusal != null) {
+			player.sendSystemMessage(refusal.copy().withStyle(ChatFormatting.RED), true);
+			return false;
 		}
 
 		boolean mounted = player.startRiding(this);
@@ -912,16 +917,140 @@ public class MultiBlockShipEntity extends Entity {
 		return mounted;
 	}
 
+	/** Why she cannot leave her mooring, whoever has the helm; null when she can, or is at sea. */
+	private @Nullable Component castOffRefusal() {
+		if (state != ShipState.DOCKED || !(this.level() instanceof ServerLevel world)) return null;
+		Set<BlockPos> shipPositions = new HashSet<>(docking.getDockedBlockPositions());
+		BlockPos helmPos = BlockPos.containing(helmX, this.getY(), helmZ);
+		var groundingResult = FloodFillDetector.detectGrounding(
+			world, shipPositions, blocks.size(), capacity, helmPos);
+		if (!groundingResult.canUndock()) return Component.translatable("big-boats.ship.grounded");
+		String refusal = rescanRefusal(world, helmPos);
+		return refusal == null ? null : Component.literal(refusal);
+	}
+
+	/**
+	 * Why a mob sailing with this player's rights could not take her out now, or null when it could.
+	 * Null rights are nobody's: a ship anybody may sail, and no other.
+	 */
+	public @Nullable Component helmRefusal(@Nullable UUID rights) {
+		if (!permits(rights, ShipLock.Use.PILOT)) return Component.translatable("big-boats.ship.locked", lock.ownerName());
+		if (!this.getPassengers().isEmpty()) return Component.translatable("big-boats.ship.occupied");
+		return castOffRefusal();
+	}
+
+	/** Seats a mob at the helm and casts off; see {@link justfatlard.big_boats.helm.Helm#take}. */
+	public @Nullable Component takeHelm(LivingEntity helmsman, @Nullable UUID rights, justfatlard.big_boats.helm.Pilot pilot) {
+		Component refusal = helmRefusal(rights);
+		if (refusal != null) return refusal;
+		this.pilot = pilot;
+		boolean seated = helmsman.startRiding(this, true, false);
+		if (seated && state == ShipState.SAILING) return null;
+		this.pilot = null;
+		if (helmsman.getVehicle() == this) helmsman.stopRiding();
+		return Component.translatable("big-boats.ship.structure_damaged");
+	}
+
+	/**
+	 * Docks her at this pose, a step or two from where she is, with everyone aboard carried along, and
+	 * lets a mob at her helm off onto the deck. The pose is the caller's to have found clear.
+	 */
+	public void moor(ShipPose at) {
+		if (state != ShipState.SAILING) return;
+		Entity helmsman = this.getFirstPassenger();
+		this.pilot = null;
+		this.mooring = at;
+		try {
+			dock();
+		} finally {
+			this.mooring = null;
+		}
+		if (helmsman != null && !(helmsman instanceof Player)) stepOntoDeck(helmsman);
+	}
+
+	/** Off the helm, or out of the water, to the spot on deck nearest the helm. */
+	public void stepOntoDeck(Entity who) {
+		who.stopRiding();
+		Vec3 spot = deckSpot();
+		if (who instanceof ServerPlayer player) {
+			player.teleportTo((ServerLevel) this.level(), spot.x, spot.y, spot.z, Set.of(), player.getYRot(), player.getXRot(), false);
+		} else {
+			who.setPos(spot.x, spot.y, spot.z);
+			who.setDeltaMovement(Vec3.ZERO);
+		}
+	}
+
+	/** The nearest place to her helm with a block of hers underfoot and room to stand; the helm's own seat if there is none. */
+	private Vec3 deckSpot() {
+		Map<RelativeBlockPos, BlockState> hull = new HashMap<>();
+		RelativeBlockPos helm = RelativeBlockPos.ORIGIN;
+		for (ShipBlock block : blocks) hull.put(block.relativePos(), block.blockState());
+		RelativeBlockPos best = null;
+		double nearest = Double.MAX_VALUE;
+		for (ShipBlock block : blocks) {
+			RelativeBlockPos at = block.relativePos();
+			if (block.isHelm() || !block.blockState().isCollisionShapeFullBlock(this.level(), BlockPos.ZERO)) continue;
+			if (hull.containsKey(new RelativeBlockPos(at.x(), at.y() + 1, at.z())) || hull.containsKey(new RelativeBlockPos(at.x(), at.y() + 2, at.z()))) continue;
+			double away = Math.pow(at.x() - helm.x(), 2) + Math.pow(at.z() - helm.z(), 2) + 2 * Math.pow(at.y() + 1 - helm.y(), 2);
+			if (away < nearest) {
+				nearest = away;
+				best = at;
+			}
+		}
+		if (best == null) return new Vec3(this.getX(), this.getY(), this.getZ());
+		return pose().toWorldPoint(new Vec3(best.x() + 0.5, best.y() + 1, best.z() + 0.5));
+	}
+
+	/**
+	 * Whether this is aboard her, on foot or on a seat. At sea a player is where their client last said,
+	 * a round trip astern of the deck, so there it is looser the faster she goes.
+	 */
+	public boolean isAboard(Entity who) {
+		if (who.level() != this.level()) return false;
+		if (who.getRootVehicle() == this) return true;
+		double slack = state == ShipState.SAILING ? 2 + 8 * physics.getSpeed() : 0;
+		return riders.overDeck(this, blocks, who.getRootVehicle().position(), pose(), slack);
+	}
+
+	/** Whether her hull would be clear of everything here, as a mob at the helm must keep it. */
+	public boolean clearAt(ShipPose at) {
+		return collision.clearForMob(this.level(), at, otherHulls());
+	}
+
+	private LongSet otherHulls = LongSets.EMPTY_SET;
+	private long otherHullsAt = Long.MIN_VALUE;
+
+	/** The cells every other ship at sea near her is in, looked up once a tick. */
+	public LongSet otherHulls() {
+		long now = this.level().getGameTime();
+		if (now != otherHullsAt) {
+			otherHulls = gatherNearbyShipHullPositions();
+			otherHullsAt = now;
+		}
+		return otherHulls;
+	}
+
+	/** The cells her hull would be in at this pose. */
+	public LongSet hullAt(ShipPose at) {
+		return collision.getWorldHullPositions(at);
+	}
+
+	public Direction getHelmFacing() { return helmFacing; }
+	public double velocityX() { return physics.getVelocityX(); }
+	public double velocityZ() { return physics.getVelocityZ(); }
+	public double speed() { return physics.getSpeed(); }
+
 	@Override
 	protected void addPassenger(Entity passenger) {
 		super.addPassenger(passenger);
+		if (justLoaded && !(passenger instanceof Player)) return;
 
 		if (state == ShipState.DOCKED && !this.level().isClientSide()
 				&& this.level() instanceof ServerLevel) {
 			// Grounding already checked in tryMount().
 			int blocksBefore = blocks.size();
 			// A rider that is no player can be asked nothing, so it absorbs only on an unlocked ship.
-			undock(passenger instanceof Player rider ? permits(rider.getUUID(), ShipLock.Use.ALTER) : lock == null);
+			undock(passenger instanceof Player rider ? permits(rider.getUUID(), ShipLock.Use.ALTER) : pilot == null && lock == null);
 			int blocksAfter = blocks.size();
 
 			if (passenger instanceof ServerPlayer player) {
@@ -962,6 +1091,23 @@ public class MultiBlockShipEntity extends Entity {
 			PandoricalApi.camera().reset(player);
 			// Their last input dies with the voyage; kept, it is a stuck key on the next helm.
 			PlayerInputStorage.removePlayer(player.getUUID());
+		}
+
+		// Unloading, already saved as at sea: docked now, her blocks would be in the world and in her
+		// save both, and there would be two of her when it was read back.
+		if (this.getRemovalReason() != null && !this.getRemovalReason().shouldDestroy()) {
+			if (pilot != null) pilot.relieved(this);
+			pilot = null;
+			return;
+		}
+
+		if (pilot != null && this.getPassengers().isEmpty()) {
+			justfatlard.big_boats.helm.Pilot relieved = pilot;
+			ShipPose clear = state == ShipState.SAILING ? justfatlard.big_boats.helm.Lookout.mooringNear(this, pose(), 6) : null;
+			if (clear != null) moor(clear);
+			if (state == ShipState.DOCKED && !passenger.isRemoved()) stepOntoDeck(passenger);
+			pilot = null;
+			relieved.relieved(this);
 		}
 
 		if (state == ShipState.SAILING && this.getPassengers().isEmpty() && !this.level().isClientSide()) {
@@ -1069,6 +1215,12 @@ public class MultiBlockShipEntity extends Entity {
 
 		sweepOrphanedChildren();
 
+		if (justLoaded) {
+			justLoaded = false;
+			Entity helmsman = this.getFirstPassenger();
+			if (state == ShipState.DOCKED && helmsman != null && !(helmsman instanceof Player)) stepOntoDeck(helmsman);
+		}
+
 		if (state != ShipState.SAILING) {
 			if (state == ShipState.DOCKED) checkHelmSurvives();
 			return;
@@ -1088,6 +1240,9 @@ public class MultiBlockShipEntity extends Entity {
 		}
 		if (hold != null) hold.tick();
 		if (this.level() instanceof ServerLevel burningIn) fire.tick(burningIn, this);
+
+		justfatlard.big_boats.helm.Orders orders = pilot == null ? null : pilot.orders(this);
+		if (state != ShipState.SAILING) return;
 
 		// A ship holds the height it was christened at, and nothing moves it but its own
 		// collision.
@@ -1161,6 +1316,25 @@ public class MultiBlockShipEntity extends Entity {
 			}
 		}
 
+		if (orders != null) {
+			if (orders.turn() != 0) {
+				float newYaw = (float) Math.IEEEremainder(
+					yawRadians + Math.clamp(orders.turn(), -1, 1) * ShipConfig.TURN_SPEED, 2 * Math.PI);
+				ShipPose turned = new ShipPose(helmX, this.getY(), helmZ, newYaw);
+				if (collision.clearForMob(this.level(), turned, otherShipHullPositions) && withinWaters(turned)) {
+					yawRadians = newYaw;
+					this.setYRot((float) Math.toDegrees(yawRadians));
+				}
+			}
+			physics.applyAcceleration(Math.clamp(orders.throttle(), -1, 1), helmFacing, yawRadians);
+			if (windborne && orders.climb() != 0) {
+				yVelocity = climbWithinWorld(Math.clamp(orders.climb(), -1, 1) * ShipConfig.CLIMB_SPEED);
+				climbing = true;
+			}
+			warp(Math.clamp(orders.warpX(), -justfatlard.big_boats.helm.Orders.MOST_WARP, justfatlard.big_boats.helm.Orders.MOST_WARP), 0, otherShipHullPositions);
+			warp(0, Math.clamp(orders.warpZ(), -justfatlard.big_boats.helm.Orders.MOST_WARP, justfatlard.big_boats.helm.Orders.MOST_WARP), otherShipHullPositions);
+		}
+
 		physics.applyDrag(helmFacing, yawRadians);
 		physics.clampToMaxSpeed(helmFacing, yawRadians);
 		physics.stopIfSlow();
@@ -1176,7 +1350,7 @@ public class MultiBlockShipEntity extends Entity {
 
 		if (velX != 0 && Math.abs(helmX + velX) < worldLimit) {
 			ShipPose movedPose = new ShipPose(helmX + velX, this.getY(), helmZ, yawRadians);
-			ShipCollision.Move move = collision.checkMove(this.level(), movedPose, otherShipHullPositions, ram);
+			ShipCollision.Move move = tryMove(movedPose, otherShipHullPositions);
 			if (!move.blocked() && withinWaters(movedPose)) {
 				helmX += velX;
 			} else {
@@ -1189,7 +1363,7 @@ public class MultiBlockShipEntity extends Entity {
 
 		if (velZ != 0 && Math.abs(helmZ + velZ) < worldLimit) {
 			ShipPose movedPose = new ShipPose(helmX, this.getY(), helmZ + velZ, yawRadians);
-			ShipCollision.Move move = collision.checkMove(this.level(), movedPose, otherShipHullPositions, ram);
+			ShipCollision.Move move = tryMove(movedPose, otherShipHullPositions);
 			if (!move.blocked() && withinWaters(movedPose)) {
 				helmZ += velZ;
 			} else {
@@ -1204,7 +1378,7 @@ public class MultiBlockShipEntity extends Entity {
 			ShipPose movedPose = new ShipPose(helmX, this.getY() + yVelocity, helmZ, yawRadians);
 			// Slowed, not just stopped, by what she ploughs through: a dive into the seabed on Ram
 			// grinds down through it rather than boring a shaft at full speed.
-			ShipCollision.Move move = collision.checkMove(this.level(), movedPose, otherShipHullPositions, ram);
+			ShipCollision.Move move = tryMove(movedPose, otherShipHullPositions);
 			if (!move.blocked()) {
 				newY += yVelocity * move.speedKept();
 			}
@@ -1327,6 +1501,7 @@ public class MultiBlockShipEntity extends Entity {
 
 	@Override
 	protected void readAdditionalSaveData(ValueInput view) {
+		justLoaded = true;
 		replaceBlocks(List.copyOf(view.read(BLOCKS_KEY, BLOCKS_CODEC).orElse(List.of())));
 
 		collision.computeHullBlocks(blocks);
@@ -1595,6 +1770,21 @@ public class MultiBlockShipEntity extends Entity {
 		double ceiling = this.level().getMaxY() - highest;
 		double target = Math.max(floor, Math.min(ceiling, this.getY() + climb));
 		return Math.max(-Math.abs(climb), Math.min(Math.abs(climb), target - this.getY()));
+	}
+
+	private void warp(double x, double z, LongSet others) {
+		if (x == 0 && z == 0) return;
+		ShipPose hauled = new ShipPose(helmX + x, this.getY(), helmZ + z, yawRadians);
+		if (!collision.clearForMob(this.level(), hauled, others) || !withinWaters(hauled)) return;
+		helmX += x;
+		helmZ += z;
+	}
+
+	/** A move tried against the world. With a mob at the helm, stopped by whatever a player's hull would have broken through. */
+	private ShipCollision.Move tryMove(ShipPose moved, LongSet others) {
+		if (pilot == null) return collision.checkMove(this.level(), moved, others, ram);
+		if (!collision.clearForMob(this.level(), moved, others)) return new ShipCollision.Move(true, 1);
+		return collision.checkMove(this.level(), moved, others, 0);
 	}
 
 	/** Set from the helm's Tonnage rating when the ship is christened. */
