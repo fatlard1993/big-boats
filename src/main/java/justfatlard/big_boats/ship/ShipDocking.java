@@ -389,6 +389,17 @@ public class ShipDocking {
 		for (BlockAttachedEntity attachedEntity : world.getEntities(
 				net.minecraft.world.level.entity.EntityTypeTest.forClass(BlockAttachedEntity.class),
 				searchBox, e -> !e.isRemoved())) {
+			if (attachedEntity instanceof net.minecraft.world.entity.decoration.Cushion cushion) {
+				// Furniture, not decoration. Everything else here is saved to NBT and deleted for
+				// the voyage; a cushion is something you sit on, so it sails with the ship as
+				// itself - see ShipSeats. Hers if it lies on her, not if it lies beside her: one on
+				// a pier alongside would hang off her side all voyage and drop when she docked.
+				if (ShipSeats.restsOn(posToBlockIndex.keySet(), cushion.position(), cushion.getBbWidth() / 2 - 0.01)) {
+					seats.take(cushion, pose);
+				}
+				continue;
+			}
+
 			BlockPos attachedPos = attachedEntity.getPos();
 			// Check attached pos AND all neighbors: getPos() returns the
 			// air block the entity occupies, not the support block behind it
@@ -401,14 +412,6 @@ public class ShipDocking {
 					}
 				}
 			}
-			if (attachedToShip && attachedEntity instanceof net.minecraft.world.entity.decoration.Cushion cushion) {
-				// Furniture, not decoration. Everything else here is saved to NBT and deleted for
-				// the voyage; a cushion is something you sit on, so it sails with the ship as
-				// itself - see ShipSeats.
-				seats.take(cushion, pose);
-				continue;
-			}
-
 			if (attachedToShip) {
 				int worldDeltaX = attachedPos.getX() - (int) Math.floor(helmX);
 				int worldDeltaY = attachedPos.getY() - (int) Math.floor(helmY);

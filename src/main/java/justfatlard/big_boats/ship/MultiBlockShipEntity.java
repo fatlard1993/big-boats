@@ -1260,7 +1260,7 @@ public class MultiBlockShipEntity extends Entity {
 		if (++ticksSinceSeatScan >= ShipConfig.SEAT_SCAN_INTERVAL
 				&& this.level() instanceof ServerLevel scanWorld) {
 			ticksSinceSeatScan = 0;
-			seats.scan(scanWorld, tickPose, this.getBoundingBox().inflate(hullReach()));
+			seats.scan(scanWorld, blocks, tickPose, this.getBoundingBox().inflate(hullReach()));
 		}
 
 		if (lighting.hasLightSources() && this.level() instanceof ServerLevel serverWorld) {

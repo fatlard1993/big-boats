@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import justfatlard.pandorical.api.PandoricalApi;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -152,7 +153,9 @@ public final class ShipSeats {
 	}
 
 	/**
-	 * Take aboard any cushion standing on the hull that this ship is not already carrying.
+	 * Take aboard any cushion resting on the hull that this ship is not already carrying, and
+	 * nothing else in reach of her: the box is as wide as she is long, and a cushion in a house or
+	 * on a pier she passes is somebody's furniture.
 	 *
 	 * <p>Because the carry list does not survive a restart. It is a set of ids in memory, and a
 	 * ship that was at sea when the server went down comes back up sailing, with its cushions
@@ -160,10 +163,29 @@ public final class ShipSeats {
 	 * into the water a few seconds later, for a reason nobody watching could possibly guess at.
 	 * Re-taking them costs one entity query and settles it without anything having to be persisted.
 	 */
-	public void scan(ServerLevel world, ShipPose pose, AABB hullBox) {
-		for (Cushion cushion : world.getEntitiesOfClass(Cushion.class, hullBox,
-				c -> !c.isRemoved() && !isCarried(c.getUUID()))) {
-			take(cushion, pose);
+	public void scan(ServerLevel world, List<ShipBlock> blocks, ShipPose pose, AABB hullBox) {
+		List<Cushion> loose = world.getEntitiesOfClass(Cushion.class, hullBox,
+			c -> !c.isRemoved() && !isCarried(c.getUUID()));
+		if (loose.isEmpty()) return;
+
+		Set<BlockPos> hull = new HashSet<>(blocks.size());
+		for (ShipBlock block : blocks) hull.add(new BlockPos(block.relativePos().x(), block.relativePos().y(), block.relativePos().z()));
+		for (Cushion cushion : loose) {
+			if (restsOn(hull, pose.toLocalPoint(cushion.position()), 0)) take(cushion, pose);
 		}
 	}
+
+	/** Whether a cushion of this size, its middle at {@code at}, lies on one of these blocks, in the same frame. */
+	static boolean restsOn(Set<BlockPos> blocks, Vec3 at, double halfWidth) {
+		double under = at.y - UNDER;
+		for (int corner = 0; corner < 4; corner++) {
+			double x = at.x + ((corner & 1) == 0 ? -halfWidth : halfWidth);
+			double z = at.z + ((corner & 2) == 0 ? -halfWidth : halfWidth);
+			if (blocks.contains(BlockPos.containing(x, under, z))) return true;
+		}
+		return false;
+	}
+
+	/** Just under a cushion, in what it lies on: a full block's cell, or its own above a slab. */
+	private static final double UNDER = 0.05;
 }
