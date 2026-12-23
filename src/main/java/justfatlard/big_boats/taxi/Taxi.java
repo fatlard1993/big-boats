@@ -5,10 +5,14 @@ import java.util.List;
 import justfatlard.big_boats.ship.MultiBlockShipEntity;
 import justfatlard.big_boats.ship.ShipPose;
 import justfatlard.pandorical.api.PandoricalApi;
+import justfatlard.pandorical.api.SailingApi;
+import justfatlard.pandorical.api.Worker;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Ships a golem or an NPC sails for a program's {@code sail to}. Loaded only beside a Pandorical that has
@@ -27,10 +31,19 @@ public final class Taxi {
 	private record Landing(ServerPlayer passenger, MultiBlockShipEntity ship, long at) {}
 
 	public static void register() {
-		PandoricalApi.sailing().provide((worker, to, passenger, fare) -> {
-			Voyage voyage = new Voyage(worker, to, passenger, fare);
-			if (voyage.begin()) UNDER_WAY.add(voyage);
-			return voyage;
+		PandoricalApi.sailing().provide(new SailingApi.Provider() {
+			@Override
+			public SailingApi.Voyage setOut(Worker worker, String to, @Nullable ServerPlayer passenger, ItemStack fare) {
+				Voyage voyage = new Voyage(worker, to, passenger, fare);
+				if (voyage.begin()) UNDER_WAY.add(voyage);
+				return voyage;
+			}
+
+			@Override
+			public boolean aboard(Worker worker, ServerPlayer player) {
+				MultiBlockShipEntity ship = Voyage.shipToHand(worker);
+				return ship != null && ship.isAboard(player);
+			}
 		});
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> Purse.of(server).cutOff());
 		ServerTickEvents.END_SERVER_TICK.register(Taxi::tick);

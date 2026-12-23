@@ -30,6 +30,7 @@
 			"justfatlard.big_boats.gametest.BlueIceHull",
 			"justfatlard.big_boats.gametest.TaxiByGolem",
 			"justfatlard.big_boats.gametest.TaxiByNpc",
+			"justfatlard.big_boats.gametest.TaxiCalled",
 			"justfatlard.big_boats.gametest.TaxiInTrouble",
 			"justfatlard.big_boats.gametest.TaxiCutOff",
 			"justfatlard.big_boats.gametest.TaxiAtSpeed",

@@ -97,7 +97,7 @@ final class Voyage implements SailingApi.Voyage, Pilot {
 	/** False when it was over before it began, having said so. */
 	boolean begin() {
 		this.berth = Berths.of(this.level.getServer()).find(this.to);
-		this.ship = this.shipToHand();
+		this.ship = shipToHand(this.worker);
 		if (this.passenger != null) {
 			Purse.of(this.level.getServer()).begin(new Purse.Trip(this.id, this.passenger.getUUID(),
 				this.ship == null ? this.id : this.ship.getUUID(), this.to, this.fare, false));
@@ -122,11 +122,11 @@ final class Voyage implements SailingApi.Voyage, Pilot {
 	}
 
 	/** The moored ship the helmsman is on, or else the nearest. */
-	private @Nullable MultiBlockShipEntity shipToHand() {
-		LivingEntity body = this.worker.body();
+	static @Nullable MultiBlockShipEntity shipToHand(Worker worker) {
+		LivingEntity body = worker.body();
 		MultiBlockShipEntity nearest = null;
 		double least = Double.MAX_VALUE;
-		for (MultiBlockShipEntity each : this.level.getEntities(EntityTypeTest.forClass(MultiBlockShipEntity.class),
+		for (MultiBlockShipEntity each : body.level().getEntities(EntityTypeTest.forClass(MultiBlockShipEntity.class),
 				body.getBoundingBox().inflate(FIND_SHIP), ship -> ship.isDocked() && !ship.isRemoved())) {
 			double away = each.isAboard(body) ? -1 : each.distanceTo(body);
 			if (away < least) {

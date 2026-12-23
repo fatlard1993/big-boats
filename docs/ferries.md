@@ -33,6 +33,25 @@ end
 
 Put the helmsman on her deck near the helm, with a chest for the fares. `take emerald from clicker` takes the whole stack the player holds; `take 1 emerald` takes one. Put the fare away after the sailing, not before: a fare already in a chest is not given back.
 
+## Call her over
+
+A ferry is no use on the other shore. With Pandorical 15.58.0 or newer, a goat horn brings her:
+
+```
+on horn ponder
+  sail to Harbour Town
+end
+on horn sing
+  sail to Lighthouse
+end
+```
+
+Blow a Ponder horn at Harbour Town and she comes there, a Sing horn at Lighthouse and she comes there. Anybody's horn will do. Put these lines in the same program as the `on click` ones and the helmsman does both.
+
+She comes empty: nobody is waited for, and whoever called is told nothing. Blow the horn aboard her and you are her passenger, as if you had clicked. A horn blown while she is sailing does nothing, so nobody ashore can turn her round under a passenger.
+
+**She has to hear it.** A horn carries 256 blocks, and a helmsman in chunks no player is near hears nothing at all, however loud the horn. The game stands still past the server's simulation distance (10 chunks, 160 blocks, unless it was changed). On a crossing wider than that, `/forceload` the chunks round each berth and the water between, or keep a ship and a helmsman at each end.
+
 ## The voyage
 
 The helmsman sails the ship it stands on, or the nearest one docked close by. It waits half a minute for the passenger to come aboard, works her out of the harbour, finds its own way over the water, and docks her in the berth facing the way she lay when it was named. Walk about the deck as you like. A player without Pandorical has to take a seat on a cushion.
