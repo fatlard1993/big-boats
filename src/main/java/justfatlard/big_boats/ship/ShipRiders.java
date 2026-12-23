@@ -160,7 +160,8 @@ public final class ShipRiders {
 
 		for (Entity rider : world.getEntities(ship, searchBox,
 				e -> couldRide(e) && e.getVehicle() == null && !ship.ownsChildEntity(e))) {
-			// Their client moves them through the snap, from the deck it drew.
+			// Pandorical sets them down as the drawn ship is hidden, where their own client has them
+			// standing on her: their position here is where the deck was a round trip ago.
 			if (rider != pilot && rider instanceof ServerPlayer player && walksDecks(player)) continue;
 
 			Vec3 position = rider.position();
