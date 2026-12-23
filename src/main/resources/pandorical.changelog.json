@@ -4,6 +4,9 @@
 		"Build a ship out of ordinary blocks, put a helm on it, christen it with a bottle and sail the whole thing away as one vessel."
 	],
 	"versions": {
+		"1.8.0": [
+			"A ferry can be called over with a goat horn: have the helmsman's program say on horn ponder, then sail to and the berth's name, and she comes to you empty. Blown aboard, the horn takes you along. Needs Pandorical 15.58.0."
+		],
 		"1.7.1": [
 			"A ship docked on the very bottom of the world, as over the End's void, casts off again, where she was refused as too far off to see."
 		],
