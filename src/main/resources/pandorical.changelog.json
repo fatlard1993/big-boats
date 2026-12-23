@@ -4,6 +4,9 @@
 		"Build a ship out of ordinary blocks, put a helm on it, christen it with a bottle and sail the whole thing away as one vessel."
 	],
 	"versions": {
+		"1.6.3": [
+			"A ship takes to sea only the cushions lying on her own deck, where she carried off any within her length, from piers and houses she passed, and dropped them when she docked."
+		],
 		"1.6.2": [
 			"A fleet battle's ships are launched at each team's own end, a sailor is put back aboard as they respawn, and a battle is played through in a real arena at sea.",
 			"A ship at sea shields whoever is aboard as she does in port: arrows, tridents, snowballs, potions and fireballs stop against her hull instead of flying through it.",
