@@ -42,7 +42,7 @@ public final class ShipLockCommand {
 	}
 
 	/** The ship this player means, or null having already said why not. */
-	private static MultiBlockShipEntity shipInHand(CommandSourceStack source) throws CommandSyntaxException {
+	public static MultiBlockShipEntity shipInHand(CommandSourceStack source) throws CommandSyntaxException {
 		ServerPlayer player = source.getPlayerOrException();
 
 		if (player.getVehicle() instanceof MultiBlockShipEntity sailing) return sailing;

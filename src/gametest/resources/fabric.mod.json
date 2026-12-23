@@ -27,6 +27,11 @@
 			"justfatlard.big_boats.gametest.UnderWay",
 			"justfatlard.big_boats.gametest.WindAndRam",
 			"justfatlard.big_boats.gametest.BlueIceHull",
+			"justfatlard.big_boats.gametest.TaxiByGolem",
+			"justfatlard.big_boats.gametest.TaxiByNpc",
+			"justfatlard.big_boats.gametest.TaxiInTrouble",
+			"justfatlard.big_boats.gametest.TaxiCutOff",
+			"justfatlard.big_boats.gametest.TaxiAtSpeed",
 			"justfatlard.big_boats.gametest.PilotFollowsShip",
 			"justfatlard.big_boats.gametest.Showcase",
 			"justfatlard.big_boats.gametest.CreativeTabPlacing",
@@ -43,6 +48,7 @@
 		"loot-ender": "*",
 		"knick-knacks-justfatlard": "*",
 		"village-builder": "*",
+		"copper-golem-workers-justfatlard": "*",
 		"pvp-dimensions-justfatlard": "*",
 		"fabric-client-gametest-api-v1": "*"
 	}

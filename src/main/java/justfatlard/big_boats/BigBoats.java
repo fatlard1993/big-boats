@@ -139,6 +139,7 @@ public class BigBoats implements ModInitializer {
 	public void onInitialize() {
 		justfatlard.pandorical.api.PandoricalApi.commandHelp().describe("/bigboats", "For operators: cleanup-lights clears stray light blocks a ship left near you");
 		justfatlard.pandorical.api.PandoricalApi.commandHelp().describe("/ship-lock", "Lock the ship you are on or nearest, so only you and the crew you share her with can sail her");
+		justfatlard.pandorical.api.PandoricalApi.commandHelp().describe("/ship-berth", "Name the berth a docked ship lies in, so a golem or an NPC can be told to sail to it");
 		// Guarded class load: BoatKitDialogue names village-quests types.
 		if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("village-quests-justfatlard")) {
 			justfatlard.big_boats.integration.BoatKitDialogue.register();
@@ -251,6 +252,8 @@ public class BigBoats implements ModInitializer {
 		});
 
 		ShipLockCommand.register();
+		justfatlard.big_boats.taxi.BerthCommand.register();
+		if (PandoricalVersion.atLeast("15.57.0")) justfatlard.big_boats.taxi.Taxi.register();
 
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
 			dispatcher.register(

@@ -36,6 +36,7 @@ With [PvP Dimensions](https://github.com/fatlard1993/pvp-dimensions) installed, 
 
 - [Building, the helm and christening](docs/building.md): what a ship can be made of and carry, the helm, and launching her.
 - [Sailing](docs/sailing.md): speed, turning, the view, collisions, the controls, and docking.
+- [Ferries](docs/ferries.md): a copper golem or an NPC at the helm, who takes a fare and sails you to a berth you named.
 - [Working at sea](docs/working-at-sea.md): what aboard works while she sails, and what waits until she docks.
 - [In the village](docs/villages.md): the shipbuilding kit a fisherman sells with [Village Quests](https://github.com/fatlard1993/village-quests), and the boatwright's slip [Village Builder](https://github.com/fatlard1993/village-builder) builds.
 - [Items](docs/items.md): the christening bottle and the helm with their recipes, and the Tonnage, Ram and Windborne enchantments.
