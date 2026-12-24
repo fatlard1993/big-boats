@@ -78,6 +78,9 @@ public class FloodFillDetector {
 		while (!queue.isEmpty() && found <= ShipConfig.SIZE_REPORT_LIMIT) {
 			BlockPos pos = queue.poll();
 
+			// Nothing is built past the top or bottom of the world, and isLoaded answers false there.
+			if (world.isOutsideBuildHeight(pos)) continue;
+
 			// Stop, rather than step over it. Skipping the position skipped its neighbours too,
 			// so the walk simply ended at the chunk border and returned a partial ship that no
 			// caller could tell from a whole one - the truncation the old comment here claimed
