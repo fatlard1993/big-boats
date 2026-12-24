@@ -4,6 +4,9 @@
 		"Build a ship out of ordinary blocks, put a helm on it, christen it with a bottle and sail the whole thing away as one vessel."
 	],
 	"versions": {
+		"1.7.1": [
+			"A ship docked on the very bottom of the world, as over the End's void, casts off again, where she was refused as too far off to see."
+		],
 		"1.7.0": [
 			"Ferries: a copper golem or an NPC takes the helm and sails you to a berth by name, for a fare. Name a berth with /ship-berth name aboard a docked ship, and have a program say sail to it. If she cannot get there she docks somewhere safe, the helmsman says why, and you get your fare back. Needs Pandorical 15.57.0."
 		],
