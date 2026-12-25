@@ -10,11 +10,13 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 
 /**
- * A moored ship grown past what any helm holds refuses the helm, and the player stays on the
- * server: mounting her once ran her rescan inside the mount, threw, and kicked them.
+ * A moored ship sails from beside something huge that she does not touch, and leaves it there. One
+ * that is refused the helm only once her blocks are counted leaves the player on the server:
+ * mounting her once ran that count inside the mount, threw, and kicked them.
  */
 public final class OverloadedHelm implements FabricClientGameTest {
 
@@ -41,19 +43,27 @@ public final class OverloadedHelm implements FabricClientGameTest {
 			context.waitTicks(60);
 			server.runCommand("gamemode survival @a");
 
-			// A wall standing on her bottom slab. Their faces never meet, so grounding finds her
-			// afloat; the rescan walks every shared face, finds the whole wall, and she is past the
-			// 2000 blocks any helm holds.
+			// A wall standing over her bottom slab. Their faces never meet, so she is afloat and leaves
+			// it where it is, though it is more than the 2000 blocks any helm holds.
 			fill(server, x + 3, deck + 1, z - 30, x + 3, deck + 40, z + 30, "minecraft:oak_planks");
-
-			boolean mounted = server.computeOnServer(s -> {
+			server.runOnServer(s -> {
 				MultiBlockShipEntity ship = ship(s, origin);
 				check(ship.isDocked(), "the ship is not moored after christening");
+				int hers = ship.getBlockCount();
 				var player = connection.getServerPlayer();
 				ship.setLock(ShipLock.of(player.getUUID(), player.getGameProfile().name()));
-				return ship.tryMount(player);
+				check(ship.tryMount(player), "a wall she does not touch kept her from sailing");
+				check(!ship.isDocked() && ship.getBlockCount() == hers, "she sailed with " + ship.getBlockCount() + " blocks of her " + hers);
+				check(s.overworld().getBlockState(new BlockPos(x + 3, deck + 1, z)).is(Blocks.OAK_PLANKS), "she took the wall she does not touch");
+				check(s.overworld().getBlockState(new BlockPos(x + 3, deck, z)).isAir(), "she left her slab behind");
+				player.stopRiding();
 			});
-			check(!mounted, "a ship past what any helm holds set sail");
+			context.waitTicks(20);
+
+			// Broken up under her helm until there is no ship to sail, which only the count can tell.
+			server.runCommand("fill %d %d %d %d %d %d minecraft:air".formatted(x - 3, deck, z - 5, x + 3, deck + 2, z + 4));
+			boolean mounted = server.computeOnServer(s -> ship(s, origin).tryMount(connection.getServerPlayer()));
+			check(!mounted, "a helm with nothing under it set sail");
 			server.runOnServer(s -> {
 				check(ship(s, origin).isDocked(), "the refused ship is not moored");
 				check(!connection.getServerPlayer().isPassenger(), "the refused pilot is riding her");

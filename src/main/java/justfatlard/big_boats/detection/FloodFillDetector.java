@@ -55,9 +55,22 @@ public class FloodFillDetector {
 	 * the snow on the jetty alongside does not. It is part of the ship without being a way into
 	 * anything further, so the walk never goes on from one.
 	 *
+	 * <p>Anything else beside her is taken for part of her, which is how a lantern hung in port
+	 * comes along. Where that will not do - a slab of hers level with an island's edge has the whole
+	 * island counted as ship - only what her blocks meet is, the same question
+	 * {@link #detectGrounding} asks before it calls her afloat.
+	 *
 	 * @param ship the world positions of the ship's blocks as it stands
 	 */
 	public static DetectionResult detect(Level world, BlockPos helmPos, int maxBlocks, Set<BlockPos> ship) {
+		DetectionResult beside = walk(world, helmPos, maxBlocks, ship, false);
+		if (ship.isEmpty() || beside instanceof DetectionResult.Success) return beside;
+		DetectionResult meeting = walk(world, helmPos, maxBlocks, ship, true);
+		return meeting instanceof DetectionResult.Success ? meeting : beside;
+	}
+
+	/** @param meeting whether every block that is not already hers has to meet the one it was reached from */
+	private static DetectionResult walk(Level world, BlockPos helmPos, int maxBlocks, Set<BlockPos> ship, boolean meeting) {
 		List<ShipBlock> blocks = new ArrayList<>();
 		Set<BlockPos> visited = new HashSet<>();
 		Queue<BlockPos> queue = new ArrayDeque<>();
@@ -110,7 +123,7 @@ public class FloodFillDetector {
 				if (visited.contains(adjacent)) continue;
 				if (!ship.contains(adjacent) && world.isLoaded(adjacent)) {
 					BlockState theirs = world.getBlockState(adjacent);
-					if (ShipBlockUtils.isShipEligible(theirs) && ShipBlockUtils.isKnockedLooseByShip(world, adjacent, theirs)) {
+					if (ShipBlockUtils.isShipEligible(theirs) && (meeting || ShipBlockUtils.isKnockedLooseByShip(world, adjacent, theirs))) {
 						if (ours == null) ours = state.getShape(world, pos);
 						if (!touches(ours, direction, theirs.getShape(world, adjacent))) continue;
 					}
