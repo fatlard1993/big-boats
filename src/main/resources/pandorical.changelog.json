@@ -4,6 +4,10 @@
 		"Build a ship out of ordinary blocks, put a helm on it, christen it with a bottle and sail the whole thing away as one vessel."
 	],
 	"versions": {
+		"1.8.1": [
+			"A pilot whose connection drops at sea finds their ship as they left her, where she came back as loose blocks and lost her name and lock.",
+			"A ship floating clear of an island's edge casts off, where she could be refused as too big for any helm, the whole island counted as ship."
+		],
 		"1.8.0": [
 			"A ferry can be called over with a goat horn: have the helmsman's program say on horn ponder, then sail to and the berth's name, and she comes to you empty. Blown aboard, the horn takes you along. Needs Pandorical 15.58.0."
 		],
