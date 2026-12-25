@@ -251,6 +251,8 @@ public class BigBoats implements ModInitializer {
 			return false;
 		});
 
+		justfatlard.big_boats.ship.ShipLeads.register();
+
 		ShipLockCommand.register();
 		justfatlard.big_boats.taxi.BerthCommand.register();
 		if (PandoricalVersion.atLeast("15.57.0")) justfatlard.big_boats.taxi.Taxi.register();

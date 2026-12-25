@@ -44,7 +44,8 @@
 		"chest-utils": ">=1.1.1",
 		"village-builder": "*",
 		"pvp-dimensions-justfatlard": "*",
-		"fire-arrows-justfatlard": "*"
+		"fire-arrows-justfatlard": "*",
+		"shield-surf": "*"
 	},
 	"custom": {
 		"modmenu": {

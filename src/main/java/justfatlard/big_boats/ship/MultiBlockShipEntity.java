@@ -1222,7 +1222,10 @@ public class MultiBlockShipEntity extends Entity {
 		}
 
 		if (state != ShipState.SAILING) {
-			if (state == ShipState.DOCKED) checkHelmSurvives();
+			if (state == ShipState.DOCKED) {
+				checkHelmSurvives();
+				ShipLeads.tend(this, pose(), pose());
+			}
 			return;
 		}
 
@@ -1418,6 +1421,7 @@ public class MultiBlockShipEntity extends Entity {
 		// would be drawn astern of the helm it stands for.
 		ShipPose leadPose = leadBy(entryPose, tickPose, ShipConfig.CLIENT_INTERP_TICKS);
 		children.updatePositions(leadPose);
+		ShipLeads.tend(this, tickPose, leadPose);
 		// Not ahead: a cushion blends the way the deck blends, so where the deck is sent is
 		// where the cushion is drawn on it.
 		seats.updatePositions(tickPose);
@@ -1899,6 +1903,7 @@ public class MultiBlockShipEntity extends Entity {
 	@Override
 	public void onRemoval(RemovalReason reason) {
 		super.onRemoval(reason);
+		ShipLeads.letGo(this);
 		if (hold != null) {
 			try {
 				justfatlard.big_boats.ship.sea.AtSea.close(hold);

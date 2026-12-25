@@ -3,6 +3,7 @@ package justfatlard.big_boats.util;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -30,6 +31,11 @@ public record RelativeBlockPos(int x, int y, int z) {
 	);
 
 	public static final RelativeBlockPos ORIGIN = new RelativeBlockPos(0, 0, 0);
+
+	/** The block holding this point of a ship's own frame. */
+	public static RelativeBlockPos fromLocal(Vec3 local) {
+		return new RelativeBlockPos(Mth.floor(local.x), Mth.floor(local.y), Mth.floor(local.z));
+	}
 
 	public static RelativeBlockPos fromWorldPos(BlockPos worldPos, BlockPos origin) {
 		return new RelativeBlockPos(

@@ -177,16 +177,16 @@ fabricApi {
 }
 
 // The game tests sail a locked chest, a loot chest and a knick-knack, and have a village build the
-// boatwright's slip, and put a golem at the helm, so they load the mods that make them so. Test-only: the mod itself still only
+// boatwright's slip, put a golem at the helm and tow a shield astern, so they load the mods that make them so. Test-only: the mod itself still only
 // suggests them. The tests import chest-utils', knick-knacks', village-builder's and copper-golem-workers' classes, so
-// those four are needed to compile them; loot-ender is only loaded.
+// those four are needed to compile them; loot-ender and shield-surf are only loaded.
 dependencies {
 	// Each path written out whole: the nightly release finds what to clone by reading these paths,
 	// and one assembled from a variable is invisible to it.
 	def importedByTests = ["chest-utils", "knick-knacks", "village-builder", "copper-golem-workers"]
 	for (File properties : [file("../chest-utils/gradle.properties"), file("../loot-ender/gradle.properties"),
 			file("../knick-knacks/gradle.properties"), file("../village-builder/gradle.properties"),
-			file("../copper-golem-workers/gradle.properties")]) {
+			file("../copper-golem-workers/gradle.properties"), file("../shield-surf/gradle.properties")]) {
 		def mod = properties.parentFile.name
 		if (!properties.exists()) {
 			if (mod in importedByTests) {
@@ -194,7 +194,7 @@ dependencies {
 					" against it. Clone github.com/fatlard1993/${mod} next to this one.")
 			}
 			logger.warn("big-boats: ../${mod} is not checked out beside this mod, so the game tests run without it" +
-				" and the loot chest at sea is not tested. Clone github.com/fatlard1993/${mod} and build it first.")
+				" and what it brings aboard is not tested. Clone github.com/fatlard1993/${mod} and build it first.")
 			continue
 		}
 		def props = new Properties().with {

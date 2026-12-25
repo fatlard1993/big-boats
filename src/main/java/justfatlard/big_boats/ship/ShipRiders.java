@@ -183,7 +183,8 @@ public final class ShipRiders {
 	private static boolean couldRide(Entity entity) {
 		return !entity.isRemoved()
 			&& !(entity instanceof Cushion)
-			&& !(entity instanceof MultiBlockShipEntity);
+			&& !(entity instanceof MultiBlockShipEntity)
+			&& !ShipLeads.isCleat(entity);
 	}
 
 	/** Whether this rider went somewhere under its own power since we last placed it. */
