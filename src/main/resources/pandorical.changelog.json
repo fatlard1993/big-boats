@@ -4,6 +4,9 @@
 		"Build a ship out of ordinary blocks, put a helm on it, christen it with a bottle and sail the whole thing away as one vessel."
 	],
 	"versions": {
+		"1.8.2": [
+			"A fence built into a ship takes a lead, in port and at sea, and keeps it as she sails: with Shield Surf, be towed astern on your shield."
+		],
 		"1.8.1": [
 			"A pilot whose connection drops at sea finds their ship as they left her, where she came back as loose blocks and lost her name and lock.",
 			"A ship floating clear of an island's edge casts off, where she could be refused as too big for any helm, the whole island counted as ship."
