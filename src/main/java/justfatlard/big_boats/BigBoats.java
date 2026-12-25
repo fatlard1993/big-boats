@@ -273,6 +273,15 @@ public class BigBoats implements ModInitializer {
 			if (leaving != null) PlayerInputStorage.removePlayer(leaving.getUUID());
 		});
 
+		// A pilot who leaves is off the helm before the game saves them. It saves a player with what they
+		// ride and only then puts them off it, so she would be at sea in their save and docked in the world
+		// both, and on rejoining would dock over herself, pay her blocks out as items and be thrown away.
+		// Not on the disconnect event above, which can come on the network's thread: docking her there
+		// loses blocks.
+		net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.LEAVE.register(player -> {
+			if (player.getVehicle() instanceof justfatlard.big_boats.ship.MultiBlockShipEntity) player.stopRiding();
+		});
+
 		// Tick-spread listener for cleanup-lights command (registered once, checks flag each tick)
 		ServerTickEvents.END_SERVER_TICK.register(BigBoats::tickCleanup);
 
