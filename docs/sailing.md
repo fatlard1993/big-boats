@@ -1,6 +1,7 @@
 # Sailing
 - Ships have **momentum-based physics**; they accelerate and coast
 - **Speed builds on open water**: a ship reaches harbour speed (about 3.6 blocks a second) in a second or so, handy for channels and docks, and keeps gathering speed while W stays held, to about 16 blocks a second after some sixteen seconds of clear water. Let go and it slows back to harbour speed in three or four seconds. Reversing tops out at harbour speed
+- **Docking** lines her up with the block grid, which can swing a long ship's bow by several blocks. Anyone in the water beside her or under her is moved clear of the hull
 - A keel: a ship barely slides sideways, so at speed it turns where it points rather than drifting
 - At the helm the view goes to third person and pulls back with the size of the ship, from 6 blocks to 20; on a cushion it pulls back 4. **Y** switches the pilot to the helm view, seeing what the helmsman sees, and back; the choice holds for the next helm you take
 - **Collision detection** stops ships at terrain and other ships (breaks through plants, coral, brittle ice and loose rock; more with **Ram**)

@@ -356,9 +356,12 @@ public class MultiBlockShipEntity extends Entity {
 		// a throw in here cannot skip the placement below - dock() would then mark the ship DOCKED
 		// with its blocks in no world at all, and the next undock's rescan, finding nothing where
 		// the ship should be, would abort forever.
+		AABB reach = this.getBoundingBox().inflate(hullReach());
+		Set<Entity> aboard = Set.of();
 		try {
+			aboard = riders.aboard(world, this, blocks, adrift, reach);
 			riders.settle(world, this, blocks, adrift, moored,
-				this.getBoundingBox().inflate(hullReach()), steppingOff);
+				reach, steppingOff);
 
 			// Before the cushions are released: the last sailing tick already put them over the
 			// hull, and the deck they were floating above is about to become blocks again
@@ -380,7 +383,13 @@ public class MultiBlockShipEntity extends Entity {
 			hold = null;
 		}
 
-		ShipDocking.DockStats stats = docking.placeBlocks(world, blocks, helmX, this.getY(), helmZ, snap);
+		// Whoever is not aboard is beside her or under her, where the snap can swing her bow by
+		// blocks: stepped clear of the hull, in the water if that is where they were.
+		Set<Entity> carried = aboard;
+		ShipDocking.DockStats[] placed = new ShipDocking.DockStats[1];
+		PandoricalApi.landing().makeRoom(world, reach, entity -> entity == this || carried.contains(entity) || ownsChildEntity(entity),
+			() -> placed[0] = docking.placeBlocks(world, blocks, helmX, this.getY(), helmZ, snap));
+		ShipDocking.DockStats stats = placed[0];
 
 		// A block that could not be set down was handed back as an item. It is not the ship's any
 		// more; keeping it would place a second copy at the next dock that had room for it.

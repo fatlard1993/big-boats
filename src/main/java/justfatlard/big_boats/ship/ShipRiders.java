@@ -179,6 +179,12 @@ public final class ShipRiders {
 		}
 	}
 
+	/** Everyone on or in her in this pose: she carries them through a docking, or their own client does. */
+	public Set<Entity> aboard(ServerLevel world, MultiBlockShipEntity ship, List<ShipBlock> blocks, ShipPose pose, AABB searchBox) {
+		indexBlocks(ship, blocks);
+		return new HashSet<>(world.getEntities(ship, searchBox, e -> hasDeckBeneath(toLocal(e.position(), pose), AIRBORNE_REACH)));
+	}
+
 	/** Entities worth considering; the ship's own furniture and hardware move by other means. */
 	private static boolean couldRide(Entity entity) {
 		return !entity.isRemoved()
