@@ -50,29 +50,29 @@ public final class BoatKitDialogue {
 		DialogueRegistry.registerProfessionDialogue("fisherman", (villager, player, reputation) ->
 			List.of(new DialogueRegistry.DialogueOption(
 				OPTION_ID,
-				Component.literal("Is there anything bigger than a rowboat?"),
+				Component.literal("Can I get a bigger boat?"),
 				MIN_REPUTATION, Integer.MAX_VALUE)));
 
 		// Asking is asking and paying is paying. The old handler charged the
 		// moment the question was clicked; now the fisherman makes the offer,
 		// and the emeralds only move on the button that says they will.
 		DialogueRegistry.registerRichDialogueHandler(OPTION_ID, (villager, player, optionId) ->
-			DialogueRegistry.Reply.of("There is. It is not free, mind: " + PRICE
-					+ " emeralds and I will set you up with the makings and tell you the rest.")
-				.option("*pay the " + PRICE + " emeralds*", BoatKitDialogue::sell)
-				.walkAway("Not today, then."));
+			DialogueRegistry.Reply.of("You can build one as big as you like! For " + PRICE
+					+ " emeralds, I'll give you some planks, a helm and a bottle to start with, and tell you how to do it.")
+				.option("Pay " + PRICE + " emeralds", BoatKitDialogue::sell)
+				.walkAway("Not today, thank you."));
 	}
 
 	private static DialogueRegistry.Reply sell(net.minecraft.world.entity.npc.villager.Villager villager,
 			ServerPlayer player, String optionId) {
 		if (countEmeralds(player) < PRICE) {
-			return DialogueRegistry.Reply.of("That is not " + PRICE + " emeralds. Come back when it is. The water is patient.")
-				.walkAway("*count your pockets*");
+			return DialogueRegistry.Reply.of("You don't have enough. It costs " + PRICE + " emeralds. Come back when you have them.")
+				.walkAway("I'll come back.");
 		}
 
 		if (!takeEmeralds(player)) {
-			return DialogueRegistry.Reply.of("Something moved in your pockets while I was counting. Try me again.")
-				.walkAway("*frown*");
+			return DialogueRegistry.Reply.of("I couldn't take the emeralds. Please try again.")
+				.walkAway("I'll try again.");
 		}
 
 		give(player, new ItemStack(Items.OAK_PLANKS, PLANKS));
@@ -84,10 +84,10 @@ public final class BoatKitDialogue {
 		player.awardRecipesByKey(List.of(HELM_RECIPE, BOTTLE_RECIPE));
 
 		return DialogueRegistry.Reply.of(
-			"Build the hull like a house, then put the helm where you would stand. "
-			+ "Break the bottle on it and it stops being a building. "
-			+ "Any empty bottle will make you another, and you have a dozen about you, I expect.")
-			.walkAway("To the water, then.");
+			"Build your ship out of blocks, and put the helm where you want to stand and steer. Then use the bottle on the "
+				+ "ship, and it turns into a real boat that sails. I've shown you how to make more helms and bottles "
+				+ "too.")
+			.walkAway("Thank you!");
 	}
 
 	private static int countEmeralds(ServerPlayer player) {
