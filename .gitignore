@@ -17,3 +17,6 @@ out/
 
 # Runtime
 run/
+
+# Python
+__pycache__/
