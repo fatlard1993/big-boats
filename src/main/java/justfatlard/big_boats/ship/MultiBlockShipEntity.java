@@ -358,8 +358,10 @@ public class MultiBlockShipEntity extends Entity {
 		// the ship should be, would abort forever.
 		AABB reach = this.getBoundingBox().inflate(hullReach());
 		Set<Entity> aboard = Set.of();
+		Map<ServerPlayer, Vec3> standing = Map.of();
 		try {
 			aboard = riders.aboard(world, this, blocks, adrift, reach);
+			standing = riders.onTheirOwnFeet(world, aboard, steppingOff);
 			riders.settle(world, this, blocks, adrift, moored,
 				reach, steppingOff);
 
@@ -427,6 +429,7 @@ public class MultiBlockShipEntity extends Entity {
 		if (structure != null) {
 			structure.setVisible(false);
 		}
+		riders.setDown(world, standing, steppingOff, adrift, moored);
 		children.discardAll();
 	}
 

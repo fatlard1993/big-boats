@@ -80,6 +80,7 @@ public final class ShipRiders {
 	 */
 	public void carry(ServerLevel world, MultiBlockShipEntity ship, List<ShipBlock> blocks,
 					  ShipPose from, ShipPose to, AABB searchBox) {
+		noteWhoGotUp(world, ship, blocks, from);
 		// Both early returns forget who was aboard, because what the map buys is the looser reach
 		// that keeps a jumping rider - and a ship that has stopped is not carrying anyone through
 		// a jump. Kept across a standstill, an entry that had wandered onto a jetty four blocks
@@ -144,25 +145,31 @@ public final class ShipRiders {
 	 * is fine here, where it is not while sailing - the pause it puts on a player's own movement
 	 * lasts one round trip, and the ship has stopped.
 	 *
-	 * @param pilot the player stepping off the helm, if that is what docked it. Their position is
-	 *              the server's, set by the seat they just left, so the server moves them even when
-	 *              their client walks decks.
+	 * @param pilot who is stepping off the helm, if that is what docked it. They are stood at the
+	 *              seat, wherever they were: a passenger is moved after its vehicle and gets off
+	 *              before it, so theirs is where the seat was a tick ago, which on a ship climbing
+	 *              is a little way into the deck, and nobody stands on a floor their feet are in.
 	 */
 	public void settle(ServerLevel world, MultiBlockShipEntity ship, List<ShipBlock> blocks,
 					   ShipPose from, ShipPose to, AABB searchBox, Entity pilot) {
 		riders.clear();
+		float turn = Mth.wrapDegrees((float) Math.toDegrees(to.yawRadians() - from.yawRadians()));
+		if (pilot instanceof ServerPlayer player) {
+			player.teleportTo(world, ship.getX(), ship.getY(), ship.getZ(), Set.of(), player.getYRot() + turn, player.getXRot(), false);
+		} else if (pilot != null) {
+			pilot.setPos(ship.position());
+			pilot.setYRot(pilot.getYRot() + turn);
+		}
 		if (!moved(from, to)) return;
 
 		indexBlocks(ship, blocks);
 		if (occupied.isEmpty()) return;
 
-		float turn = Mth.wrapDegrees((float) Math.toDegrees(to.yawRadians() - from.yawRadians()));
-
 		for (Entity rider : world.getEntities(ship, searchBox,
 				e -> couldRide(e) && e.getVehicle() == null && !ship.ownsChildEntity(e))) {
 			// Pandorical sets them down as the drawn ship is hidden, where their own client has them
 			// standing on her: their position here is where the deck was a round trip ago.
-			if (rider != pilot && rider instanceof ServerPlayer player && walksDecks(player)) continue;
+			if (rider == pilot || rider instanceof ServerPlayer player && walksDecks(player)) continue;
 
 			Vec3 position = rider.position();
 			Vec3 local = toLocal(position, from);
@@ -178,6 +185,90 @@ public final class ShipRiders {
 			}
 		}
 	}
+
+	/** Where a player got up off a seat, in the world and on her, and when. */
+	private record GotUp(Vec3 at, Vec3 local, long when) {}
+
+	/** Longer than this with no word of moving, and it is not a slow connection: they are not riding her. */
+	private static final int GOT_UP_TICKS = 40;
+
+	private final Set<UUID> seated = new HashSet<>();
+	private final Map<UUID, GotUp> gotUp = new HashMap<>();
+
+	/**
+	 * The server leaves a player who got up where the seat was until their client says they have
+	 * moved, a round trip in which she sails on. So the spot is worked out while she is still there.
+	 */
+	private void noteWhoGotUp(ServerLevel world, MultiBlockShipEntity ship, List<ShipBlock> blocks, ShipPose pose) {
+		for (ServerPlayer player : world.players()) {
+			UUID id = player.getUUID();
+			if (player.isPassenger()) {
+				gotUp.remove(id);
+				seated.add(id);
+			} else if (seated.remove(id)) {
+				indexBlocks(ship, blocks);
+				Vec3 local = toLocal(player.position(), pose);
+				if (hasDeckBeneath(local, SUPPORT_REACH)) gotUp.put(id, new GotUp(player.position(), local, world.getGameTime()));
+			} else if (gotUp.containsKey(id) && !stillThere(player)) {
+				gotUp.remove(id);
+			}
+		}
+	}
+
+	/** Whether the server still has them where they got up. */
+	private boolean stillThere(ServerPlayer player) {
+		GotUp up = gotUp.get(player.getUUID());
+		return up != null && up.at().equals(player.position()) && player.level().getGameTime() - up.when() <= GOT_UP_TICKS;
+	}
+
+	/**
+	 * Players whose own client is to stand them on her as she docks, and where the server has them
+	 * now: a client that has not said yet that they stand on her, as in the moment after they get up
+	 * off a cushion, is not one Pandorical can set down. See {@link #setDown}.
+	 */
+	public Map<ServerPlayer, Vec3> onTheirOwnFeet(ServerLevel world, Set<Entity> aboard, Entity pilot) {
+		Map<ServerPlayer, Vec3> standing = new HashMap<>();
+		for (ServerPlayer player : world.players()) {
+			// She may have sailed out from under where they got up.
+			if ((aboard.contains(player) || stillThere(player)) && player != pilot && walksDecks(player) && !player.isPassenger() && player.isAlive()
+					&& !player.isSpectator() && !player.getAbilities().flying && !player.isFallFlying()) {
+				standing.put(player, player.position());
+			}
+		}
+		return standing;
+	}
+
+	/**
+	 * Her blocks are down and Pandorical has set down everyone it knew to be standing on her.
+	 * Anyone it left where they were is stood on their spot of the deck, and whoever is a part of a
+	 * block into her boards is stood on top of them.
+	 */
+	public void setDown(ServerLevel world, Map<ServerPlayer, Vec3> standing, Entity pilot, ShipPose from, ShipPose to) {
+		standing.forEach((player, before) -> {
+			if (player.isPassenger() || player.level() != world || !player.position().equals(before)) return;
+			Vec3 spot = to.toWorldPoint(stillThere(player) ? gotUp.get(player.getUUID()).local() : from.toLocalPoint(before));
+			if (spot.distanceToSqr(before) > MOVED_EPSILON * MOVED_EPSILON) player.teleportTo(spot.x, spot.y, spot.z);
+		});
+		seated.clear();
+		gotUp.clear();
+		standing.keySet().forEach(player -> standOnTop(world, player));
+		if (pilot instanceof ServerPlayer player) standOnTop(world, player);
+	}
+
+	private static void standOnTop(ServerLevel world, ServerPlayer player) {
+		if (player.isPassenger() || player.level() != world) return;
+		AABB feet = player.getBoundingBox().deflate(FEET_IN, 0, FEET_IN);
+		feet = new AABB(feet.minX, feet.minY, feet.minZ, feet.maxX, feet.minY + 1.0E-3, feet.maxZ);
+		double top = player.getY();
+		for (var shape : world.getBlockCollisions(player, feet)) top = Math.max(top, shape.max(net.minecraft.core.Direction.Axis.Y));
+		double lift = top - player.getY();
+		if (lift <= 0 || lift > 1 || !world.noBlockCollision(player, player.getBoundingBox().deflate(FEET_IN, 0, FEET_IN).move(0, lift + 1.0E-3, 0))) return;
+		player.teleportTo(player.getX(), top, player.getZ());
+		player.resetFallDistance();
+	}
+
+	/** Leaning into a wall or the helm's own post is not having it underfoot. */
+	private static final double FEET_IN = 0.2;
 
 	/** Everyone on or in her in this pose: she carries them through a docking, or their own client does. */
 	public Set<Entity> aboard(ServerLevel world, MultiBlockShipEntity ship, List<ShipBlock> blocks, ShipPose pose, AABB searchBox) {
