@@ -10,8 +10,11 @@ import justfatlard.pandorical.api.Worker;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -37,6 +40,11 @@ public final class Taxi {
 				Voyage voyage = new Voyage(worker, to, passenger, fare);
 				if (voyage.begin()) UNDER_WAY.add(voyage);
 				return voyage;
+			}
+
+			@Override
+			public @Nullable Entity mooredUnder(ServerLevel level, Vec3 feet) {
+				return MultiBlockShipEntity.mooredUnder(level, feet);
 			}
 
 			@Override

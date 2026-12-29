@@ -657,6 +657,26 @@ public class MultiBlockShipEntity extends Entity {
 		return lock == null || lock.permits(player, use);
 	}
 
+	/** The moored ship whose own block holds up feet at this spot, and not a quay or a plank laid over her. */
+	public static @org.jspecify.annotations.Nullable MultiBlockShipEntity mooredUnder(Level level, Vec3 feet) {
+		// The topmost solid blocks under them, as far down as somebody mid-jump is above them.
+		Set<BlockPos> holding = new HashSet<>();
+		for (int y = (int) Math.floor(feet.y); y >= (int) Math.floor(feet.y - 1.5) && holding.isEmpty(); y--) {
+			for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(feet.x - 0.3, y, feet.z - 0.3), BlockPos.containing(feet.x + 0.3, y, feet.z + 0.3))) {
+				if (!level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()) holding.add(pos.immutable());
+			}
+		}
+		if (holding.isEmpty()) return null;
+		for (MultiBlockShipEntity ship : level.getEntities(
+				EntityTypeTest.forClass(MultiBlockShipEntity.class),
+				new AABB(feet, feet).inflate(ShipConfig.SHIP_OVERLAP_SEARCH_RANGE),
+				MultiBlockShipEntity::isDocked)) {
+			if (holding.contains(ship.getHelmBlockPos())) return ship;
+			for (BlockPos hers : ship.docking.getDockedBlockPositions()) if (holding.contains(hers)) return ship;
+		}
+		return null;
+	}
+
 	/**
 	 * The locked, moored ship this block is part of, helm included, or null if it is part of none.
 	 * Only a moored ship has blocks in the world to break; at sea they are drawn. Searched as far
