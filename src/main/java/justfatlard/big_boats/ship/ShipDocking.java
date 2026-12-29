@@ -194,7 +194,7 @@ public class ShipDocking {
 			BlockState rotatedState = block.blockState().rotate(blockRotation);
 			BlockState existing = world.getBlockState(worldPos);
 
-			// What the hull sails through without stopping - kelp, grass, a drift of snow, a pile
+			// What the hull sails through without stopping - kelp, grass, chorus, a drift of snow, a pile
 			// left lying where she moored - is cleared for her, the same as it is at sea. Treated
 			// as an obstruction, it pushed one of her own blocks out instead: a railing that came
 			// round onto the pile left behind on the deck was handed back as an item, and she lost
@@ -202,7 +202,8 @@ public class ShipDocking {
 			//
 			// Dropped and written over rather than destroyed: destroying is a block update with
 			// the hull half placed around it, which is the thing STRUCTURE_WRITE is there to avoid.
-			if (!existing.isAir() && !existing.liquid() && ShipBlockUtils.isBreakableByShip(existing)) {
+			if (!existing.isAir() && !existing.liquid()
+					&& (ShipBlockUtils.isBreakableByShip(existing) || ShipBlockUtils.isChorus(existing))) {
 				Block.dropResources(existing, world, worldPos, world.getBlockEntity(worldPos));
 				existing = Blocks.AIR.defaultBlockState();
 			}

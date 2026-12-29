@@ -32,14 +32,16 @@ An enchantment for the helm, from the enchanting table, books, loot and trades. 
 The rating is kept when the helm is placed, and a broken helm drops with its Tonnage. A bottle thrown at a ship too big for its helm is refused, with a message saying so.
 
 ### Ram
-An enchantment for the helm, from the same places as Tonnage. A hull always breaks plants, coral, brittle ice, and natural rock, sand or earth held on by two faces or fewer: a spur of reef, a lone rock. Each level of Ram lets one more face hold and the block still gives:
+An enchantment for the helm, from the same places as Tonnage. A hull always breaks plants, chorus trees, coral, brittle ice, and natural rock, sand or earth held on by two faces or fewer: a spur of reef, a lone rock. Each level of Ram lets one more face hold and the block still gives:
 
 | Helm | Knocks loose |
 |------|--------------|
-| Plain | coral, brittle ice, and terrain held on 2 faces or fewer |
+| Plain | chorus, coral, brittle ice, and terrain held on 2 faces or fewer |
 | Ram I | terrain held on 3 faces, and ice and wild leaves however they are held: an icebreaker |
 | Ram II | terrain held on 4 faces: through ridges and ledges |
 | Ram III | terrain held on 5 faces: anything with a face open to the water, so she can bore into a cliff |
+
+Chorus never slows her, however thick it grows. One planted on her own deck stays part of her.
 
 Every block of terrain she knocks loose costs speed by its hardness: a rock of sand is barely felt, a cliff of stone brings her to a crawl, and deepslate slower still. At most 12 go in one move. No level breaks a block somebody built, ores, packed or blue ice, or leaves that were placed. Turning never breaks anything, so she cannot swing her hull into a cliff. Ice broken over water goes back to water.
 

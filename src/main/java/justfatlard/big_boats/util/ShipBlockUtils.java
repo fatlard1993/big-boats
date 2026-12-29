@@ -75,6 +75,14 @@ public final class ShipBlockUtils {
 	}
 
 	/**
+	 * Whether this is a chorus tree, which gives way to any hull as kelp does and costs her nothing.
+	 * Not among {@link #isBreakableByShip} with the kelp, because one planted on deck is hers.
+	 */
+	public static boolean isChorus(BlockState state) {
+		return state.is(Blocks.CHORUS_PLANT) || state.is(Blocks.CHORUS_FLOWER);
+	}
+
+	/**
 	 * Most solid neighbours a block of natural terrain can have and still be knocked loose by a
 	 * hull: a spur of reef, a lone rock on the seabed, the corner of a ledge. Each level of Ram on
 	 * the helm allows one more, so Ram III takes any terrain with a face open to the water.
@@ -88,7 +96,7 @@ public final class ShipBlockUtils {
 
 	/**
 	 * Whether a sailing hull clears this block from its path rather than stopping at it: coral
-	 * growing on the reef, and natural terrain held on by no more than
+	 * growing on the reef, chorus, and natural terrain held on by no more than
 	 * {@link #LOOSE_AT_MOST_SUPPORTS} faces, plus one face for each level of {@code ram}. From
 	 * Ram I a hull also breaks ice and the leaves of a tree, however they are held.
 	 *
@@ -106,7 +114,7 @@ public final class ShipBlockUtils {
 	 */
 	public static boolean isKnockedLooseByShip(BlockGetter world, BlockPos pos, BlockState state, int ram) {
 		Block block = state.getBlock();
-		if (block instanceof BaseCoralPlantTypeBlock || block instanceof SeaPickleBlock) return true;
+		if (block instanceof BaseCoralPlantTypeBlock || block instanceof SeaPickleBlock || isChorus(state)) return true;
 		if (ram > 0 && (block instanceof IceBlock
 				|| block instanceof LeavesBlock && !state.getValue(LeavesBlock.PERSISTENT))) {
 			return true;
