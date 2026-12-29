@@ -1168,6 +1168,10 @@ public class MultiBlockShipEntity extends Entity {
 		List<ShipBlock> current = blocks;
 		if (index < 0 || index >= current.size() || current.get(index).isHelm()) return;
 		RelativeBlockPos gone = current.get(index).relativePos();
+		if (current.get(index).blockState().getBlock() instanceof net.minecraft.world.level.block.SkullBlock && this.level() instanceof ServerLevel world) {
+			BlockPos at = BlockPos.containing(pose().toWorldPoint(new Vec3(gone.x() + 0.5, gone.y() + 0.5, gone.z() + 0.5)));
+			current.get(index).lock().ifPresent(head -> justfatlard.big_boats.integration.HeadsAboard.spill(world, at, head));
+		}
 		List<ShipBlock> updated = new ArrayList<>(current);
 		updated.remove(index);
 		replaceBlocks(List.copyOf(updated));
