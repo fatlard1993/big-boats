@@ -54,7 +54,7 @@ She comes empty: nobody is waited for, and whoever called is told nothing. Blow 
 
 ## The voyage
 
-The helmsman sails the ship it stands on, or the nearest one docked close by. It waits half a minute for the passenger to come aboard, works her out of the harbour, finds its own way over the water, and docks her in the berth facing the way she lay when it was named. Walk about the deck as you like. A player without Pandorical has to take a seat on a cushion.
+The helmsman sails the ship it stands on, or the nearest one docked close by. It waits half a minute for the passenger to come aboard, works her out of the harbour, finds its own way over the water, and docks her in the berth facing the way she lay when it was named. Walk about the deck as you like. A player whose Pandorical is too old to walk a deck has to take a seat on a cushion.
 
 It works with its owner's rights, or its maker's, and no more: a ship locked against them is locked against it.
 

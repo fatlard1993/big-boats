@@ -52,7 +52,7 @@ A fisherman sells the makings from 50 standing with his village, where Village Q
 
 ### Pandorical
 
-Big Boats goes on the server only, with [Fabric API](https://modrinth.com/mod/fabric-api), and **[Pandorical](https://github.com/fatlard1993/pandorical) is required there and on every player's client**: the helm and the christening bottle are new items, and a client without Pandorical has no entry for them. Pandorical is also what draws a ship and carries a player on its deck, so a client without it, or with an older Pandorical, sees no ship at all. A client too old to walk structures cannot stand on her at sea; sit on a cushion instead.
+Big Boats goes on the server only, with [Fabric API](https://modrinth.com/mod/fabric-api), and **[Pandorical](https://github.com/fatlard1993/pandorical) is required there and on every player's client**: the helm and the christening bottle are new items, and a server running Pandorical turns away a Java game without it. Pandorical is also what draws a ship and carries a player on its deck, so a game with too old a Pandorical sees no ship at all. A client too old to walk structures cannot stand on her at sea; sit on a cushion instead.
 
 ### Blocks at sea from other mods
 
