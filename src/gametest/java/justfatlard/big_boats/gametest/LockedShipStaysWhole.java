@@ -20,8 +20,8 @@ import java.util.UUID;
 
 /**
  * A locked ship is altered only by her owner and her crew. Somebody the lock leaves out cannot
- * break her blocks or her helm while she is moored, and taking the helm of a public ship does not
- * let them add the blocks she touches; a crewmate can do both.
+ * break her blocks or her helm while she is moored. Unlocked, anybody can break her, and a stranger
+ * taking her helm adds the blocks she touches, as a crewmate does.
  */
 public final class LockedShipStaysWhole implements FabricClientGameTest {
 
@@ -86,8 +86,16 @@ public final class LockedShipStaysWhole implements FabricClientGameTest {
 			check(server.computeOnServer(s -> s.overworld().getBlockState(crewCorner).isAir()), "the crew's plank still stands");
 			server.runCommand("setblock %d %d %d minecraft:oak_planks".formatted(crewCorner.getX(), crewCorner.getY(), crewCorner.getZ()));
 
-			// A plank set against her side, and the ship made public: anyone may sail her, but a
-			// stranger at the helm leaves the plank ashore rather than adding it to her.
+			// A plank set against her side, and the ship made public: anyone may sail her, and a
+			// stranger at the helm takes the plank along.
+			boolean anybodyBroke = server.computeOnServer(s -> {
+				MultiBlockShipEntity ship = ship(s, origin);
+				ship.setLock(ship.getLock().published(true));
+				FakePlayer stranger = FakePlayer.get(s.overworld(), new GameProfile(UUID.randomUUID(), "Stranger"));
+				return stranger.gameMode.destroyBlock(corner);
+			});
+			check(anybodyBroke, "an unlocked ship kept a stranger from breaking her plank");
+			server.runCommand("setblock %d %d %d minecraft:oak_planks".formatted(corner.getX(), corner.getY(), corner.getZ()));
 			BlockPos touching = new BlockPos(x + 3, deck, z);
 			server.runCommand("setblock %d %d %d minecraft:oak_planks".formatted(touching.getX(), touching.getY(), touching.getZ()));
 			server.runOnServer(s -> {
@@ -97,15 +105,16 @@ public final class LockedShipStaysWhole implements FabricClientGameTest {
 				check(!ship.isDocked(), "the ship did not set sail for the stranger");
 			});
 			int strangerSailed = server.computeOnServer(s -> ship(s, origin).getBlocks().size());
-			check(strangerSailed == christened,
-				"a stranger at the helm of a public ship added what she touched: " + christened + " blocks became " + strangerSailed);
-			check(server.computeOnServer(s -> s.overworld().getBlockState(touching).is(Blocks.OAK_PLANKS)),
-				"the plank a stranger may not add left the shore with her");
+			check(strangerSailed == christened + 1,
+				"a stranger at the helm of an unlocked ship left ashore what she touched: " + christened + " blocks became " + strangerSailed);
+			check(server.computeOnServer(s -> s.overworld().getBlockState(touching).isAir()),
+				"the plank that went aboard still stands ashore");
 
 			server.runOnServer(s -> connection.getServerPlayer().stopRiding());
 			context.waitTicks(20);
 
-			// Once the player is crew, the same plank comes aboard.
+			// Locked again, with the player among her crew: so does one on her other side.
+			server.runCommand("setblock %d %d %d minecraft:oak_planks".formatted(x - 3, deck, z));
 			server.runOnServer(s -> {
 				MultiBlockShipEntity ship = ship(s, origin);
 				check(ship.isDocked(), "she docked when her pilot stepped off");
@@ -115,7 +124,7 @@ public final class LockedShipStaysWhole implements FabricClientGameTest {
 				check(ship.tryMount(player), "the crew could not take the helm");
 			});
 			int crewSailed = server.computeOnServer(s -> ship(s, origin).getBlocks().size());
-			check(crewSailed == christened + 1, "the crew's ship did not take on the plank she touched: " + christened + " blocks became " + crewSailed);
+			check(crewSailed == christened + 2, "the crew's ship did not take on the plank she touched: " + christened + " blocks became " + crewSailed);
 			server.runOnServer(s -> connection.getServerPlayer().stopRiding());
 			context.waitTicks(20);
 		}

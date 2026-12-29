@@ -189,8 +189,6 @@ public class MultiBlockShipEntity extends Entity {
 
 
 	private int lastRescanRejectedBlocks = 0;
-	/** Blocks the last rescan found touching her and left ashore, because her pilot may not alter her. */
-	private int lastRescanRefusedBlocks = 0;
 	/** Blocks it found touching her and left ashore, held there by glue that is not her pilot's. */
 	private int lastRescanGluedBlocks = 0;
 
@@ -446,11 +444,7 @@ public class MultiBlockShipEntity extends Entity {
 		undock(true);
 	}
 
-	/**
-	 * Undocks, adding what she touches only if {@code absorb}: absorbing is altering her, which a
-	 * locked ship lets only her owner and crew do ({@link ShipLock.Use#ALTER}). Somebody sailing a
-	 * public ship sets out with her as she is, and what touched her stays ashore.
-	 */
+	/** Undocks, adding what she touches only if {@code absorb}: a mob at the helm of a ship somebody owns leaves it ashore. */
 	public void undock(boolean absorb) {
 		if (state != ShipState.DOCKED || !(this.level() instanceof ServerLevel world)) {
 			return;
@@ -797,12 +791,7 @@ public class MultiBlockShipEntity extends Entity {
 			}
 		}
 
-		// Absorbing alters her: a pilot the lock does not let alter her sails without them.
-		lastRescanRefusedBlocks = 0;
-		if (!absorb && !newBlocks.isEmpty()) {
-			lastRescanRefusedBlocks = newBlocks.size();
-			newBlocks = new ArrayList<>();
-		}
+		if (!absorb) newBlocks = new ArrayList<>();
 
 		lastRescanGluedBlocks = gluedDown;
 
@@ -1069,30 +1058,26 @@ public class MultiBlockShipEntity extends Entity {
 				&& this.level() instanceof ServerLevel) {
 			// Grounding already checked in tryMount().
 			int blocksBefore = blocks.size();
-			// A rider that is no player can be asked nothing, so it absorbs only on an unlocked ship.
-			undock(passenger instanceof Player rider ? permits(rider.getUUID(), ShipLock.Use.ALTER) : pilot == null && lock == null);
+			// Any player let take the helm may add to her. A mob can be asked nothing, so it adds only to a ship nobody owns.
+			undock(passenger instanceof Player || pilot == null && lock == null);
 			int blocksAfter = blocks.size();
 
 			if (passenger instanceof ServerPlayer player) {
+				// In chat: over the hotbar, the word that they have the helm would take the place of either at once.
 				int absorbed = blocksAfter - blocksBefore;
 				if (absorbed > 0) {
 					player.sendSystemMessage(
-						Component.translatable("big-boats.ship.absorbed", absorbed).withStyle(ChatFormatting.GREEN), true);
-				}
-				if (lastRescanRefusedBlocks > 0) {
-					player.sendSystemMessage(
-						Component.translatable("big-boats.ship.absorption_locked", lastRescanRefusedBlocks)
-							.withStyle(ChatFormatting.YELLOW), true);
+						Component.translatable("big-boats.ship.absorbed", absorbed).withStyle(ChatFormatting.GREEN), false);
 				}
 				if (lastRescanGluedBlocks > 0) {
 					player.sendSystemMessage(
 						Component.translatable("big-boats.ship.absorption_glued", lastRescanGluedBlocks)
-							.withStyle(ChatFormatting.YELLOW), true);
+							.withStyle(ChatFormatting.YELLOW), false);
 				}
 				if (lastRescanRejectedBlocks > 0) {
 					player.sendSystemMessage(
 						Component.translatable("big-boats.ship.absorption_capped", lastRescanRejectedBlocks, capacity)
-							.withStyle(ChatFormatting.YELLOW), true);
+							.withStyle(ChatFormatting.YELLOW), false);
 				}
 				Component pilotMessage = hasShipName()
 					? Component.translatable("big-boats.ship.piloting_named", shipName).withStyle(ChatFormatting.GOLD)

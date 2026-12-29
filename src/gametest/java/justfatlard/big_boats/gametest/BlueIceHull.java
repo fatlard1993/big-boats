@@ -1,7 +1,6 @@
 package justfatlard.big_boats.gametest;
 
 import justfatlard.big_boats.ship.MultiBlockShipEntity;
-import justfatlard.big_boats.ship.ShipLock;
 import justfatlard.big_boats.util.PlayerInputStorage;
 import justfatlard.pandorical.gametest.Smoke;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -50,12 +49,10 @@ public final class BlueIceHull implements FabricClientGameTest {
 			context.waitTicks(60);
 			server.runCommand("gamemode survival @a");
 
-			// Somebody else's public ship: anyone may sail her, but a stranger at the helm adds
-			// nothing she touches, so the ice cannot simply come aboard and has to give way.
+			// Cast off adding nothing she touches, so the ice cannot simply come aboard and has to give way.
 			int built = server.computeOnServer(s -> {
 				MultiBlockShipEntity ship = ship(s, origin);
 				check(ship.isDocked(), "the ship is not moored after christening");
-				ship.setLock(ShipLock.of(UUID.randomUUID(), "Owner").published(true));
 				return ship.getBlocks().size();
 			});
 
@@ -94,6 +91,7 @@ public final class BlueIceHull implements FabricClientGameTest {
 	private static Vec3 sail(ClientGameTestContext context, TestServerContext server, TestServerConnection connection, BlockPos origin) {
 		Vec3 start = server.computeOnServer(s -> {
 			MultiBlockShipEntity ship = ship(s, origin);
+			ship.undock(false);
 			check(ship.tryMount(connection.getServerPlayer()), "the ship takes her pilot");
 			return ship.position();
 		});

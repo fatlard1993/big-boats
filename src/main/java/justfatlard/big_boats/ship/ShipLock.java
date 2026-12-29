@@ -12,7 +12,7 @@ import net.minecraft.core.UUIDUtil;
  *
  * <p>A ship with no lock is anybody's, which is how every ship built before this existed stays
  * exactly as it was. Locking one names an owner; sharing it names guests; making it public opens
- * the helm to everyone while leaving the lock itself the owner's. The three states are the chest's
+ * the helm and the hull to everyone while leaving the lock itself the owner's. The three states are the chest's
  * three states with the same words, because somebody who has locked a chest on this server has
  * already learnt this one.
  *
@@ -42,8 +42,8 @@ public record ShipLock(UUID owner, String ownerName, List<Share> shared, boolean
 	public enum Use {
 		/** Take the helm. Anybody's on a public ship; the owner's and their guests' otherwise. */
 		PILOT,
-		/** Break its helm, or let it absorb what it touches. The owner's and their guests'. */
-		ALTER,
+		/** Break its blocks or its helm, or bind a breeze rod to it. As with the helm: anybody's on a public ship. */
+		BREAK,
 		/** Lock it, unlock it, share it, make it public. The owner's alone. */
 		LOCK
 	}
@@ -63,8 +63,7 @@ public record ShipLock(UUID owner, String ownerName, List<Share> shared, boolean
 
 	public boolean permits(UUID player, Use use) {
 		return switch (use) {
-			case PILOT -> this.isPublic || allows(player);
-			case ALTER -> allows(player);
+			case PILOT, BREAK -> this.isPublic || allows(player);
 			case LOCK -> this.owner.equals(player);
 		};
 	}

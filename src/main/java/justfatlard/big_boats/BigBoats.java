@@ -243,7 +243,7 @@ public class BigBoats implements ModInitializer {
 		// her - alters her: on a locked ship, that is her owner's and her crew's to do.
 		net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> {
 			MultiBlockShipEntity ship = MultiBlockShipEntity.lockedDockedAt(level, pos);
-			if (ship == null || ship.permits(player.getUUID(), justfatlard.big_boats.ship.ShipLock.Use.ALTER)) return true;
+			if (ship == null || ship.permits(player.getUUID(), justfatlard.big_boats.ship.ShipLock.Use.BREAK)) return true;
 			if (player instanceof ServerPlayer serverPlayer) {
 				serverPlayer.sendSystemMessage(Component.translatable("big-boats.ship.locked", ship.getLock().ownerName())
 					.withStyle(net.minecraft.ChatFormatting.RED), true);

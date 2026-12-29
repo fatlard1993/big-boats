@@ -99,7 +99,7 @@ public class HelmBlock extends HorizontalDirectionalBlock implements EntityBlock
 		}
 
 		MultiBlockShipEntity locked = MultiBlockShipEntity.lockedDockedAt(world, pos);
-		if (locked != null && !locked.permits(player.getUUID(), justfatlard.big_boats.ship.ShipLock.Use.ALTER)) {
+		if (locked != null && !locked.permits(player.getUUID(), justfatlard.big_boats.ship.ShipLock.Use.BREAK)) {
 			serverPlayer.sendSystemMessage(net.minecraft.network.chat.Component
 				.translatable("big-boats.ship.locked", locked.getLock().ownerName())
 				.withStyle(net.minecraft.ChatFormatting.RED), true);
