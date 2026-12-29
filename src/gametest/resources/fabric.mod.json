@@ -21,6 +21,7 @@
 			"justfatlard.big_boats.gametest.LootStaysTaken",
 			"justfatlard.big_boats.gametest.WorksAtSea",
 			"justfatlard.big_boats.gametest.LocksAndLootAtSea",
+			"justfatlard.big_boats.gametest.LockedDoorAtSea",
 			"justfatlard.big_boats.gametest.LockedShipStaysWhole",
 			"justfatlard.big_boats.gametest.OverloadedHelm",
 			"justfatlard.big_boats.gametest.MooredAtTheWorldsEdge",

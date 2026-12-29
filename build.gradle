@@ -57,6 +57,25 @@ dependencies {
 	}
 	compileOnly files(chestUtilsJar)
 
+	// Optional: a ship carries MoreDoor's locks as she does chest-utils'; see integration/DoorLockCarry.
+	def moredoorProperties = file("../moredoor/gradle.properties")
+	if (!moredoorProperties.exists()) {
+		throw new GradleException("../moredoor is not checked out beside this mod - it compiles against" +
+			" its API (integration/DoorLockCarry). Clone github.com/fatlard1993/moredoor next to this one.")
+	}
+	def moredoorVersion = new Properties().with {
+		moredoorProperties.withInputStream { load(it) }
+		getProperty("mod_version")
+	}
+	def moredoorJar = file("../moredoor/build/libs/moredoor-${moredoorVersion}.jar")
+	if (!moredoorJar.exists()) {
+		throw new GradleException("moredoor ${moredoorVersion} is not built. Run" +
+			" `mc-build moredoor` (or ./gradlew build in ../moredoor) first -" +
+			" this mod compiles against its API.")
+	}
+	compileOnly files(moredoorJar)
+	project.ext.moredoorJar = moredoorJar
+
 	// Optional: PvP Dimensions plays fleet battles. Only fleet/FleetBattle names its API, and it is
 	// loaded by PvP Dimensions' own entrypoint, so the mod runs without it. On the same terms as the
 	// two above, since that class has to compile; the game tests play a battle with it loaded.
@@ -213,6 +232,9 @@ dependencies {
 	}
 	// FleetBattlePlays plays a fleet battle, so PvP Dimensions loads beside it.
 	gametestCompileOnly files(project.ext.pvpDimensionsJar)
+	// LockedDoorAtSea sails a door MoreDoor has locked.
+	gametestCompileOnly files(project.ext.moredoorJar)
+	gametestRuntimeOnly files(project.ext.moredoorJar)
 	gametestRuntimeOnly files(project.ext.pvpDimensionsJar)
 }
 

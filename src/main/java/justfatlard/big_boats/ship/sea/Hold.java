@@ -71,12 +71,11 @@ public final class Hold {
 		this.level = level;
 		this.baseX = baseX;
 		this.baseZ = baseZ;
-		// Locked chests stay locked at sea: each lock on the chest's place up here, where Chest
-		// Utils looks for it when the chest is opened. Every chest's place is set, locked or not, so
-		// a lock a crash left up here from another ship holds nothing of hers.
+		// Locked chests and doors stay locked at sea: each lock on the block's place up here, where
+		// the mod that keeps it looks when the block is used. Every such place is set, locked or not,
+		// so a lock a crash left up here from another ship holds nothing of hers.
 		for (ShipBlock block : ship.getBlocks()) {
-			if (!block.blockState().hasBlockEntity()) continue;
-			justfatlard.big_boats.integration.ChestLockCarry.lay(level, virtual(block.relativePos()), block.lock().orElse(null));
+			justfatlard.big_boats.integration.LockCarry.lay(level, virtual(block.relativePos()), block.blockState(), block.lock().orElse(null));
 		}
 	}
 
@@ -238,8 +237,8 @@ public final class Hold {
 		ship.editBlocks(blocks -> {
 			for (int i = 0; i < blocks.size(); i++) {
 				ShipBlock block = blocks.get(i);
-				if (!block.blockState().hasBlockEntity()) continue;
-				blocks.set(i, block.withLock(justfatlard.big_boats.integration.ChestLockCarry.lift(level, virtual(block.relativePos()))));
+				if (!block.blockState().hasBlockEntity() && !(block.blockState().getBlock() instanceof net.minecraft.world.level.block.DoorBlock)) continue;
+				blocks.set(i, block.withLock(justfatlard.big_boats.integration.LockCarry.lift(level, virtual(block.relativePos()), block.blockState())));
 			}
 		});
 		released = true;
@@ -302,6 +301,7 @@ public final class Hold {
 		// Struck on the face toward the player, as a click in the world would be: a bell rings only
 		// when hit on a side it can swing from.
 		BlockPos at = virtual(rel);
+		if (justfatlard.big_boats.integration.LockCarry.turnsAway(player, level, at, state)) return InteractionResult.SUCCESS;
 		Vec3 eye = ship.pose().toLocalPoint(player.getEyePosition());
 		Direction face = Direction.getApproximateNearest(eye.x - (rel.x() + 0.5), eye.y - (rel.y() + 0.5), eye.z - (rel.z() + 0.5));
 		Vec3 struck = Vec3.atCenterOf(at).add(face.getStepX() * 0.5, face.getStepY() * 0.5, face.getStepZ() * 0.5);

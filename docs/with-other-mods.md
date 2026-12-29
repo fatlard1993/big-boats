@@ -17,6 +17,7 @@ Each mod's front page has a picture of her afloat: [a pirate brigantine and a lo
 ## Aboard
 
 - **[Chest Utils](https://github.com/fatlard1993/chest-utils)**: a painted chest keeps its colour through a voyage, and a locked one stays locked at sea and wherever she docks (1.1.1 or newer).
+- **[Moredoor](https://github.com/fatlard1993/moredoor)**: a locked door stays locked at sea and wherever she docks (1.0.29 or newer).
 - **[Loot Ender](https://github.com/fatlard1993/loot-ender)**: a loot chest aboard opens as each player's own copy, at sea as on land.
 - **[Minicraft](https://github.com/fatlard1993/minicraft)**: a miniature aboard shows its little build while she sails.
 - **[Crosshair Corsair](https://github.com/fatlard1993/crosshair-corsair)**: the christening bottle aims with its crosshair for throwables.

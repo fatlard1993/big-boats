@@ -213,9 +213,7 @@ public class ShipDocking {
 				if (rotatedState.is(Blocks.LODESTONE)) Lodestones.laid(world, ship, block.relativePos(), worldPos);
 
 				block.paint().ifPresent(colour -> DyedChestPaint.lay(world, worldPos, colour));
-				if (rotatedState.hasBlockEntity()) {
-					justfatlard.big_boats.integration.ChestLockCarry.lay(world, worldPos, block.lock().orElse(null));
-				}
+				justfatlard.big_boats.integration.LockCarry.lay(world, worldPos, rotatedState, block.lock().orElse(null));
 
 				if (block.hasBlockEntityData()) {
 					CompoundTag savedNbt = block.blockEntityData().get();
@@ -331,9 +329,9 @@ public class ShipDocking {
 						updatedBlocks.set(painted, updatedBlocks.get(painted).withPaint(paint));
 					}
 				}
-				// Its lock goes with it too, lifted while there is still a chest here to lift it from;
-				// and a chest with none now carries none, though it had one the last time she sailed.
-				net.minecraft.nbt.CompoundTag lock = justfatlard.big_boats.integration.ChestLockCarry.lift(world, pos);
+				// Its lock goes with it too, lifted while the chest or door still stands here to lift it
+				// from; and one with none now carries none, though it had one the last time she sailed.
+				net.minecraft.nbt.CompoundTag lock = justfatlard.big_boats.integration.LockCarry.lift(world, pos, world.getBlockState(pos));
 				Integer locked = posToBlockIndex.get(pos);
 				if (locked != null) updatedBlocks.set(locked, updatedBlocks.get(locked).withLock(lock));
 

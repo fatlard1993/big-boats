@@ -25,7 +25,7 @@ public record ShipBlock(RelativeBlockPos relativePos, BlockState blockState,
 			CompoundTag.CODEC.optionalFieldOf("nbt").forGetter(ShipBlock::blockEntityData),
 			// Optional so a ship saved before chests could sail painted still reads.
 			Codec.STRING.optionalFieldOf("paint").forGetter(ShipBlock::paint),
-			// A chest-utils lock, carried with the chest the way its paint is.
+			// A chest-utils lock or a MoreDoor one, carried with the chest or door the way its paint is.
 			CompoundTag.CODEC.optionalFieldOf("lock").forGetter(ShipBlock::lock)
 		).apply(instance, ShipBlock::new)
 	);
@@ -67,7 +67,7 @@ public record ShipBlock(RelativeBlockPos relativePos, BlockState blockState,
 		return new ShipBlock(relativePos, blockState, blockEntityData, Optional.ofNullable(colour), lock);
 	}
 
-	/** The same block, carrying the chest-utils lock it had where it stood, or none. */
+	/** The same block, carrying the lock it had where it stood, or none. */
 	public ShipBlock withLock(CompoundTag carried) {
 		return new ShipBlock(relativePos, blockState, blockEntityData, paint, Optional.ofNullable(carried));
 	}
