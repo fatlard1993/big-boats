@@ -4,6 +4,15 @@
 		"Build a ship out of ordinary blocks, put a helm on it, christen it with a bottle and sail the whole thing away as one vessel."
 	],
 	"versions": {
+		"1.8.5": [
+			"A compass linked to a lodestone aboard your ship points at her while she sails and wherever she docks, instead of going blank.",
+			"A door locked with Moredoor 1.0.29 or newer stays locked aboard your ship, at sea and wherever she docks, and a sliding door still slides.",
+			"A dead head on your ship no longer spills everything when she sails, and nobody can make a ship out of blocks somebody else glued down.",
+			"Hanging signs, hanging lanterns and cocoa pods you put on a ship sail with her when she is moored close to land or another ship, where they were left hanging in the air.",
+			"Ships cut straight through chorus trees without slowing, whatever helm they have, where a single stem stopped one dead.",
+			"Unlocking a ship lets anyone break her blocks and take along what touches her as she sets out, not only sail her, and how many blocks came or stayed is said in chat.",
+			"A ship setting out leaves another ship she is joined to by a plank where it is, and what stands behind somebody's glued wall."
+		],
 		"1.8.4": [
 			"The fisherman who sells boat kits says plainly how to build and launch your ship."
 		],
