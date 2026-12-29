@@ -214,6 +214,7 @@ public class ShipDocking {
 
 				block.paint().ifPresent(colour -> DyedChestPaint.lay(world, worldPos, colour));
 				justfatlard.big_boats.integration.LockCarry.lay(world, worldPos, rotatedState, block.lock().orElse(null));
+				block.glue().ifPresent(glue -> justfatlard.big_boats.integration.GlueAboard.lay(world, worldPos, glue));
 
 				if (block.hasBlockEntityData()) {
 					CompoundTag savedNbt = block.blockEntityData().get();
@@ -235,6 +236,9 @@ public class ShipDocking {
 				}
 			} else {
 				salvageObstructedBlock(world, block, worldPos);
+				if (rotatedState.getBlock() instanceof net.minecraft.world.level.block.SkullBlock) {
+					block.lock().ifPresent(head -> justfatlard.big_boats.integration.HeadsAboard.spill(world, worldPos, head));
+				}
 				salvaged.add(block.relativePos());
 				if (rotatedState.is(Blocks.LODESTONE)) Lodestones.lost(world, ship, block.relativePos());
 				// A painted chest that cannot be set down comes apart into a chest and its dye,
@@ -333,7 +337,8 @@ public class ShipDocking {
 				// from; and one with none now carries none, though it had one the last time she sailed.
 				net.minecraft.nbt.CompoundTag lock = justfatlard.big_boats.integration.LockCarry.lift(world, pos, world.getBlockState(pos));
 				Integer locked = posToBlockIndex.get(pos);
-				if (locked != null) updatedBlocks.set(locked, updatedBlocks.get(locked).withLock(lock));
+				if (locked != null) updatedBlocks.set(locked, updatedBlocks.get(locked).withLock(lock)
+					.withGlue(justfatlard.big_boats.integration.GlueAboard.lift(world, pos)));
 
 				// Her state as it stands now, not as it stood at her christening: a breeze rod bound
 				// into the helm while she lay moored, or a door left open, sails and docks as it is.

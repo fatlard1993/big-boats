@@ -75,6 +75,7 @@ public final class Hold {
 		// the mod that keeps it looks when the block is used. Every such place is set, locked or not,
 		// so a lock a crash left up here from another ship holds nothing of hers.
 		for (ShipBlock block : ship.getBlocks()) {
+			if (!justfatlard.big_boats.integration.LockCarry.heldAtSea(block.blockState())) continue;
 			justfatlard.big_boats.integration.LockCarry.lay(level, virtual(block.relativePos()), block.blockState(), block.lock().orElse(null));
 		}
 	}
@@ -237,7 +238,7 @@ public final class Hold {
 		ship.editBlocks(blocks -> {
 			for (int i = 0; i < blocks.size(); i++) {
 				ShipBlock block = blocks.get(i);
-				if (!block.blockState().hasBlockEntity() && !(block.blockState().getBlock() instanceof net.minecraft.world.level.block.DoorBlock)) continue;
+				if (!justfatlard.big_boats.integration.LockCarry.heldAtSea(block.blockState())) continue;
 				blocks.set(i, block.withLock(justfatlard.big_boats.integration.LockCarry.lift(level, virtual(block.relativePos()), block.blockState())));
 			}
 		});

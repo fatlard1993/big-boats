@@ -43,6 +43,8 @@
 		"village-quests-justfatlard": "*",
 		"chest-utils": ">=1.1.1",
 		"moredoor-justfatlard": ">=1.0.29",
+		"kragle": "*",
+		"dead-heads": "*",
 		"village-builder": "*",
 		"pvp-dimensions-justfatlard": "*",
 		"fire-arrows-justfatlard": "*",

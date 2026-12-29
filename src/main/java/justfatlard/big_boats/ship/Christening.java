@@ -9,6 +9,7 @@ import justfatlard.big_boats.detection.FloodFillDetector;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.AABB;
@@ -37,10 +38,15 @@ public final class Christening {
 	/**
 	 * Christens the structure round this helm.
 	 *
+	 * @param by     who is christening her, for what glue lets them take; null for nobody, who may take no glued block
 	 * @param fitOut anything the new ship is given before she is in the world (an owner, a name),
 	 *               so her first tick and first save already have it
 	 */
 	public static Outcome launch(ServerLevel world, BlockPos helmPos, Consumer<MultiBlockShipEntity> fitOut) {
+		return launch(world, helmPos, null, fitOut);
+	}
+
+	public static Outcome launch(ServerLevel world, BlockPos helmPos, ServerPlayer by, Consumer<MultiBlockShipEntity> fitOut) {
 		BlockState helmState = world.getBlockState(helmPos);
 		if (!(helmState.getBlock() instanceof HelmBlock)) {
 			return new Refused("There is no helm here: a ship is christened at her helm");
@@ -59,6 +65,10 @@ public final class Christening {
 		Set<BlockPos> shipPositions = new HashSet<>();
 		for (ShipBlock block : success.blocks()) {
 			shipPositions.add(block.relativePos().toWorldPos(helmPos));
+		}
+		for (BlockPos pos : shipPositions) {
+			String keeper = justfatlard.big_boats.integration.GlueAboard.keptBy(world, by, pos);
+			if (keeper != null) return new Refused("Part of her is glued down by " + keeper + ": only they can make a ship of it");
 		}
 		for (MultiBlockShipEntity existingShip : world.getEntities(
 				EntityTypeTest.forClass(MultiBlockShipEntity.class),

@@ -107,7 +107,7 @@ public class ChristeningBottleEntity extends ThrowableItemProjectile {
 		String shipName = customName != null ? customName.getString() : null;
 		ServerPlayer christener = this.getOwner() instanceof ServerPlayer owner ? owner : null;
 
-		Christening.Outcome outcome = Christening.launch(serverWorld, helmPos, ship -> {
+		Christening.Outcome outcome = Christening.launch(serverWorld, helmPos, christener, ship -> {
 			if (christener != null) {
 				ship.setLock(justfatlard.big_boats.ship.ShipLock
 					.of(christener.getUUID(), christener.getGameProfile().name())

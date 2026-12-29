@@ -104,7 +104,7 @@ public class FloodFillDetector {
 
 			BlockState state = world.getBlockState(pos);
 
-			if (!ShipBlockUtils.isShipEligible(state)) {
+			if (!ShipBlockUtils.isShipEligible(state) || justfatlard.big_boats.integration.HeadsAboard.staysAshore(world, pos, state)) {
 				if (ShipBlockUtils.ridesOnShip(state)) resting.add(pos);
 				continue;
 			}

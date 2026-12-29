@@ -191,6 +191,8 @@ public class MultiBlockShipEntity extends Entity {
 	private int lastRescanRejectedBlocks = 0;
 	/** Blocks the last rescan found touching her and left ashore, because her pilot may not alter her. */
 	private int lastRescanRefusedBlocks = 0;
+	/** Blocks it found touching her and left ashore, held there by glue that is not her pilot's. */
+	private int lastRescanGluedBlocks = 0;
 
 	// Hull world positions for ship-to-ship collision, read by other ships'
 	// gatherNearbyShipHullPositions; kept for as long as the pose and the blocks they came from.
@@ -760,7 +762,10 @@ public class MultiBlockShipEntity extends Entity {
 			LOGGER.debug("Removed {} missing blocks during rescan", removedCount);
 		}
 
-		// Find newly added blocks
+		// Find newly added blocks. Glue asks whoever is sailing her; a golem at the helm may take none.
+		ServerPlayer pilot = null;
+		for (Entity rider : this.getPassengers()) if (rider instanceof ServerPlayer player) pilot = player;
+		int gluedDown = 0;
 		List<ShipBlock> newBlocks = new ArrayList<>();
 		for (ShipBlock detectedBlock : successResult.blocks()) {
 			BlockPos detectedWorldPos = helmWorldPos.offset(
@@ -783,6 +788,10 @@ public class MultiBlockShipEntity extends Entity {
 				// twice - stairs added to a ship lying east came back facing south.
 				BlockState localState = detectedBlock.blockState().rotate(inverseRotation);
 
+				if (justfatlard.big_boats.integration.GlueAboard.keptBy(world, pilot, detectedWorldPos) != null) {
+					gluedDown++;
+					continue;
+				}
 				ShipBlock newBlock = new ShipBlock(newRelPos, localState, detectedBlock.blockEntityData());
 				newBlocks.add(newBlock);
 			}
@@ -794,6 +803,8 @@ public class MultiBlockShipEntity extends Entity {
 			lastRescanRefusedBlocks = newBlocks.size();
 			newBlocks = new ArrayList<>();
 		}
+
+		lastRescanGluedBlocks = gluedDown;
 
 		// Cap absorbed blocks to prevent exceeding MAX_BLOCKS
 		int availableCapacity = capacity - survivingBlocks.size();
@@ -1071,6 +1082,11 @@ public class MultiBlockShipEntity extends Entity {
 				if (lastRescanRefusedBlocks > 0) {
 					player.sendSystemMessage(
 						Component.translatable("big-boats.ship.absorption_locked", lastRescanRefusedBlocks)
+							.withStyle(ChatFormatting.YELLOW), true);
+				}
+				if (lastRescanGluedBlocks > 0) {
+					player.sendSystemMessage(
+						Component.translatable("big-boats.ship.absorption_glued", lastRescanGluedBlocks)
 							.withStyle(ChatFormatting.YELLOW), true);
 				}
 				if (lastRescanRejectedBlocks > 0) {
@@ -1452,6 +1468,12 @@ public class MultiBlockShipEntity extends Entity {
 
 		if (this.tickCount % 20 == 0 && this.level() instanceof ServerLevel stoneWorld) {
 			Lodestones.sailing(stoneWorld, this.getUUID(), blocks, tickPose);
+			for (ShipBlock block : blocks) {
+				if (block.lock().isEmpty() || !(block.blockState().getBlock() instanceof net.minecraft.world.level.block.SkullBlock)) continue;
+				RelativeBlockPos at = block.relativePos();
+				justfatlard.big_boats.integration.HeadsAboard.carriedTo(stoneWorld, BlockPos.containing(tickPose.toWorldPoint(
+					new Vec3(at.x() + 0.5, at.y() + 0.5, at.z() + 0.5))), block.lock().get());
+			}
 		}
 
 		if (lighting.hasLightSources() && this.level() instanceof ServerLevel serverWorld) {

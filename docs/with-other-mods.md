@@ -18,6 +18,8 @@ Each mod's front page has a picture of her afloat: [a pirate brigantine and a lo
 
 - **[Chest Utils](https://github.com/fatlard1993/chest-utils)**: a painted chest keeps its colour through a voyage, and a locked one stays locked at sea and wherever she docks (1.1.1 or newer).
 - **[Moredoor](https://github.com/fatlard1993/moredoor)**: a locked door stays locked at sea and wherever she docks (1.0.29 or newer).
+- **[Kragle](https://github.com/fatlard1993/kragle)**: a glued block goes into a ship only for the players the glue lets break it. Anybody else is told whose glue it is, or sails without it. Glue on single blocks goes with them; a glued area stays where it is.
+- **[Dead Heads](https://github.com/fatlard1993/dead-heads)**: a dead head aboard keeps everything in it wherever she sails, and its compass follows it (1.4.1 or newer). An older Dead Heads' head stays standing where it was when she casts off, with everything still in it.
 - **[Loot Ender](https://github.com/fatlard1993/loot-ender)**: a loot chest aboard opens as each player's own copy, at sea as on land.
 - **[Minicraft](https://github.com/fatlard1993/minicraft)**: a miniature aboard shows its little build while she sails.
 - **[Crosshair Corsair](https://github.com/fatlard1993/crosshair-corsair)**: the christening bottle aims with its crosshair for throwables.

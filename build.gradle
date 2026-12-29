@@ -76,6 +76,25 @@ dependencies {
 	compileOnly files(moredoorJar)
 	project.ext.moredoorJar = moredoorJar
 
+	// Optional: Kragle's glue says who may make a ship of a glued block; see integration/GlueAboard.
+	def kragleProperties = file("../kragle/gradle.properties")
+	if (!kragleProperties.exists()) {
+		throw new GradleException("../kragle is not checked out beside this mod - it compiles against" +
+			" its API (integration/GlueAboard). Clone github.com/fatlard1993/kragle next to this one.")
+	}
+	def kragleVersion = new Properties().with {
+		kragleProperties.withInputStream { load(it) }
+		getProperty("mod_version")
+	}
+	def kragleJar = file("../kragle/build/libs/kragle-${kragleVersion}.jar")
+	if (!kragleJar.exists()) {
+		throw new GradleException("kragle ${kragleVersion} is not built. Run" +
+			" `mc-build kragle` (or ./gradlew build in ../kragle) first -" +
+			" this mod compiles against its API.")
+	}
+	compileOnly files(kragleJar)
+	project.ext.kragleJar = kragleJar
+
 	// Optional: PvP Dimensions plays fleet battles. Only fleet/FleetBattle names its API, and it is
 	// loaded by PvP Dimensions' own entrypoint, so the mod runs without it. On the same terms as the
 	// two above, since that class has to compile; the game tests play a battle with it loaded.
@@ -235,6 +254,9 @@ dependencies {
 	// LockedDoorAtSea sails a door MoreDoor has locked.
 	gametestCompileOnly files(project.ext.moredoorJar)
 	gametestRuntimeOnly files(project.ext.moredoorJar)
+	// GlueHoldsShips christens a glued hull.
+	gametestCompileOnly files(project.ext.kragleJar)
+	gametestRuntimeOnly files(project.ext.kragleJar)
 	gametestRuntimeOnly files(project.ext.pvpDimensionsJar)
 }
 
