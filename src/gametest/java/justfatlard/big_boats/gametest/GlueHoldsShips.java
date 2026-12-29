@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.UUID;
 import justfatlard.big_boats.ChristeningBottleEntity;
 import justfatlard.big_boats.ship.MultiBlockShipEntity;
+import justfatlard.big_boats.ship.ShipLock;
 import justfatlard.kragle.Glue;
 import justfatlard.kragle.Kragle;
 import justfatlard.kragle.KragleMarks;
@@ -56,13 +57,19 @@ public final class GlueHoldsShips implements FabricClientGameTest {
 			christen(context, world, origin);
 			server.runOnServer(s -> check(ship(s, origin) != null, "the glue's own player could not make a ship of the hull"));
 
-			// Two blocks built on since: one of theirs, one glued by somebody else.
+			// Unlocked, and somebody else's: the player is a friend at the helm. Two blocks built on since, one
+			// of nobody's and one glued by somebody; and moored against a glued wall with a loose block behind it.
+			BlockPos wall = new BlockPos(x + 3, deck, z), behind = new BlockPos(x + 4, deck, z);
 			BlockPos own = new BlockPos(x + 1, deck + 1, z), others = new BlockPos(x - 1, deck + 1, z);
 			server.runOnServer(s -> {
 				ServerLevel level = s.overworld();
 				level.setBlockAndUpdate(own, Blocks.BRICKS.defaultBlockState());
 				level.setBlockAndUpdate(others, Blocks.BRICKS.defaultBlockState());
 				KragleMarks.get(level).glue(others, somebodys);
+				level.setBlockAndUpdate(wall, Blocks.BRICKS.defaultBlockState());
+				level.setBlockAndUpdate(behind, Blocks.BOOKSHELF.defaultBlockState());
+				KragleMarks.get(level).glue(wall, somebodys);
+				ship(s, origin).setLock(ShipLock.of(UUID.randomUUID(), "Owner").published(true));
 			});
 			server.runCommand("gamemode survival @a");
 			server.runOnServer(s -> check(ship(s, origin).tryMount(connection.getServerPlayer()), "she takes no pilot"));
@@ -72,6 +79,8 @@ public final class GlueHoldsShips implements FabricClientGameTest {
 				check(!ship(s, origin).isDocked(), "she never cast off");
 				check(level.getBlockState(others).is(Blocks.BRICKS), "she sailed off with somebody else's glued block");
 				check(KragleMarks.get(level).isGlued(others), "it lost its glue");
+				check(level.getBlockState(wall).is(Blocks.BRICKS), "she sailed off with the glued wall she lay against");
+				check(level.getBlockState(behind).is(Blocks.BOOKSHELF), "she reached through a glued wall for what stood behind it");
 				check(level.getBlockState(own).isAir(), "the block that is nobody's stayed ashore");
 				check(!KragleMarks.get(level).isGlued(plank), "her own glue stayed at the mooring");
 				level.setBlockAndUpdate(others, Blocks.AIR.defaultBlockState());

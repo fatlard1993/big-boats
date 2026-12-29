@@ -677,7 +677,9 @@ public class MultiBlockShipEntity extends Entity {
 	 * @return true if rescan succeeded, false if detection failed (ship structure may be corrupted)
 	 */
 	private boolean rescanShipStructure(ServerLevel world, BlockPos helmWorldPos, boolean absorb) {
-		return rescan(world, helmWorldPos, absorb, true) == null;
+		ServerPlayer pilot = null;
+		for (Entity rider : this.getPassengers()) if (rider instanceof ServerPlayer player) pilot = player;
+		return rescan(world, helmWorldPos, pilot, absorb, true) == null;
 	}
 
 	/**
@@ -686,12 +688,12 @@ public class MultiBlockShipEntity extends Entity {
 	 * the middle of vanilla's startRiding, which then reads their vehicle and throws, and the server
 	 * kicks them.
 	 */
-	private String rescanRefusal(ServerLevel world, BlockPos helmWorldPos) {
-		return rescan(world, helmWorldPos, false, false);
+	private String rescanRefusal(ServerLevel world, BlockPos helmWorldPos, @Nullable ServerPlayer pilot) {
+		return rescan(world, helmWorldPos, pilot, false, false);
 	}
 
 	/** Null when the rescan succeeded, otherwise why it failed, in words for the player. */
-	private String rescan(ServerLevel world, BlockPos helmWorldPos, boolean absorb, boolean commit) {
+	private String rescan(ServerLevel world, BlockPos helmWorldPos, @Nullable ServerPlayer pilot, boolean absorb, boolean commit) {
 		float yawDegrees = (float) Math.toDegrees(yawRadians);
 		ShipBlockUtils.SnappedRotation snap = ShipBlockUtils.snappedRotation(yawDegrees);
 		int cos = snap.cos();
@@ -710,7 +712,16 @@ public class MultiBlockShipEntity extends Entity {
 			relToWorldPos.put(block.relativePos(), worldPos);
 		}
 
-		var detectionResult = FloodFillDetector.detect(world, helmWorldPos, capacity, currentWorldPositions);
+		// Glue asks whoever is sailing her; a golem at the helm may take none. A chest or door somebody
+		// locked is not asked about: friends keep theirs on deck, and it stays locked wherever it goes.
+		Set<BlockPos> moored = mooredBeside(world);
+		Set<BlockPos> gluedDown = new HashSet<>();
+		var detectionResult = FloodFillDetector.detect(world, helmWorldPos, capacity, currentWorldPositions, pos -> {
+			if (moored.contains(pos)) return true;
+			if (justfatlard.big_boats.integration.GlueAboard.keptBy(world, pilot, pos) == null) return false;
+			gluedDown.add(pos.immutable());
+			return true;
+		});
 		if (!(detectionResult instanceof justfatlard.big_boats.detection.DetectionResult.Success successResult)) {
 			String reason = detectionResult instanceof justfatlard.big_boats.detection.DetectionResult.Failure failure
 				? failure.message() : "Ship detection failed";
@@ -756,10 +767,7 @@ public class MultiBlockShipEntity extends Entity {
 			LOGGER.debug("Removed {} missing blocks during rescan", removedCount);
 		}
 
-		// Find newly added blocks. Glue asks whoever is sailing her; a golem at the helm may take none.
-		ServerPlayer pilot = null;
-		for (Entity rider : this.getPassengers()) if (rider instanceof ServerPlayer player) pilot = player;
-		int gluedDown = 0;
+		// Find newly added blocks
 		List<ShipBlock> newBlocks = new ArrayList<>();
 		for (ShipBlock detectedBlock : successResult.blocks()) {
 			BlockPos detectedWorldPos = helmWorldPos.offset(
@@ -782,10 +790,6 @@ public class MultiBlockShipEntity extends Entity {
 				// twice - stairs added to a ship lying east came back facing south.
 				BlockState localState = detectedBlock.blockState().rotate(inverseRotation);
 
-				if (justfatlard.big_boats.integration.GlueAboard.keptBy(world, pilot, detectedWorldPos) != null) {
-					gluedDown++;
-					continue;
-				}
 				ShipBlock newBlock = new ShipBlock(newRelPos, localState, detectedBlock.blockEntityData());
 				newBlocks.add(newBlock);
 			}
@@ -793,7 +797,7 @@ public class MultiBlockShipEntity extends Entity {
 
 		if (!absorb) newBlocks = new ArrayList<>();
 
-		lastRescanGluedBlocks = gluedDown;
+		lastRescanGluedBlocks = gluedDown.size();
 
 		// Cap absorbed blocks to prevent exceeding MAX_BLOCKS
 		int availableCapacity = capacity - survivingBlocks.size();
@@ -828,6 +832,20 @@ public class MultiBlockShipEntity extends Entity {
 		}
 
 		return null;
+	}
+
+	/** Helm to helm, further than two of the longest ships can lie end to end and still touch. */
+	private static final double MOORED_BESIDE = 256;
+
+	/** Every block of the other ships moored near her: a plank laid between two decks makes neither part of the other. */
+	private Set<BlockPos> mooredBeside(ServerLevel world) {
+		Set<BlockPos> theirs = new HashSet<>();
+		for (MultiBlockShipEntity other : world.getEntities(EntityTypeTest.forClass(MultiBlockShipEntity.class),
+				new AABB(helmX, this.getY(), helmZ, helmX, this.getY(), helmZ).inflate(MOORED_BESIDE),
+				ship -> ship != this && ship.isDocked())) {
+			theirs.addAll(other.getDockedBlockPositions());
+		}
+		return theirs;
 	}
 
 	private void initializeStructure() {
@@ -910,7 +928,7 @@ public class MultiBlockShipEntity extends Entity {
 			return false;
 		}
 
-		Component refusal = castOffRefusal();
+		Component refusal = castOffRefusal(player);
 		if (refusal != null) {
 			player.sendSystemMessage(refusal.copy().withStyle(ChatFormatting.RED), true);
 			return false;
@@ -927,14 +945,14 @@ public class MultiBlockShipEntity extends Entity {
 	}
 
 	/** Why she cannot leave her mooring, whoever has the helm; null when she can, or is at sea. */
-	private @Nullable Component castOffRefusal() {
+	private @Nullable Component castOffRefusal(@Nullable ServerPlayer pilot) {
 		if (state != ShipState.DOCKED || !(this.level() instanceof ServerLevel world)) return null;
 		Set<BlockPos> shipPositions = new HashSet<>(docking.getDockedBlockPositions());
 		BlockPos helmPos = BlockPos.containing(helmX, this.getY(), helmZ);
 		var groundingResult = FloodFillDetector.detectGrounding(
 			world, shipPositions, blocks.size(), capacity, helmPos);
 		if (!groundingResult.canUndock()) return Component.translatable("big-boats.ship.grounded");
-		String refusal = rescanRefusal(world, helmPos);
+		String refusal = rescanRefusal(world, helmPos, pilot);
 		return refusal == null ? null : Component.literal(refusal);
 	}
 
@@ -945,7 +963,7 @@ public class MultiBlockShipEntity extends Entity {
 	public @Nullable Component helmRefusal(@Nullable UUID rights) {
 		if (!permits(rights, ShipLock.Use.PILOT)) return Component.translatable("big-boats.ship.locked", lock.ownerName());
 		if (!this.getPassengers().isEmpty()) return Component.translatable("big-boats.ship.occupied");
-		return castOffRefusal();
+		return castOffRefusal(null);
 	}
 
 	/** Seats a mob at the helm and casts off; see {@link justfatlard.big_boats.helm.Helm#take}. */

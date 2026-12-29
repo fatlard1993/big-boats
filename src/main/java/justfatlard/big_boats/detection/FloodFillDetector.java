@@ -38,7 +38,7 @@ public class FloodFillDetector {
 	 * @return the connected blocks, or why they could not be counted
 	 */
 	public static DetectionResult detect(Level world, BlockPos helmPos, int maxBlocks) {
-		return detect(world, helmPos, maxBlocks, Set.of());
+		return detect(world, helmPos, maxBlocks, Set.of(), pos -> false);
 	}
 
 	/**
@@ -64,16 +64,18 @@ public class FloodFillDetector {
 	 * jetty does not make the jetty hers.
 	 *
 	 * @param ship the world positions of the ship's blocks as it stands
+	 * @param kept whether a block that is not hers has to stay where it is, and with it all that is reached only through it
 	 */
-	public static DetectionResult detect(Level world, BlockPos helmPos, int maxBlocks, Set<BlockPos> ship) {
-		DetectionResult beside = walk(world, helmPos, maxBlocks, ship, false);
+	public static DetectionResult detect(Level world, BlockPos helmPos, int maxBlocks, Set<BlockPos> ship, Predicate<BlockPos> kept) {
+		DetectionResult beside = walk(world, helmPos, maxBlocks, ship, kept, false);
 		if (ship.isEmpty() || beside instanceof DetectionResult.Success) return beside;
-		DetectionResult meeting = walk(world, helmPos, maxBlocks, ship, true);
+		DetectionResult meeting = walk(world, helmPos, maxBlocks, ship, kept, true);
 		return meeting instanceof DetectionResult.Success ? meeting : beside;
 	}
 
 	/** @param meeting whether every block that is not already hers has to meet the one it was reached from */
-	private static DetectionResult walk(Level world, BlockPos helmPos, int maxBlocks, Set<BlockPos> ship, boolean meeting) {
+	private static DetectionResult walk(Level world, BlockPos helmPos, int maxBlocks, Set<BlockPos> ship,
+			Predicate<BlockPos> kept, boolean meeting) {
 		List<ShipBlock> blocks = new ArrayList<>();
 		Set<BlockPos> visited = new HashSet<>();
 		Queue<BlockPos> queue = new ArrayDeque<>();
@@ -131,6 +133,10 @@ public class FloodFillDetector {
 						if (fitting) continue;
 						if (ours == null) ours = state.getShape(world, pos);
 						if (!touches(ours, direction, theirs.getShape(world, adjacent))) continue;
+					}
+					if ((ShipBlockUtils.isShipEligible(theirs) || ShipBlockUtils.ridesOnShip(theirs)) && kept.test(adjacent)) {
+						visited.add(adjacent);
+						continue;
 					}
 				}
 				visited.add(adjacent);
