@@ -4,6 +4,11 @@
 		"Build a ship out of ordinary blocks, put a helm on it, christen it with a bottle and sail the whole thing away as one vessel."
 	],
 	"versions": {
+		"1.8.6": [
+			"Stepping off the helm of a flying ship as she climbs no longer drops you through her deck, and nobody who has only just stood up is dropped as she docks.",
+			"A dead head knocked off your ship at sea drops what it holds there, instead of taking it along for good.",
+			"A new icon in the mod list."
+		],
 		"1.8.5": [
 			"A compass linked to a lodestone aboard your ship points at her while she sails and wherever she docks, instead of going blank.",
 			"A door locked with Moredoor 1.0.29 or newer stays locked aboard your ship, at sea and wherever she docks, and a sliding door still slides.",
