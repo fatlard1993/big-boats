@@ -179,7 +179,7 @@ public class ShipDocking {
 	 */
 	public DockStats placeBlocks(ServerLevel world, List<ShipBlock> blocks,
 								  double helmX, double helmY, double helmZ,
-								  ShipBlockUtils.SnappedRotation snap) {
+								  ShipBlockUtils.SnappedRotation snap, UUID ship) {
 		int cos = snap.cos();
 		int sin = snap.sin();
 		net.minecraft.world.level.block.Rotation blockRotation = ShipBlockUtils.yawToBlockRotation(snap.yawDegrees());
@@ -210,6 +210,7 @@ public class ShipDocking {
 			if (existing.isAir() || existing.liquid()) {
 				world.setBlock(worldPos, rotatedState, STRUCTURE_WRITE);
 				newDockedPositions.add(worldPos);
+				if (rotatedState.is(Blocks.LODESTONE)) Lodestones.laid(world, ship, block.relativePos(), worldPos);
 
 				block.paint().ifPresent(colour -> DyedChestPaint.lay(world, worldPos, colour));
 				if (rotatedState.hasBlockEntity()) {
@@ -237,6 +238,7 @@ public class ShipDocking {
 			} else {
 				salvageObstructedBlock(world, block, worldPos);
 				salvaged.add(block.relativePos());
+				if (rotatedState.is(Blocks.LODESTONE)) Lodestones.lost(world, ship, block.relativePos());
 				// A painted chest that cannot be set down comes apart into a chest and its dye,
 				// which is what breaking one does. The colour was taken off its old position when
 				// the ship sailed, so without this the dye is simply gone.
@@ -303,7 +305,7 @@ public class ShipDocking {
 										 double helmX, double helmY, double helmZ,
 										 ShipBlockUtils.SnappedRotation snap,
 										 Map<BlockPos, Integer> posToBlockIndex,
-										 ShipSeats seats) {
+										 ShipSeats seats, UUID ship) {
 		int cos = snap.cos();
 		int sin = snap.sin();
 		net.minecraft.world.level.block.Rotation inverseRotation = ShipBlockUtils.yawToBlockRotation(-snap.yawDegrees());
@@ -341,6 +343,8 @@ public class ShipDocking {
 				if (locked != null && !standing.isAir()) {
 					updatedBlocks.set(locked, updatedBlocks.get(locked).withState(standing.rotate(inverseRotation)));
 				}
+
+				if (standing.is(Blocks.LODESTONE)) Lodestones.lifted(world, ship, blocks.get(posToBlockIndex.get(pos)).relativePos(), pos);
 
 				BlockEntity blockEntity = world.getBlockEntity(pos);
 				if (blockEntity != null) {

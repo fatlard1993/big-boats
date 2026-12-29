@@ -388,7 +388,7 @@ public class MultiBlockShipEntity extends Entity {
 		Set<Entity> carried = aboard;
 		ShipDocking.DockStats[] placed = new ShipDocking.DockStats[1];
 		PandoricalApi.landing().makeRoom(world, reach, entity -> entity == this || carried.contains(entity) || ownsChildEntity(entity),
-			() -> placed[0] = docking.placeBlocks(world, blocks, helmX, this.getY(), helmZ, snap));
+			() -> placed[0] = docking.placeBlocks(world, blocks, helmX, this.getY(), helmZ, snap, this.getUUID()));
 		ShipDocking.DockStats stats = placed[0];
 
 		// A block that could not be set down was handed back as an item. It is not the ship's any
@@ -529,7 +529,7 @@ public class MultiBlockShipEntity extends Entity {
 
 		// Capture decorations, snapshot block entities, remove blocks from world
 		List<ShipBlock> moored = blocks;
-		replaceBlocks(docking.removeBlocks(world, blocks, helmX, this.getY(), helmZ, snap, posToBlockIndex, seats));
+		replaceBlocks(docking.removeBlocks(world, blocks, helmX, this.getY(), helmZ, snap, posToBlockIndex, seats, this.getUUID()));
 		blocksLeftWorld = true;
 		fire.carriedAboard(this, alightInPort, world.getRandom());
 
@@ -1448,6 +1448,10 @@ public class MultiBlockShipEntity extends Entity {
 				&& this.level() instanceof ServerLevel scanWorld) {
 			ticksSinceSeatScan = 0;
 			seats.scan(scanWorld, blocks, tickPose, this.getBoundingBox().inflate(hullReach()));
+		}
+
+		if (this.tickCount % 20 == 0 && this.level() instanceof ServerLevel stoneWorld) {
+			Lodestones.sailing(stoneWorld, this.getUUID(), blocks, tickPose);
 		}
 
 		if (lighting.hasLightSources() && this.level() instanceof ServerLevel serverWorld) {

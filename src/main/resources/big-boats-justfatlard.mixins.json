@@ -15,7 +15,8 @@
     "AtSeaTicksMixin",
     "ArrowsAtSeaMixin",
     "ThrownAtSeaMixin",
-    "FireAtSeaMixin"
+    "FireAtSeaMixin",
+    "CompassFollowsMixin"
   ],
   "injectors": {
     "defaultRequire": 1
