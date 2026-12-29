@@ -11,6 +11,7 @@ import net.minecraft.world.level.block.BrittleIceBlock;
 import net.minecraft.world.level.block.IceBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CocoaBlock;
 import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.FlowerBlock;
 import net.minecraft.world.level.block.KelpBlock;
@@ -20,9 +21,13 @@ import net.minecraft.world.level.block.LilyPadBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SeaPickleBlock;
 import net.minecraft.world.level.block.SeagrassBlock;
+import net.minecraft.world.level.block.SignBlock;
 import net.minecraft.world.level.block.SnowLayerBlock;
+import net.minecraft.world.level.block.StandingSignBlock;
 import net.minecraft.world.level.block.SugarCaneBlock;
 import net.minecraft.world.level.block.VineBlock;
+import net.minecraft.world.level.block.WallHangingSignBlock;
+import net.minecraft.world.level.block.WallSignBlock;
 import net.minecraft.world.level.block.WebBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -167,6 +172,28 @@ public final class ShipBlockUtils {
 	 */
 	public static boolean ridesOnShip(BlockState state) {
 		return state.hasProperty(BlockStateProperties.LAYERS);
+	}
+
+	/**
+	 * Whether this block is a sign, a hanging lantern or a cocoa pod held up by the block it was
+	 * reached from, going {@code toward} it: where that one goes, it goes, whether or not the two are
+	 * drawn touching.
+	 */
+	public static boolean isFixedTo(BlockState state, Direction toward) {
+		Block block = state.getBlock();
+		if (block instanceof StandingSignBlock) return toward == Direction.UP;
+		if (block instanceof WallSignBlock) return toward == state.getValue(WallSignBlock.FACING);
+		if (block instanceof WallHangingSignBlock) {
+			return toward.getAxis().isHorizontal() && toward.getAxis() != state.getValue(WallHangingSignBlock.FACING).getAxis();
+		}
+		if (block instanceof CocoaBlock) return toward == state.getValue(CocoaBlock.FACING).getOpposite();
+		return toward == Direction.DOWN && isFixedToSomething(state);
+	}
+
+	/** Whether {@link #isFixedTo} is ever so of this block. */
+	public static boolean isFixedToSomething(BlockState state) {
+		return state.getBlock() instanceof SignBlock || state.getBlock() instanceof CocoaBlock
+			|| state.hasProperty(BlockStateProperties.HANGING) && state.getValue(BlockStateProperties.HANGING);
 	}
 
 	public static Rotation yawToBlockRotation(float yaw) {

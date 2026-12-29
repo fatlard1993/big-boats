@@ -58,7 +58,10 @@ public class FloodFillDetector {
 	 * <p>Anything else beside her is taken for part of her, which is how a lantern hung in port
 	 * comes along. Where that will not do - a slab of hers level with an island's edge has the whole
 	 * island counted as ship - only what her blocks meet is, the same question
-	 * {@link #detectGrounding} asks before it calls her afloat.
+	 * {@link #detectGrounding} asks before it calls her afloat. A sign or a lantern goes with what it
+	 * is fixed to all the same ({@link ShipBlockUtils#isFixedTo}): one hanging is drawn short of the
+	 * block it hangs from. Like a pile, it is a way into nothing further, so a sign hung out over a
+	 * jetty does not make the jetty hers.
 	 *
 	 * @param ship the world positions of the ship's blocks as it stands
 	 */
@@ -118,12 +121,14 @@ public class FloodFillDetector {
 			// Mark adjacent positions visited at enqueue time to prevent queue pollution. One passed
 			// over for not touching stays unvisited, so a neighbour it does touch can still reach it.
 			VoxelShape ours = null;
+			boolean fitting = meeting && ShipBlockUtils.isFixedToSomething(state);
 			for (Direction direction : Direction.values()) {
 				BlockPos adjacent = pos.relative(direction);
 				if (visited.contains(adjacent)) continue;
 				if (!ship.contains(adjacent) && world.isLoaded(adjacent)) {
 					BlockState theirs = world.getBlockState(adjacent);
-					if (ShipBlockUtils.isShipEligible(theirs) && (meeting || ShipBlockUtils.isKnockedLooseByShip(world, adjacent, theirs))) {
+					if (ShipBlockUtils.isShipEligible(theirs) && !ShipBlockUtils.isFixedTo(theirs, direction) && (meeting || ShipBlockUtils.isKnockedLooseByShip(world, adjacent, theirs))) {
+						if (fitting) continue;
 						if (ours == null) ours = state.getShape(world, pos);
 						if (!touches(ours, direction, theirs.getShape(world, adjacent))) continue;
 					}
@@ -195,7 +200,10 @@ public class FloodFillDetector {
 		// so the two shapes are asked whether they share any area across the face between them.
 		Set<BlockPos> adjacentSolids = new HashSet<>();
 		for (BlockPos shipPos : shipPositions) {
-			VoxelShape ours = world.getBlockState(shipPos).getShape(world, shipPos);
+			BlockState hers = world.getBlockState(shipPos);
+			// A sign hung out against the quay is not what holds her to it.
+			if (ShipBlockUtils.isFixedToSomething(hers)) continue;
+			VoxelShape ours = hers.getShape(world, shipPos);
 			for (Direction direction : Direction.values()) {
 				BlockPos adjacent = shipPos.relative(direction);
 				if (shipPositions.contains(adjacent)) continue;
