@@ -4,6 +4,9 @@
 		"Build a ship out of ordinary blocks, put a helm on it, christen it with a bottle and sail the whole thing away as one vessel."
 	],
 	"versions": {
+		"1.9.0": [
+			"A cannon from Block Cannon built into your ship fires out past her own side while she sails."
+		],
 		"1.8.6": [
 			"Stepping off the helm of a flying ship as she climbs no longer drops you through her deck, and nobody who has only just stood up is dropped as she docks.",
 			"A dead head knocked off your ship at sea drops what it holds there, instead of taking it along for good.",

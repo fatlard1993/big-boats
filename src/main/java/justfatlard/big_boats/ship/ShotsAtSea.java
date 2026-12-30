@@ -40,6 +40,40 @@ public final class ShotsAtSea {
 	 */
 	private static final Set<Projectile> SPENT = Collections.newSetFromMap(new WeakHashMap<>());
 
+	/** Shots on their way out of the ship they were fired from, whose own blocks do not stop them. */
+	private static final Map<Projectile, Outbound> OUTBOUND = new WeakHashMap<>();
+
+	/** A ship a shot is leaving, and the box round all her blocks, in her own frame. */
+	private record Outbound(MultiBlockShipEntity ship, AABB blocks) {
+		/** Whether the shot is still inside her. In port or gone, she is no ship under way, and it is out of her. */
+		boolean holds(Vec3 at) {
+			return !ship.isRemoved() && ship.getShipState() == MultiBlockShipEntity.ShipState.SAILING && blocks.contains(ship.pose().toLocalPoint(at));
+		}
+	}
+
+	/**
+	 * Something aboard this ship fires this shot: her own blocks do not stop it on its way out. Once
+	 * it has been clear of her it is a shot like any other, and one that comes down on her strikes
+	 * her. Every other ship stops it from the first.
+	 */
+	public static void leaving(Projectile shot, MultiBlockShipEntity ship) {
+		AABB blocks = null;
+		for (RelativeBlockPos cell : HullCells.of(ship).keySet()) {
+			AABB one = new AABB(cell.x(), cell.y(), cell.z(), cell.x() + 1, cell.y() + 1, cell.z() + 1);
+			blocks = blocks == null ? one : blocks.minmax(one);
+		}
+		if (blocks != null) OUTBOUND.put(shot, new Outbound(ship, blocks.inflate(1)));
+	}
+
+	/** The ship this shot is still inside of, on its way out of her, or null. */
+	private static @Nullable MultiBlockShipEntity leftFrom(Projectile shot, Vec3 at) {
+		Outbound outbound = OUTBOUND.get(shot);
+		if (outbound == null) return null;
+		if (outbound.holds(at)) return outbound.ship();
+		OUTBOUND.remove(shot);
+		return null;
+	}
+
 	/** A ship under way, told each tick she sails on the server. */
 	static void sailing(MultiBlockShipEntity ship) {
 		if (!ship.level().isClientSide()) SAILING.add(ship);
@@ -52,10 +86,11 @@ public final class ShotsAtSea {
 		Vec3 from = context.getFrom();
 		Vec3 to = found.getType() == HitResult.Type.MISS ? context.getTo() : found.getLocation();
 		AABB path = new AABB(from, to);
+		MultiBlockShipEntity own = leftFrom(projectile, from);
 		BlockHitResult nearest = null;
 		double nearestSq = from.distanceToSqr(to);
 		for (MultiBlockShipEntity ship : SAILING) {
-			if (ship.isRemoved() || ship.level() != level || ship.getShipState() != MultiBlockShipEntity.ShipState.SAILING) continue;
+			if (ship == own || ship.isRemoved() || ship.level() != level || ship.getShipState() != MultiBlockShipEntity.ShipState.SAILING) continue;
 			if (!ship.getBoundingBox().inflate(ship.hullReach() + 1).intersects(path)) continue;
 			BlockHitResult hit = struck(ship, context, from, to);
 			if (hit == null) continue;
