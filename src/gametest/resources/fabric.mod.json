@@ -20,6 +20,7 @@
 			"justfatlard.big_boats.gametest.CrewThroughDocking",
 			"justfatlard.big_boats.gametest.CrewThroughDockingServed",
 			"justfatlard.big_boats.gametest.SetDownInTheSky",
+			"justfatlard.big_boats.gametest.SetDownByAHitch",
 			"justfatlard.big_boats.gametest.LootStaysTaken",
 			"justfatlard.big_boats.gametest.WorksAtSea",
 			"justfatlard.big_boats.gametest.LocksAndLootAtSea",

@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerConnection;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerContext;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.Connection;
 import net.minecraft.server.MinecraftServer;
@@ -30,11 +31,15 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
 import java.util.Random;
+import java.util.function.Consumer;
 
 /**
  * Whoever is aboard a flying ship is on her boards once she docks, however she was moving: her
  * pilot stepping off, a passenger standing or jumping, and one getting up off a cushion about when
  * she docks. There is nothing under her to stand on, and feet a hair inside a floor fall through it.
+ *
+ * <p>She is steered and watched on the server's own ticks, so that a voyage is a few long waits: a test
+ * run can hurry those, and never a wait of one tick.
  */
 public final class SetDownInTheSky implements FabricClientGameTest {
 	private static final int UP = 50;
@@ -47,7 +52,7 @@ public final class SetDownInTheSky implements FabricClientGameTest {
 		Way(double along, double up, double turn) { this.along = along; this.up = up; this.turn = turn; }
 	}
 
-	private enum Doing { STANDING, JUMPING, GETTING_UP, HITCHING }
+	enum Doing { STANDING, JUMPING, GETTING_UP, HITCHING }
 
 	/** A slow line, both ways, counted in the game's ticks: the test's own server is reached at once. */
 	private static final class Lag extends ChannelDuplexHandler {
@@ -99,14 +104,6 @@ public final class SetDownInTheSky implements FabricClientGameTest {
 		}
 	}
 
-	private static void sleep(long millis) {
-		try {
-			Thread.sleep(millis);
-		} catch (InterruptedException e) {
-			throw new AssertionError(e);
-		}
-	}
-
 	private static void turn(MultiBlockShipEntity ship, double degrees) {
 		try {
 			var yaw = MultiBlockShipEntity.class.getDeclaredField("yawRadians");
@@ -121,6 +118,13 @@ public final class SetDownInTheSky implements FabricClientGameTest {
 	public void runTest(ClientGameTestContext context) {
 		// A smoke run is the SmokeTest's; this starts a server, so only a full run comes here.
 		if (!Smoke.full()) return;
+		voyages(context, true, 3, () -> {}, Doing.STANDING, Doing.JUMPING, Doing.GETTING_UP);
+	}
+
+	/** @param hitch the server held up, before she docks and after */
+	static void voyages(ClientGameTestContext context, boolean pilots, int times, Runnable hitch, Doing... doings) {
+		steered = false;
+		steering = null;
 		try (TestDedicatedServerContext server = context.worldBuilder().createServer(onFreePort());
 				TestDedicatedServerConnection connection = server.connect()) {
 			connection.waitForChunksRender();
@@ -158,7 +162,7 @@ public final class SetDownInTheSky implements FabricClientGameTest {
 			List<String> lost = new ArrayList<>();
 
 			// Her pilot, with the keys a player presses: climbing or diving still as they step off.
-			for (Way way : new Way[] {Way.UP, Way.DOWN, Way.AHEAD, Way.UP, Way.DOWN, Way.AHEAD}) {
+			for (Way way : pilots ? new Way[] {Way.UP, Way.DOWN, Way.AHEAD, Way.UP, Way.DOWN, Way.AHEAD} : new Way[0]) {
 				Vec3 seat = server.computeOnServer(s -> {
 					check(ship.tryMount(player), "the ship takes her pilot");
 					if (ship.isDocked()) ship.undock();
@@ -187,10 +191,8 @@ public final class SetDownInTheSky implements FabricClientGameTest {
 			for (int each : new int[] {0, 3, 8}) {
 				lag.set(context, each);
 				for (Way way : Way.values()) {
-					for (int again = 0; again < 3; again++) {
-						for (Doing doing : Doing.values()) {
-							// The slow server is the server's trouble whatever the player's line is like.
-							if (doing == Doing.HITCHING && again > 0) continue;
+					for (int again = 0; again < times; again++) {
+						for (Doing doing : doings) {
 							board(context, server, ship, player, cow, amidships, each, lost);
 							if (doing == Doing.GETTING_UP) {
 								server.runOnServer(s -> check(player.startRiding(s.overworld().getEntity(cushion), true, false), "sits down"));
@@ -212,9 +214,9 @@ public final class SetDownInTheSky implements FabricClientGameTest {
 								sail(context, server, ship, way, before);
 							}
 							server.runOnServer(s -> {
-								if (doing == Doing.HITCHING) sleep(1500);
+								hitch.run();
 								helmsman(s, cow).stopRiding();
-								if (doing == Doing.HITCHING) sleep(1500);
+								hitch.run();
 							});
 							String who = "a passenger " + doing + (doing == Doing.GETTING_UP ? " " + before + " ticks before" : "")
 								+ ", going " + way + ", " + 2 * each + " ticks of lag";
@@ -265,17 +267,34 @@ public final class SetDownInTheSky implements FabricClientGameTest {
 	}
 
 	private static void sail(ClientGameTestContext context, TestDedicatedServerContext server, MultiBlockShipEntity ship, Way way, int ticks) {
-		for (int tick = 0; tick < ticks; tick++) {
-			server.runOnServer(s -> {
-				Vec3 ahead = justfatlard.big_boats.util.ShipBlockUtils.rotateXZ(way.along, 0, ship.pose().yawRadians());
-				nudge(ship, "helmX", ahead.x);
-				nudge(ship, "helmZ", ahead.z);
-				turn(ship, way.turn);
-				// Her own easing is what moves her in height, so she is held well off it.
-				if (way.up != 0) nudge(ship, "heldY", ship.getY() + Math.signum(way.up) * 5 - field(ship, "heldY"));
+		if (ticks == 0) return;
+		int[] sailed = {0};
+		eachTick(context, server, ticks, s -> {
+			sailed[0]++;
+			Vec3 ahead = justfatlard.big_boats.util.ShipBlockUtils.rotateXZ(way.along, 0, ship.pose().yawRadians());
+			nudge(ship, "helmX", ahead.x);
+			nudge(ship, "helmZ", ahead.z);
+			turn(ship, way.turn);
+			// Her own easing is what moves her in height, so she is held well off it.
+			if (way.up != 0) nudge(ship, "heldY", ship.getY() + Math.signum(way.up) * 5 - field(ship, "heldY"));
+		});
+		check(server.computeOnServer(s -> sailed[0]) == ticks, "she was steered for " + sailed[0] + " ticks and not " + ticks);
+	}
+
+	private static volatile Consumer<MinecraftServer> doing;
+	private static boolean listening;
+
+	/** Done before each of the server's next ticks, as many as are waited for. */
+	private static void eachTick(ClientGameTestContext context, TestDedicatedServerContext server, int ticks, Consumer<MinecraftServer> what) {
+		if (!listening) {
+			listening = true;
+			ServerTickEvents.START_SERVER_TICK.register(s -> {
+				if (doing != null) doing.accept(s);
 			});
-			context.waitTick();
 		}
+		server.runOnServer(s -> doing = what);
+		context.waitTicks(ticks);
+		server.runOnServer(s -> doing = null);
 	}
 
 	/** Docked, and the player on her boards within a step or two of the spot they were at, the whole time after. */
@@ -286,13 +305,15 @@ public final class SetDownInTheSky implements FabricClientGameTest {
 			context.waitTick();
 			check(++waited < 20, who + ": she never docked");
 		}
-		double lowest = Double.MAX_VALUE, furthest = 0;
-		for (int tick = 0; tick < ticks; tick++) {
-			Vec3 at = server.computeOnServer(s -> ship.pose().toLocalPoint(player.position()));
-			lowest = Math.min(lowest, at.y);
-			furthest = Math.max(furthest, Math.hypot(at.x - spot.x, at.z - spot.z));
-			context.waitTick();
-		}
+		double[] seen = {Double.MAX_VALUE, 0, 0};
+		eachTick(context, server, ticks, s -> {
+			Vec3 at = ship.pose().toLocalPoint(player.position());
+			seen[0] = Math.min(seen[0], at.y);
+			seen[1] = Math.max(seen[1], Math.hypot(at.x - spot.x, at.z - spot.z));
+			seen[2]++;
+		});
+		double lowest = server.computeOnServer(s -> seen[0]), furthest = seen[1];
+		check(seen[2] == ticks, who + " was watched for " + seen[2] + " ticks and not " + ticks);
 		boolean aboard = lowest > -0.01 && furthest < 1.6;
 		System.out.printf("[big-boats test] %s: lowest %.2f from her deck, %.2f from their spot: %s%n", who, lowest, furthest, aboard ? "aboard" : "LOST");
 		if (!aboard) lost.add(who);
