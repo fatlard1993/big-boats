@@ -1,5 +1,6 @@
 package justfatlard.big_boats.ship;
 
+import justfatlard.big_boats.util.Land;
 import justfatlard.big_boats.util.RelativeBlockPos;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -188,7 +189,7 @@ public class ShipLighting {
 			// Called while the ship is being loaded, so the chunks around it are mid-flight.
 			// Reading an absent one loads it, which is chunk loading re-entered from inside
 			// chunk loading; the ship asks again next tick through its own sweep.
-			if (!world.isLoaded(pos)) continue;
+			if (!Land.here(world, pos)) continue;
 			BlockState state = world.getBlockState(pos);
 			if (state.getBlock() == Blocks.LIGHT) {
 				world.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);

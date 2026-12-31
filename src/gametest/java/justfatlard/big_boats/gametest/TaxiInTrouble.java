@@ -112,6 +112,7 @@ public final class TaxiInTrouble implements FabricClientGameTest {
 		});
 		quay.context.waitTicks(200);
 		UUID her = quay.ship.getUUID();
+		for (int waited = 0; waited < 1200 && quay.ask(s -> quay.level(s).getEntity(her) != null); waited += 20) quay.context.waitTicks(20);
 		check(quay.ask(s -> quay.level(s).getEntity(her) == null), "her ground never unloaded, so this proves nothing");
 		quay.run(s -> quay.player().teleportTo(x + 0.5, y + 3, z + 0.5));
 		quay.server.runCommand("forceload add %d %d %d %d".formatted(x - Quay.WIDE, z - Quay.LONG, x + Quay.WIDE, z + Quay.LONG));

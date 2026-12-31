@@ -1,5 +1,6 @@
 package justfatlard.big_boats.ship;
 
+import justfatlard.big_boats.util.Land;
 import justfatlard.big_boats.util.RelativeBlockPos;
 import justfatlard.big_boats.util.ShipBlockUtils;
 import net.minecraft.core.BlockPos;
@@ -175,7 +176,7 @@ public class ShipCollision {
 
 		for (LongIterator it = positionsToCheck.iterator(); it.hasNext(); ) {
 			pos.set(it.nextLong());
-			if (!world.isLoaded(pos)) {
+			if (!Land.here(world, pos)) {
 				return new Move(true, 1);
 			}
 
@@ -252,7 +253,7 @@ public class ShipCollision {
 
 		for (LongIterator it = positionsToCheck.iterator(); it.hasNext(); ) {
 			pos.set(it.nextLong());
-			if (!world.isLoaded(pos)) {
+			if (!Land.here(world, pos)) {
 				return true;
 			}
 
@@ -277,7 +278,7 @@ public class ShipCollision {
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 		for (LongIterator it = positions.iterator(); it.hasNext(); ) {
 			pos.set(it.nextLong());
-			if (!world.isLoaded(pos) || !justfatlard.big_boats.helm.Lookout.passable(world.getBlockState(pos))) return false;
+			if (!Land.here(world, pos) || !justfatlard.big_boats.helm.Lookout.passable(world.getBlockState(pos))) return false;
 		}
 		return !overlapsShips(positions, otherShipPositions);
 	}

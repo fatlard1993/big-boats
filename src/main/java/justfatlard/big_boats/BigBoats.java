@@ -1,6 +1,7 @@
 package justfatlard.big_boats;
 
 import justfatlard.big_boats.block.HelmBlock;
+import justfatlard.big_boats.util.Land;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.item.enchantment.Enchantment;
 import justfatlard.big_boats.block.HelmBlockEntity;
@@ -334,7 +335,7 @@ public class BigBoats implements ModInitializer {
 				for (int y = cleanupMinY; y <= cleanupMaxY; y++) {
 					var checkPos = new BlockPos(col[0], y, col[1]);
 					// Unloaded chunks are not swept and are certainly not generated to be swept.
-					if (!cleanupWorld.isLoaded(checkPos)) continue;
+					if (!Land.here(cleanupWorld, checkPos)) continue;
 					if (cleanupWorld.getBlockState(checkPos).getBlock() == Blocks.LIGHT) {
 						cleanupWorld.setBlock(checkPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
 						cleanupRemoved++;

@@ -126,7 +126,7 @@ public final class ShipBlockUtils {
 		for (Direction side : Direction.values()) {
 			BlockPos neighbourPos = pos.relative(side);
 			// Unloaded reads as air; a neighbour nobody can see is not evidence of a spur.
-			if (world instanceof LevelReader reader && !reader.hasChunkAt(neighbourPos)) {
+			if (world instanceof LevelReader reader && !Land.here(reader, neighbourPos.getX(), neighbourPos.getZ())) {
 				if (++supports > allowed) return false;
 				continue;
 			}

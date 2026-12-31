@@ -3,6 +3,7 @@ package justfatlard.big_boats.helm;
 import it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import java.util.Set;
+import justfatlard.big_boats.util.Land;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.level.Level;
@@ -74,7 +75,7 @@ final class SeaChart {
 		byte known = this.seen.get(cell);
 		long now = this.level.getGameTime();
 		if (known != 0 && now - this.seenAt.get(cell) < STALE) return known;
-		if (!this.level.isLoaded(new BlockPos(x, this.bottom, z))) return known;
+		if (!Land.here(this.level, new BlockPos(x, this.bottom, z))) return known;
 		this.left--;
 		byte found = CLEAR;
 		for (int dx = 0; dx < CELL && found == CLEAR; dx++) {

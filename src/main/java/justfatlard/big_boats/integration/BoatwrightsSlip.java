@@ -12,6 +12,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import justfatlard.big_boats.BigBoats;
 import justfatlard.big_boats.block.HelmBlock;
 import justfatlard.big_boats.ship.Christening;
+import justfatlard.big_boats.util.Land;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
@@ -204,7 +205,7 @@ public final class BoatwrightsSlip {
 		LAUNCHES.clear();
 		for (Launch launch : due) {
 			try {
-				if (!launch.level().hasChunkAt(launch.helm())
+				if (!Land.here(launch.level(), launch.helm())
 						|| !(launch.level().getBlockState(launch.helm()).getBlock() instanceof HelmBlock)) {
 					continue;
 				}
@@ -305,7 +306,7 @@ public final class BoatwrightsSlip {
 		// Room on the shore for the workbench and the stores, where the jetty starts.
 		for (int side = JETTY_FROM; side <= 0; side++) {
 			BlockPos column = shore.relative(across, side);
-			if (!level.hasChunkAt(column)) return null;
+			if (!Land.here(level, column)) return null;
 			for (int up = 1; up <= 3; up++) {
 				BlockState above = level.getBlockState(column.atY(deckY + up));
 				if (!above.isAir() && !above.canBeReplaced()) return null;
@@ -331,7 +332,7 @@ public final class BoatwrightsSlip {
 
 	/** The top of dry, solid ground here, or MIN_VALUE for water, an unloaded column, or no ground. */
 	private static int landTop(ServerLevel level, int x, int z) {
-		if (!level.hasChunkAt(x, z)) return Integer.MIN_VALUE;
+		if (!Land.here(level, x, z)) return Integer.MIN_VALUE;
 		int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
 		BlockState top = level.getBlockState(new BlockPos(x, y, z));
 		if (!top.getFluidState().isEmpty() || !top.isSolid()) return Integer.MIN_VALUE;
@@ -340,7 +341,7 @@ public final class BoatwrightsSlip {
 
 	/** The surface of open water here, or MIN_VALUE when the column's top is not water or not loaded. */
 	private static int waterSurface(ServerLevel level, int x, int z) {
-		if (!level.hasChunkAt(x, z)) return Integer.MIN_VALUE;
+		if (!Land.here(level, x, z)) return Integer.MIN_VALUE;
 		int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - 1;
 		BlockState top = level.getBlockState(new BlockPos(x, y, z));
 		if (!top.is(Blocks.WATER) || !top.getFluidState().is(FluidTags.WATER)) return Integer.MIN_VALUE;

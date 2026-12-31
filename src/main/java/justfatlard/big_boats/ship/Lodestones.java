@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import justfatlard.big_boats.BigBoats;
+import justfatlard.big_boats.util.Land;
 import justfatlard.big_boats.util.RelativeBlockPos;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -176,7 +177,7 @@ public final class Lodestones extends SavedData {
 
 	private static boolean standsAt(MinecraftServer server, GlobalPos at) {
 		ServerLevel there = server.getLevel(at.dimension());
-		return there != null && there.isLoaded(at.pos()) && there.getBlockState(at.pos()).is(Blocks.LODESTONE);
+		return there != null && Land.here(there, at.pos()) && there.getBlockState(at.pos()).is(Blocks.LODESTONE);
 	}
 
 	private static @Nullable Stamp stamp(ItemStack compass) {

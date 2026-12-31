@@ -16,6 +16,7 @@ import justfatlard.big_boats.ship.ShipBlock;
 import justfatlard.big_boats.ship.ShipPose;
 import justfatlard.big_boats.ship.sea.Fire;
 
+import justfatlard.big_boats.util.Land;
 import justfatlard.big_boats.util.ShipBlockUtils;
 import justfatlard.pvp_dimensions.api.ArenaGame;
 import justfatlard.pvp_dimensions.api.GameRun;
@@ -341,7 +342,7 @@ public final class FleetBattle implements ArenaGame {
 			List<BlockPos> blocks = List.copyOf(ship.getDockedBlockPositions());
 			ship.discard();
 			for (BlockPos pos : blocks) {
-				if (!run.level().hasChunkAt(pos)) continue;
+				if (!Land.here(run.level(), pos)) continue;
 				run.level().setBlock(pos, pos.getY() <= side.deckY - 1 ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState(),
 					Block.UPDATE_CLIENTS);
 			}
@@ -463,7 +464,7 @@ public final class FleetBattle implements ArenaGame {
 		if (!ship.isDocked()) return ship.getBlockCount();
 		int standing = 0;
 		for (BlockPos pos : ship.getDockedBlockPositions()) {
-			if (level.hasChunkAt(pos) && ShipBlockUtils.isShipEligible(level.getBlockState(pos))) standing++;
+			if (Land.here(level, pos) && ShipBlockUtils.isShipEligible(level.getBlockState(pos))) standing++;
 		}
 		return standing;
 	}
@@ -524,12 +525,12 @@ public final class FleetBattle implements ArenaGame {
 		if (player.level() != level) return;
 		BlockPos under = player.blockPosition().below();
 		Side any = state.sides[0];
-		if (under.getY() != any.deckY - 1 || !level.hasChunkAt(under)) return;
+		if (under.getY() != any.deckY - 1 || !Land.here(level, under)) return;
 		List<BlockPos> raft = new ArrayList<>();
 		for (int dx = -1; dx <= 1; dx++) {
 			for (int dz = -1; dz <= 1; dz++) {
 				BlockPos plank = under.offset(dx, 0, dz);
-				if (!level.hasChunkAt(plank) || !level.getBlockState(plank).is(Blocks.OAK_PLANKS)) return;
+				if (!Land.here(level, plank) || !level.getBlockState(plank).is(Blocks.OAK_PLANKS)) return;
 				raft.add(plank);
 			}
 		}
@@ -660,7 +661,7 @@ public final class FleetBattle implements ArenaGame {
 			for (int index : indices) {
 				if (blocks.get(index).isHelm()) continue;
 				BlockPos pos = Strikes.dockedAt(ship, blocks.get(index));
-				if (!docked.contains(pos) || !level.hasChunkAt(pos)) continue;
+				if (!docked.contains(pos) || !Land.here(level, pos)) continue;
 				level.setBlock(pos, pos.getY() <= side.deckY - 1 ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
 			}
 		} else {

@@ -10,6 +10,7 @@ import justfatlard.big_boats.ship.HullCells;
 import justfatlard.big_boats.ship.MultiBlockShipEntity;
 import justfatlard.big_boats.ship.ShipBlock;
 import justfatlard.big_boats.ship.ShipConfig;
+import justfatlard.big_boats.util.Land;
 import justfatlard.big_boats.util.RelativeBlockPos;
 import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
 import net.minecraft.core.BlockPos;
@@ -125,7 +126,7 @@ public final class Fire {
 		Set<RelativeBlockPos> alight = new HashSet<>();
 		for (ShipBlock block : ship.getBlocks()) {
 			BlockPos pos = standsAt(ship, block);
-			if (!level.hasChunkAt(pos)) continue;
+			if (!Land.here(level, pos)) continue;
 			for (Direction side : Direction.values()) {
 				if (level.getBlockState(pos.relative(side)).getBlock() instanceof BaseFireBlock) {
 					alight.add(block.relativePos());
@@ -288,7 +289,7 @@ public final class Fire {
 
 	/** Fire set on a block standing in the world, on its top where it can be or else beside it: whether it took. */
 	public static boolean setAlight(ServerLevel level, BlockPos pos) {
-		if (!level.hasChunkAt(pos)) return false;
+		if (!Land.here(level, pos)) return false;
 		for (Direction side : new Direction[] {Direction.UP, Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST}) {
 			BlockPos flame = pos.relative(side);
 			if (!level.getBlockState(flame).isAir() || !BaseFireBlock.canBePlacedAt(level, flame, side.getOpposite())) continue;

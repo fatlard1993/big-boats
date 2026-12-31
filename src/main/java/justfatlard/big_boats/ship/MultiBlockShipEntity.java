@@ -3,6 +3,7 @@ package justfatlard.big_boats.ship;
 import com.mojang.serialization.Codec;
 import justfatlard.big_boats.BigBoats;
 import justfatlard.big_boats.detection.FloodFillDetector;
+import justfatlard.big_boats.util.Land;
 import justfatlard.big_boats.util.PlayerInputStorage;
 import justfatlard.big_boats.util.RelativeBlockPos;
 import justfatlard.big_boats.util.ShipBlockUtils;
@@ -1945,7 +1946,7 @@ public class MultiBlockShipEntity extends Entity {
 		BlockPos helmPos = getHelmBlockPos();
 		// Only where the answer is knowable. An unloaded chunk has no block to ask about, and
 		// "absent" is the wrong reading of "not here right now".
-		if (!world.isLoaded(helmPos)) return;
+		if (!Land.here(world, helmPos)) return;
 		if (world.getBlockState(helmPos).getBlock() instanceof HelmBlock) return;
 
 		LOGGER.info("Docked ship '{}' has lost its helm at {}; releasing its {} blocks",

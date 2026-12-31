@@ -2,6 +2,7 @@ package justfatlard.big_boats.detection;
 
 import justfatlard.big_boats.ship.ShipBlock;
 import justfatlard.big_boats.ship.ShipConfig;
+import justfatlard.big_boats.util.Land;
 import justfatlard.big_boats.util.ShipBlockUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -103,7 +104,7 @@ public class FloodFillDetector {
 			// so the walk simply ended at the chunk border and returned a partial ship that no
 			// caller could tell from a whole one - the truncation the old comment here claimed
 			// to be preventing.
-			if (!world.isLoaded(pos)) {
+			if (!Land.here(world, pos)) {
 				return new DetectionResult.Unloaded(pos);
 			}
 
@@ -127,7 +128,7 @@ public class FloodFillDetector {
 			for (Direction direction : Direction.values()) {
 				BlockPos adjacent = pos.relative(direction);
 				if (visited.contains(adjacent)) continue;
-				if (!ship.contains(adjacent) && world.isLoaded(adjacent)) {
+				if (!ship.contains(adjacent) && Land.here(world, adjacent)) {
 					BlockState theirs = world.getBlockState(adjacent);
 					if (ShipBlockUtils.isShipEligible(theirs) && !ShipBlockUtils.isFixedTo(theirs, direction) && (meeting || ShipBlockUtils.isKnockedLooseByShip(world, adjacent, theirs))) {
 						if (fitting) continue;
@@ -254,7 +255,7 @@ public class FloodFillDetector {
 			// Unloaded ground is not ground we can judge, and reading it would load the chunk:
 			// getBlockState loads if absent, so an unguarded walk of a few thousand positions can
 			// generate terrain on the server thread while a player waits.
-			if (!world.isLoaded(pos)) {
+			if (!Land.here(world, pos)) {
 				continue;
 			}
 

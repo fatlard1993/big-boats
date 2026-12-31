@@ -9,6 +9,7 @@ import java.util.Set;
 import justfatlard.big_boats.ship.MultiBlockShipEntity;
 import justfatlard.big_boats.ship.ShipBlock;
 import justfatlard.big_boats.ship.ShipPose;
+import justfatlard.big_boats.util.Land;
 import justfatlard.big_boats.util.ShipBlockUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -73,14 +74,14 @@ public final class Lookout {
 		Set<BlockPos> cells = new HashSet<>();
 		for (ShipBlock block : ship.getBlocks()) {
 			BlockPos cell = pose.toWorldBlockPos(block.relativePos(), snap.cos(), snap.sin());
-			if (!level.isLoaded(cell) || level.isOutsideBuildHeight(cell) || others.contains(cell.asLong())) return Clearance.BLOCKED;
+			if (!Land.here(level, cell) || level.isOutsideBuildHeight(cell) || others.contains(cell.asLong())) return Clearance.BLOCKED;
 			if (!passable(level.getBlockState(cell)) && !own.contains(cell)) return Clearance.BLOCKED;
 			cells.add(cell);
 		}
 		for (BlockPos cell : cells) {
 			for (Direction side : Direction.values()) {
 				BlockPos beside = cell.relative(side);
-				if (cells.contains(beside) || own.contains(beside) || !level.isLoaded(beside)) continue;
+				if (cells.contains(beside) || own.contains(beside) || !Land.here(level, beside)) continue;
 				if (ShipBlockUtils.isShipEligible(level.getBlockState(beside))) return Clearance.TOUCHING;
 			}
 		}

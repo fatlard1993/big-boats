@@ -1,5 +1,6 @@
 package justfatlard.big_boats.ship;
 
+import justfatlard.big_boats.util.Land;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -110,7 +111,7 @@ public final class DrySpace {
 				for (int z = z0; z <= z1; z++) {
 					if (x != x0 && x != x1 && z != z0 && z != z1) continue;
 					cursor.set(x, y, z);
-					if (!level.isLoaded(cursor)) continue;
+					if (!Land.here(level, cursor)) continue;
 					if (!level.getFluidState(cursor).isEmpty()) return OptionalInt.of(y);
 				}
 			}

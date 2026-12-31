@@ -10,6 +10,7 @@ import java.util.PriorityQueue;
 import java.util.Set;
 import justfatlard.big_boats.ship.MultiBlockShipEntity;
 import justfatlard.big_boats.ship.ShipPose;
+import justfatlard.big_boats.util.Land;
 import justfatlard.big_boats.util.ShipBlockUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
@@ -138,7 +139,7 @@ final class HarbourPlan {
 			int dx = this.columns % this.size, dz = this.columns / this.size;
 			int x = this.west + dx, z = this.north + dz;
 			pos.set(x, this.hull.bottom(), z);
-			if (!this.level.isLoaded(pos)) {
+			if (!Land.here(this.level, pos)) {
 				this.unseen = true;
 				for (int y = 0; y < this.height; y++) this.mark(dx, y, dz);
 				continue;
