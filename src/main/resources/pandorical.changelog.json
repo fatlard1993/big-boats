@@ -4,6 +4,9 @@
 		"Build a ship out of ordinary blocks, put a helm on it, christen it with a bottle and sail the whole thing away as one vessel."
 	],
 	"versions": {
+		"1.9.1": [
+			"Two ship's helms combine in an anvil, a breeze rod's gift too."
+		],
 		"1.9.0": [
 			"A cannon from Block Cannon built into your ship fires out past her own side while she sails."
 		],
