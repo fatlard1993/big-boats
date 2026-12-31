@@ -4,6 +4,9 @@
 		"Build a ship out of ordinary blocks, put a helm on it, christen it with a bottle and sail the whole thing away as one vessel."
 	],
 	"versions": {
+		"1.9.2": [
+			"Chests stay open, and a bucket of water lands where you threw it, on a ship at full sail."
+		],
 		"1.9.1": [
 			"Two ship's helms combine in an anvil, a breeze rod's gift too."
 		],
