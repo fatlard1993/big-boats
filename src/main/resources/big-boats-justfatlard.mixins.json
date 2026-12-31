@@ -7,6 +7,7 @@
     "CushionSurvivesMixin",
     "HangingEntityAccessor",
     "InteractionAccessor",
+    "SentDataAccessor",
     "ServerGamePacketListenerMixin",
     "AtSeaLevelMixin",
     "AtSeaBlockEntityMixin",
@@ -16,7 +17,8 @@
     "ArrowsAtSeaMixin",
     "ThrownAtSeaMixin",
     "FireAtSeaMixin",
-    "CompassFollowsMixin"
+    "CompassFollowsMixin",
+    "HelmsCombineMixin"
   ],
   "injectors": {
     "defaultRequire": 1

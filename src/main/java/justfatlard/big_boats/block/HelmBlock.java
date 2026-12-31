@@ -207,14 +207,16 @@ public class HelmBlock extends HorizontalDirectionalBlock implements EntityBlock
 			enchant(drop, params.getLevel(), BigBoats.TONNAGE, helm.getTonnage());
 			enchant(drop, params.getLevel(), BigBoats.RAM, helm.getRam());
 			enchant(drop, params.getLevel(), BigBoats.WINDBORNE, state.getValue(WINDBORNE) ? 1 : 0);
-			if (state.getValue(WINDBORNE)) {
-				// What the item model reads to draw the rod: a model can test this component, and
-				// cannot ask which enchantments a stack carries.
-				drop.set(DataComponents.CUSTOM_MODEL_DATA, new net.minecraft.world.item.component.CustomModelData(
-					List.of(), List.of(), List.of(WINDBORNE_MODEL), List.of()));
-			}
+			showRod(drop, params.getLevel());
 		}
 		return drops;
+	}
+
+	/** What the item model reads to draw a Windborne helm's rod: it can test this component, and cannot ask which enchantments a stack carries. */
+	public static void showRod(ItemStack stack, Level world) {
+		if (levelOf(stack, world, BigBoats.WINDBORNE) == 0) return;
+		stack.set(DataComponents.CUSTOM_MODEL_DATA, new net.minecraft.world.item.component.CustomModelData(
+			List.of(), List.of(), List.of(WINDBORNE_MODEL), List.of()));
 	}
 
 	private static void enchant(ItemStack stack, Level world, ResourceKey<Enchantment> key, int level) {

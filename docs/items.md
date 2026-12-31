@@ -19,6 +19,8 @@ The ship's wheel, required for every ship. Place it facing the direction you wan
 ```
 S = Stick, I = Iron Ingot, P = Any Planks
 
+Two helms combine in an anvil, as two swords do: the first takes on the second's enchantments, a breeze rod's too, and two of the same level make the next.
+
 ### Tonnage
 An enchantment for the helm, from the enchanting table, books, loot and trades. It sets how large a ship the helm can hold together, including blocks absorbed later:
 
