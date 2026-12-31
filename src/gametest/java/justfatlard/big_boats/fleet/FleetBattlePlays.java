@@ -78,7 +78,18 @@ public final class FleetBattlePlays implements FabricClientGameTest {
 						"team " + team + "'s sloop is not whole: helm, hull, start " + java.util.Arrays.toString(count));
 					check(ship.getBlocks().stream().allMatch(block -> !block.blockState().isAir()), "a sloop carries air");
 				}
+				player.getInventory().clearContent();
 				game.joined(run, player);
+				// With nothing added by another mod, the ships are as they are drawn and the kit is the battle's own.
+				MultiBlockShipEntity drawn = FleetBattle.shipOf(run, 0);
+				var plan = Hulls.draw(Hulls.Kind.SMALL, net.minecraft.core.Direction.WEST, net.minecraft.world.item.DyeColor.RED);
+				check(drawn.getBlocks().stream().allMatch(block -> {
+					var planned = plan.get(new BlockPos(block.relativePos().x(), block.relativePos().y(), block.relativePos().z()));
+					return planned != null && block.blockState().is(planned.getBlock());
+				}), "the red sloop is not built as she is drawn");
+				List<String> kit = new ArrayList<>();
+				for (ItemStack stack : player.getInventory()) if (!stack.isEmpty()) kit.add(stack.getCount() + " " + stack.getItem());
+				check(kit.equals(List.of("1 minecraft:water_bucket", "4 minecraft:tnt", "1 minecraft:flint_and_steel")), "the kit is " + kit);
 				MultiBlockShipEntity ours = FleetBattle.shipOf(run, 0);
 				check(player.blockPosition().getY() == ours.getHelmBlockPos().getY()
 						&& player.blockPosition().distSqr(ours.getHelmBlockPos()) <= 9,
@@ -334,7 +345,10 @@ public final class FleetBattlePlays implements FabricClientGameTest {
 	 * {@link #WIDTH} wide in the sky, each place asked for a basin of water, and a record of how it
 	 * ended.
 	 */
-	private static final class Arena implements GameRun {
+	static final class Arena implements GameRun {
+		/** Which side every player is on, and the switches turned the other way from their default. */
+		int side;
+		final java.util.Set<String> flipped = new java.util.HashSet<>();
 		private final ServerLevel level;
 		private final BlockPos center;
 		private final CompoundTag data = new CompoundTag();
@@ -355,7 +369,7 @@ public final class FleetBattlePlays implements FabricClientGameTest {
 		@Override public BlockPos center() { return center; }
 		@Override public BlockPos at(int east, int y, int south) { return center.offset(east - WIDTH / 2, y, south - WIDTH / 2); }
 		@Override public int width() { return WIDTH; }
-		@Override public int team(ServerPlayer player) { return 0; }
+		@Override public int team(ServerPlayer player) { return side; }
 		@Override public int teams() { return 2; }
 		@Override public String teamName(int team) { return team == 0 ? "Red" : "Blue"; }
 		@Override public int secondsLeft() { return -1; }
@@ -387,7 +401,7 @@ public final class FleetBattlePlays implements FabricClientGameTest {
 			for (BlockPos pos : BlockPos.betweenClosed(from, to)) level.setBlock(pos, block.defaultBlockState(), Block.UPDATE_CLIENTS);
 		}
 
-		@Override public boolean toggle(Setting.Toggle setting) { return setting.byDefault(); }
+		@Override public boolean toggle(Setting.Toggle setting) { return setting.byDefault() != flipped.contains(setting.key()); }
 		@Override public int number(Setting.Number setting) { return setting.byDefault(); }
 		@Override public String choice(Setting.Choice setting) { return setting.byDefault(); }
 		@Override public void winPlayer(ServerPlayer player, String how) { this.won = 0; this.how = how; }

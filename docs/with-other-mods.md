@@ -21,7 +21,7 @@ Each mod's front page has a picture of her afloat: [a pirate brigantine and a lo
 - **[Kragle](https://github.com/fatlard1993/kragle)**: a glued block goes into a ship only for the players the glue lets break it. Anybody else is told whose glue it is, or sails without it, and without anything reached only through it. Glue on single blocks goes with them; a glued area stays where it is.
 - **[Dead Heads](https://github.com/fatlard1993/dead-heads)**: a dead head aboard keeps everything in it wherever she sails, and its compass follows it (1.4.1 or newer). An older Dead Heads' head stays standing where it was when she casts off, with everything still in it.
 - **[Loot Ender](https://github.com/fatlard1993/loot-ender)**: a loot chest aboard opens as each player's own copy, at sea as on land.
-- **[Block Cannon](https://github.com/fatlard1993/block-cannon)**: a cannon built into her is packed, aimed and fired at sea as on land, and her own side does not stop its shot.
+- **[Block Cannon](https://github.com/fatlard1993/block-cannon)**: a cannon built into her is packed, aimed and fired at sea as on land, and her own side does not stop its shot. In a [fleet battle](fleet-battle.md) both ships have them.
 - **[Minicraft](https://github.com/fatlard1993/minicraft)**: a miniature aboard shows its little build while she sails.
 - **[Crosshair Corsair](https://github.com/fatlard1993/crosshair-corsair)**: the christening bottle aims with its crosshair for throwables.
 

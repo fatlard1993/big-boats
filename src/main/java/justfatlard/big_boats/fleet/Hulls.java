@@ -52,6 +52,11 @@ public final class Hulls {
 			return tonnage;
 		}
 
+		/** How far to either side of the helm her rail runs amidships. */
+		public int beam() {
+			return beam;
+		}
+
 		/** How far her hull reaches from its middle, the longer way. */
 		public int reach() {
 			return (bow - stern + 2) / 2;

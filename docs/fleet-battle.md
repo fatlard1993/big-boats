@@ -24,6 +24,10 @@ Your line in the corner of the screen shows your helm's strength and how much of
 
 A bow and 64 arrows, an iron axe for boarding, 32 oak planks for repairs, some cooked cod and a bucket of water for fires. With TNT allowed, four TNT and a flint and steel. With [Fire Arrows](https://github.com/fatlard1993/fire-arrows) installed, eight fire arrows too. You're handed it all again each time you come back.
 
+## Cannons
+
+With [Block Cannon](https://github.com/fatlard1993/block-cannon) installed, both ships have cannons in their rails and every sailor carries gunpowder and iron blocks for them. What each shot does to a ship is on [its own page](https://github.com/fatlard1993/block-cannon#in-a-fleet-battle). A switch on the preset's Game tab leaves them out.
+
 ## Settings
 
 On the Game tab of the editor, beside the built-in ones:
@@ -33,8 +37,18 @@ On the Game tab of the editor, beside the built-in ones:
 | Ships | Sloops | **Sloops**: nine blocks long, one mast, 78 blocks. **Ships**: fifteen long, two masts and a keel, 254 blocks, on a helm with one level of Tonnage |
 | TNT | on | Every sailor carries TNT and flint and steel |
 
-Everything else is the arena's own: the ground, its size, the time, the teams and the kit are all set in the preset like any other.
+Another mod may add settings of its own under these, as Block Cannon does. Everything else is the arena's own: the ground, its size, the time, the teams and the kit are all set in the preset like any other.
 
 ## Ground
 
 The ships want open water. On ground that isn't, each ship's place is dug out to a pool five blocks deep, and she can sail only as far as that.
+
+## Adding to it from another mod
+
+A mod can fit out both ships, add to the kit and hurt a ship with shots of its own. It names a class in its `fabric.mod.json`:
+
+```json
+"entrypoints": { "big-boats-fleet-battle": ["com.example.mymod.MyFitting"] }
+```
+
+The class implements `FleetFitting`: `settings()` for switches on the Game tab (each with a key of `big-boats-justfatlard:<your mod>_<name>`, as settings of this game), `fitOut` to change the blocks of a ship before she is christened, and `equip` for the kit. When a shot of the mod's lands, `Broadside.on` gives the enemy ship it struck, to knock blocks out of, set alight or take helm strength from; asked about a creature, it gives the ship whose helm they are at. It gives nothing for the gunner's own ship or for a ship in no battle. `Broadside.blast` does what TNT does there, to any ship near. The class is made only where PvP Dimensions is installed.

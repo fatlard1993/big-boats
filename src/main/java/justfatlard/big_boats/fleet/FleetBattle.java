@@ -2,6 +2,7 @@ package justfatlard.big_boats.fleet;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -21,6 +22,7 @@ import justfatlard.big_boats.util.ShipBlockUtils;
 import justfatlard.pvp_dimensions.api.ArenaGame;
 import justfatlard.pvp_dimensions.api.GameRun;
 import justfatlard.pvp_dimensions.api.Setting;
+import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
@@ -147,9 +149,25 @@ public final class FleetBattle implements ArenaGame {
 
 	private static final Map<String, State> STATES = new ConcurrentHashMap<>();
 	private static boolean listening;
+	private static @Nullable List<FleetFitting> fittings;
 
 	public FleetBattle() {
 		listen();
+		fittings();
+	}
+
+	/** What other mods add, each made once; one that fails to start is left out of the battle. */
+	private static synchronized List<FleetFitting> fittings() {
+		if (fittings != null) return fittings;
+		List<FleetFitting> found = new ArrayList<>();
+		for (var container : FabricLoader.getInstance().getEntrypointContainers(FleetFitting.ENTRYPOINT, FleetFitting.class)) {
+			try {
+				found.add(container.getEntrypoint());
+			} catch (RuntimeException e) {
+				LOGGER.warn("[{}] What {} adds to a fleet battle is left out", BigBoats.MOD_ID, container.getProvider().getMetadata().getId(), e);
+			}
+		}
+		return fittings = List.copyOf(found);
 	}
 
 	/** Once for the server's life, however many times the game is made: the strikes at sea, the blows to a helm. */
@@ -199,7 +217,9 @@ public final class FleetBattle implements ArenaGame {
 
 	@Override
 	public List<Setting> settings() {
-		return List.of(SIZE, TNT);
+		List<Setting> settings = new ArrayList<>(List.of(SIZE, TNT));
+		for (FleetFitting fitting : fittings()) settings.addAll(fitting.settings());
+		return List.copyOf(settings);
 	}
 
 	// --- The run ---
@@ -376,7 +396,7 @@ public final class FleetBattle implements ArenaGame {
 		}
 
 		BlockPos helm = middle.relative(ahead, -kind.middle());
-		for (Map.Entry<BlockPos, BlockState> block : Hulls.draw(kind, ahead, SAILS[team]).entrySet()) {
+		for (Map.Entry<BlockPos, BlockState> block : fittedOut(run, kind, ahead, Hulls.draw(kind, ahead, SAILS[team])).entrySet()) {
 			level.setBlock(helm.offset(block.getKey()), block.getValue(), Block.UPDATE_ALL);
 		}
 		if (level.getBlockEntity(helm) instanceof HelmBlockEntity entity) entity.setTonnage(kind.tonnage());
@@ -399,6 +419,22 @@ public final class FleetBattle implements ArenaGame {
 		side.standZ = ahead.getStepZ() * kind.standAhead();
 		side.deckY = helm.getY();
 		return side;
+	}
+
+	private static Map<BlockPos, BlockState> fittedOut(GameRun run, Hulls.Kind kind, Direction ahead, Map<BlockPos, BlockState> drawn) {
+		Map<BlockPos, BlockState> hull = drawn;
+		for (FleetFitting fitting : fittings()) {
+			Map<BlockPos, BlockState> fitted = new LinkedHashMap<>(hull);
+			try {
+				fitting.fitOut(run, kind, ahead, fitted);
+			} catch (RuntimeException e) {
+				LOGGER.warn("[{}] A ship of a fleet battle sails without what {} adds", BigBoats.MOD_ID, fitting.getClass().getName(), e);
+				continue;
+			}
+			fitted.put(BlockPos.ZERO, drawn.get(BlockPos.ZERO));
+			hull = fitted;
+		}
+		return hull;
 	}
 
 	private static void save(GameRun run, Side side) {
@@ -437,7 +473,7 @@ public final class FleetBattle implements ArenaGame {
 		return state;
 	}
 
-	private static @Nullable MultiBlockShipEntity ship(GameRun run, Side side) {
+	static @Nullable MultiBlockShipEntity ship(GameRun run, Side side) {
 		if (side.cached != null && !side.cached.isRemoved()) return side.cached;
 		side.cached = run.level().getEntity(side.ship) instanceof MultiBlockShipEntity ship && !ship.isRemoved() ? ship : null;
 		if (side.cached != null) side.cached.keepTo(waters(run, side.cached));
@@ -469,7 +505,7 @@ public final class FleetBattle implements ArenaGame {
 		return standing;
 	}
 
-	private static int side(GameRun run, ServerPlayer player) {
+	static int side(GameRun run, ServerPlayer player) {
 		int team = run.team(player);
 		return team < 0 ? -1 : team % SIDES;
 	}
@@ -553,9 +589,15 @@ public final class FleetBattle implements ArenaGame {
 		}
 		Item fire = BuiltInRegistries.ITEM.getOptional(FIRE_ARROW).orElse(null);
 		if (fire != null) player.getInventory().add(new ItemStack(fire, 8));
+		for (FleetFitting fitting : fittings()) fitting.equip(run, player);
 	}
 
 	// --- Strikes ---
+
+	/** The battles still being fought in this level. */
+	static List<State> fought(ServerLevel level) {
+		return STATES.values().stream().filter(state -> !state.over && state.run.level() == level).toList();
+	}
 
 	private static void everyTick(State state) {
 		if (state.over) return;
@@ -622,7 +664,7 @@ public final class FleetBattle implements ArenaGame {
 	}
 
 	/** A burning arrow's block, if it burns, set alight: at sea by {@link Fire}, in port by the game's own fire. */
-	private static void burn(State state, Side side, MultiBlockShipEntity ship, int index) {
+	static void burn(State state, Side side, MultiBlockShipEntity ship, int index) {
 		ShipBlock block = ship.getBlocks().get(index);
 		if (!block.blockState().ignitedByLava()) return;
 		ServerLevel level = state.run.level();
@@ -636,7 +678,7 @@ public final class FleetBattle implements ArenaGame {
 	}
 
 	/** TNT about to go off beside her: at sea it takes her blocks itself; in port the blast does, but never the helm. */
-	private static void blast(State state, Side side, MultiBlockShipEntity ship, Strikes.Hull hull, Vec3 at) {
+	static void blast(State state, Side side, MultiBlockShipEntity ship, Strikes.Hull hull, Vec3 at) {
 		int hit = blastHit(hull.distanceToHelm(ship.pose(), at));
 		if (hit > 0) weaken(state, side, ship, hit);
 		if (ship.isDocked()) return;
@@ -652,7 +694,7 @@ public final class FleetBattle implements ArenaGame {
 	}
 
 	/** These blocks of hers gone: at sea from what she carries, in port from where they stand. */
-	private static void take(State state, Side side, MultiBlockShipEntity ship, List<Integer> indices) {
+	static void take(State state, Side side, MultiBlockShipEntity ship, List<Integer> indices) {
 		if (indices.isEmpty()) return;
 		if (ship.isDocked()) {
 			ServerLevel level = state.run.level();
@@ -673,7 +715,7 @@ public final class FleetBattle implements ArenaGame {
 	}
 
 	/** Her helm takes a hit: it shudders, and at no strength left it breaks. */
-	private static void weaken(State state, Side side, MultiBlockShipEntity ship, int hit) {
+	static void weaken(State state, Side side, MultiBlockShipEntity ship, int hit) {
 		if (side.helm <= 0) return;
 		side.helm = Math.max(0, side.helm - hit);
 		state.run.data().putInt(KEY + side.team + ".helm", side.helm);
