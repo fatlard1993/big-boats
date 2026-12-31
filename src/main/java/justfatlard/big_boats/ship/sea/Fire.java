@@ -263,8 +263,9 @@ public final class Fire {
 		Vec3 reach = eye.add(player.getLookAngle().scale(player.blockInteractionRange()));
 		for (MultiBlockShipEntity ship : level.getEntitiesOfClass(MultiBlockShipEntity.class, player.getBoundingBox().inflate(SEARCH),
 				ship -> !ship.isDocked() && ship.fire().alight() > 0)) {
-			RelativeBlockPos struck = firstStruck(ship, eye, reach);
-			if (struck == null || ship.fire().douse(struck, DOUSE) == 0) continue;
+			RelativeBlockPos struck = ship.sailedLately().stream().map(since -> firstStruck(ship, eye.add(since), reach.add(since)))
+				.filter(rel -> rel != null && ship.fire().douse(rel, DOUSE) > 0).findFirst().orElse(null);
+			if (struck == null) continue;
 			Vec3 at = ship.pose().toWorldPoint(new Vec3(struck.x() + 0.5, struck.y() + 0.5, struck.z() + 0.5));
 			level.sendParticles(ParticleTypes.SPLASH, at.x, at.y + 0.5, at.z, 20, 0.6, 0.3, 0.6, 0.1);
 			level.playSound(null, at.x, at.y, at.z, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.8F, 1.0F);

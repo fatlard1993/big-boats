@@ -1070,6 +1070,18 @@ public class MultiBlockShipEntity extends Entity {
 	public double velocityZ() { return physics.getVelocityZ(); }
 	public double speed() { return physics.getSpeed(); }
 
+	/** Ticks of sailing a player aboard may be late by: the server has them on the deck of a round trip ago. */
+	private static final int LATEST = 8;
+
+	/**
+	 * How far she has come since each of the last few ticks, none first. Added to where the server has a player on her
+	 * deck, one of these puts them where they stand, so anything that asks what they can reach or see of her tries each.
+	 */
+	public java.util.List<Vec3> sailedLately() {
+		return java.util.stream.IntStream.rangeClosed(0, speed() > 0 ? LATEST : 0)
+			.mapToObj(ticks -> new Vec3(velocityX() * ticks, 0, velocityZ() * ticks)).toList();
+	}
+
 	@Override
 	protected void addPassenger(Entity passenger) {
 		super.addPassenger(passenger);

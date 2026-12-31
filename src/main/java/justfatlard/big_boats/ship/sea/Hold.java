@@ -276,7 +276,8 @@ public final class Hold {
 	boolean inReach(Player player, BlockPos pos, double buffer) {
 		Vec3 centre = toWorld(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
 		double reach = player.blockInteractionRange() + buffer + 0.75;
-		return player.getEyePosition().distanceToSqr(centre) <= reach * reach;
+		Vec3 eye = player.getEyePosition();
+		return ship.sailedLately().stream().anyMatch(since -> eye.add(since).distanceToSqr(centre) <= reach * reach);
 	}
 
 	Vec3 toWorld(double x, double y, double z) {

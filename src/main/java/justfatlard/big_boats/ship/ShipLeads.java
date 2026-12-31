@@ -56,8 +56,6 @@ public final class ShipLeads {
 	private static final double SCALE = 0.75;
 	/** Where on a fence a lead is tied, up from its foot. */
 	private static final double TIED_AT = 0.75;
-	/** Ticks of sailing a click may be late by: the deck a player aims from is a round trip old. */
-	private static final int LATEST_CLICK = 8;
 	/** Fences on from her own that still count as hers: she takes them aboard when she casts off. */
 	private static final int NEW_RAILING = 16;
 
@@ -146,9 +144,7 @@ public final class ShipLeads {
 	private static RelativeBlockPos aimedAt(MultiBlockShipEntity ship, Player player) {
 		Vec3 eye = player.getEyePosition();
 		Vec3 far = eye.add(player.getLookAngle().scale(player.blockInteractionRange()));
-		int late = ship.speed() > 0 ? LATEST_CLICK : 0;
-		for (int ticks = 0; ticks <= late; ticks++) {
-			Vec3 since = new Vec3(ship.velocityX() * ticks, 0, ship.velocityZ() * ticks);
+		for (Vec3 since : ship.sailedLately()) {
 			Vec3 from = ship.pose().toLocalPoint(eye.add(since));
 			Vec3 to = ship.pose().toLocalPoint(far.add(since));
 			ShipBlock nearest = null;
