@@ -4,6 +4,11 @@
 		"Build a ship out of ordinary blocks, put a helm on it, christen it with a bottle and sail the whole thing away as one vessel."
 	],
 	"versions": {
+		"1.9.6": [
+			"A ship that lifts out of the sea leaves its water behind, instead of carrying it up in her fences, stairs and slabs.",
+			"Ships sail through sculk veins, glow lichen, resin, roots, hanging moss and vines, and mushrooms, instead of stopping dead at them.",
+			"Ships steered by a villager or a golem tell sea from land where nobody has been yet, and plot straighter ways across it."
+		],
 		"1.9.5": [
 			"A dream, a workshop and other trips away that began on a moored ship bring you back aboard her after she has sailed."
 		],
