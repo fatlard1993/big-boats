@@ -8,18 +8,22 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerConnection;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
  * A ship with a plain helm sails through a grove of chorus as if it were not there: thicker across her
- * bow than the terrain she may knock loose in one move, and with none of her speed gone. One planted on
+ * bow than the terrain she may knock loose in one move, and with none of her speed gone, and the same of
+ * sculk veins and whatever else grows over rock or hangs from it. One planted on
  * her deck sails with her, and one she comes to rest in does not cost her any of her own blocks.
  */
 public final class ThroughChorus implements FabricClientGameTest {
@@ -61,27 +65,30 @@ public final class ThroughChorus implements FabricClientGameTest {
 			hold(context, server, connection, Input.EMPTY, 80);
 
 			Direction ahead = Direction.getApproximateNearest(way.x, 0, way.z), side = ahead.getClockWise();
-			Vec3 before = at(server, origin);
-			int grove = server.computeOnServer(s -> {
-				BlockPos bow = BlockPos.containing(before).atY(deck).relative(ahead, HALF + 3);
-				int planted = 0;
-				for (int on = 0; on < 3; on++) for (int across = -HALF - 2; across <= HALF + 2; across++) {
-					BlockPos foot = bow.relative(ahead, on).relative(side, across);
-					s.overworld().setBlock(foot.below(), Blocks.END_STONE.defaultBlockState(), QUIET);
-					for (int up = 0; up < 5; up++) {
-						var chorus = up == 4 ? Blocks.CHORUS_FLOWER : Blocks.CHORUS_PLANT;
-						s.overworld().setBlock(foot.above(up), chorus.defaultBlockState(), QUIET);
-						planted++;
+			for (boolean chorus : new boolean[] {true, false}) {
+				Vec3 before = at(server, origin);
+				int grove = server.computeOnServer(s -> {
+					BlockPos bow = BlockPos.containing(before).atY(deck).relative(ahead, HALF + 3);
+					int planted = 0;
+					for (int on = 0; on < 3; on++) for (int across = -HALF - 2; across <= HALF + 2; across++) {
+						BlockPos foot = bow.relative(ahead, on).relative(side, across);
+						s.overworld().setBlock(foot.below(), Blocks.END_STONE.defaultBlockState(), QUIET);
+						for (int up = 0; up < 5; up++) {
+							BlockState growth = !chorus ? OTHER_GROWTH.get(planted % OTHER_GROWTH.size())
+								: (up == 4 ? Blocks.CHORUS_FLOWER : Blocks.CHORUS_PLANT).defaultBlockState();
+							s.overworld().setBlock(foot.above(up), growth, QUIET);
+							planted++;
+						}
 					}
-				}
-				return planted;
-			});
-			hold(context, server, connection, FORWARD, RUN);
-			double sailed = at(server, origin).subtract(before).horizontalDistance();
-			System.out.println("[big-boats test] in the open she sails " + way.horizontalDistance() + ", through " + grove + " chorus " + sailed);
-			check(sailed > way.horizontalDistance() * 0.85, "chorus held her up: she sailed " + sailed + " where she sails " + way.horizontalDistance() + " in the open");
-
-			hold(context, server, connection, Input.EMPTY, 80);
+					return planted;
+				});
+				String what = chorus ? "chorus" : "sculk veins and the like";
+				hold(context, server, connection, FORWARD, RUN);
+				double sailed = at(server, origin).subtract(before).horizontalDistance();
+				System.out.println("[big-boats test] in the open she sails " + way.horizontalDistance() + ", through " + grove + " " + what + " " + sailed);
+				check(sailed > way.horizontalDistance() * 0.85, what + " held her up: she sailed " + sailed + " where she sails " + way.horizontalDistance() + " in the open");
+				hold(context, server, connection, Input.EMPTY, 80);
+			}
 			server.runOnServer(s -> {
 				MultiBlockShipEntity ship = ship(s, origin);
 				check(ship.getBlocks().size() == blocks && chorusAboard(ship) == 1, "she lost blocks on the way");
@@ -96,6 +103,12 @@ public final class ThroughChorus implements FabricClientGameTest {
 			});
 		}
 	}
+
+	private static final List<BlockState> OTHER_GROWTH = List.of(
+		Blocks.SCULK_VEIN.defaultBlockState().setValue(BlockStateProperties.DOWN, true), Blocks.RESIN_CLUMP.defaultBlockState().setValue(BlockStateProperties.DOWN, true),
+		Blocks.GLOW_LICHEN.defaultBlockState().setValue(BlockStateProperties.DOWN, true), Blocks.HANGING_ROOTS.defaultBlockState(), Blocks.PALE_HANGING_MOSS.defaultBlockState(),
+		Blocks.CAVE_VINES.defaultBlockState(), Blocks.WEEPING_VINES.defaultBlockState(), Blocks.TWISTING_VINES.defaultBlockState(), Blocks.SPORE_BLOSSOM.defaultBlockState(),
+		Blocks.BROWN_MUSHROOM.defaultBlockState());
 
 	private static final Input FORWARD = new Input(true, false, false, false, false, false, false);
 
@@ -117,7 +130,7 @@ public final class ThroughChorus implements FabricClientGameTest {
 	}
 
 	private static MultiBlockShipEntity ship(MinecraftServer s, BlockPos origin) {
-		var ships = s.overworld().getEntitiesOfClass(MultiBlockShipEntity.class, new AABB(origin).inflate(60));
+		var ships = s.overworld().getEntitiesOfClass(MultiBlockShipEntity.class, new AABB(origin).inflate(250));
 		check(!ships.isEmpty(), "no ship: the scene never christened");
 		return ships.get(0);
 	}

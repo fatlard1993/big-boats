@@ -203,7 +203,7 @@ public class ShipDocking {
 			// Dropped and written over rather than destroyed: destroying is a block update with
 			// the hull half placed around it, which is the thing STRUCTURE_WRITE is there to avoid.
 			if (!existing.isAir() && !existing.liquid()
-					&& (ShipBlockUtils.isBreakableByShip(existing) || ShipBlockUtils.isChorus(existing))) {
+					&& (ShipBlockUtils.isBreakableByShip(existing) || ShipBlockUtils.isWildGrowth(existing))) {
 				Block.dropResources(existing, world, worldPos, world.getBlockEntity(worldPos));
 				existing = Blocks.AIR.defaultBlockState();
 			}

@@ -34,11 +34,11 @@ An enchantment for the helm, from the enchanting table, books, loot and trades. 
 The rating is kept when the helm is placed, and a broken helm drops with its Tonnage. A bottle thrown at a ship too big for its helm is refused, with a message saying so.
 
 ### Ram
-An enchantment for the helm, from the same places as Tonnage. A hull always breaks plants, chorus trees, coral, brittle ice, and natural rock, sand or earth held on by two faces or fewer: a spur of reef, a lone rock. Each level of Ram lets one more face hold and the block still gives:
+An enchantment for the helm, from the same places as Tonnage. A hull always breaks plants, chorus trees, whatever grows over rock or hangs from it (sculk veins, lichen, resin, roots, moss, vines, mushrooms), coral, brittle ice, and natural rock, sand or earth held on by two faces or fewer: a spur of reef, a lone rock. Each level of Ram lets one more face hold and the block still gives:
 
 | Helm | Knocks loose |
 |------|--------------|
-| Plain | chorus, coral, brittle ice, and terrain held on 2 faces or fewer |
+| Plain | chorus and other wild growth, coral, brittle ice, and terrain held on 2 faces or fewer |
 | Ram I | terrain held on 3 faces, and ice and wild leaves however they are held: an icebreaker |
 | Ram II | terrain held on 4 faces: through ridges and ledges |
 | Ram III | terrain held on 5 faces: anything with a face open to the water, so she can bore into a cliff |

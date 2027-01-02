@@ -107,6 +107,14 @@ public final class WindAndRam implements FabricClientGameTest {
 				BlockPos brick = new BlockPos(x + 10, deck + 3, z + 6);
 				level.setBlockAndUpdate(brick, Blocks.STONE_BRICKS.defaultBlockState());
 				check(!ShipBlockUtils.isKnockedLooseByShip(level, brick, level.getBlockState(brick), 3), "no Ram breaks a lone built block");
+				for (Block solid : new Block[] {Blocks.SCULK, Blocks.SCULK_CATALYST, Blocks.RESIN_BLOCK,
+						Blocks.BROWN_MUSHROOM_BLOCK, Blocks.MUSHROOM_STEM, Blocks.END_STONE}) {
+					level.setBlock(brick, solid.defaultBlockState(), 18);
+					check(!ShipBlockUtils.isKnockedLooseByShip(level, brick, level.getBlockState(brick), 0), "a hull goes through solid " + solid);
+				}
+				for (Block grown : new Block[] {Blocks.SCULK_VEIN, Blocks.CAVE_VINES, Blocks.PALE_HANGING_MOSS, Blocks.BROWN_MUSHROOM}) {
+					check(ShipBlockUtils.isShipEligible(grown.defaultBlockState()), grown + " on a deck is left behind");
+				}
 			});
 
 			// The rod as players see it, standing out of the spare helm's pedestal: a look at the

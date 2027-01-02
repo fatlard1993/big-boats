@@ -27,6 +27,12 @@ import net.minecraft.world.level.block.StandingSignBlock;
 import net.minecraft.world.level.block.SugarCaneBlock;
 import net.minecraft.world.level.block.VineBlock;
 import net.minecraft.world.level.block.WallHangingSignBlock;
+import net.minecraft.world.level.block.GrowingPlantBlock;
+import net.minecraft.world.level.block.HangingMossBlock;
+import net.minecraft.world.level.block.HangingRootsBlock;
+import net.minecraft.world.level.block.MultifaceBlock;
+import net.minecraft.world.level.block.MushroomBlock;
+import net.minecraft.world.level.block.SporeBlossomBlock;
 import net.minecraft.world.level.block.WallSignBlock;
 import net.minecraft.world.level.block.WebBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -75,11 +81,19 @@ public final class ShipBlockUtils {
 	}
 
 	/**
-	 * Whether this is a chorus tree, which gives way to any hull as kelp does and costs her nothing.
-	 * Not among {@link #isBreakableByShip} with the kelp, because one planted on deck is hers.
+	 * What grows over rock and hangs from it, and chorus trees: sculk veins, lichen, resin, roots,
+	 * hanging moss and vines, mushrooms. It gives way to any hull as kelp does and costs her nothing.
+	 * Not among {@link #isBreakableByShip} with the kelp, because one growing on deck is hers.
 	 */
-	public static boolean isChorus(BlockState state) {
-		return state.is(Blocks.CHORUS_PLANT) || state.is(Blocks.CHORUS_FLOWER);
+	public static boolean isWildGrowth(BlockState state) {
+		Block block = state.getBlock();
+		return state.is(Blocks.CHORUS_PLANT) || state.is(Blocks.CHORUS_FLOWER)
+			|| block instanceof MultifaceBlock
+			|| block instanceof GrowingPlantBlock
+			|| block instanceof HangingRootsBlock
+			|| block instanceof HangingMossBlock
+			|| block instanceof SporeBlossomBlock
+			|| block instanceof MushroomBlock;
 	}
 
 	/**
@@ -96,7 +110,7 @@ public final class ShipBlockUtils {
 
 	/**
 	 * Whether a sailing hull clears this block from its path rather than stopping at it: coral
-	 * growing on the reef, chorus, and natural terrain held on by no more than
+	 * growing on the reef, chorus and other wild growth, and natural terrain held on by no more than
 	 * {@link #LOOSE_AT_MOST_SUPPORTS} faces, plus one face for each level of {@code ram}. From
 	 * Ram I a hull also breaks ice and the leaves of a tree, however they are held.
 	 *
@@ -114,7 +128,7 @@ public final class ShipBlockUtils {
 	 */
 	public static boolean isKnockedLooseByShip(BlockGetter world, BlockPos pos, BlockState state, int ram) {
 		Block block = state.getBlock();
-		if (block instanceof BaseCoralPlantTypeBlock || block instanceof SeaPickleBlock || isChorus(state)) return true;
+		if (block instanceof BaseCoralPlantTypeBlock || block instanceof SeaPickleBlock || isWildGrowth(state)) return true;
 		if (ram > 0 && (block instanceof IceBlock
 				|| block instanceof LeavesBlock && !state.getValue(LeavesBlock.PERSISTENT))) {
 			return true;

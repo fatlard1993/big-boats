@@ -189,7 +189,7 @@ public class ShipCollision {
 				continue;
 			}
 
-			if (ShipBlockUtils.isBreakableByShip(worldBlock) || ShipBlockUtils.isChorus(worldBlock)) {
+			if (ShipBlockUtils.isBreakableByShip(worldBlock) || ShipBlockUtils.isWildGrowth(worldBlock)) {
 				toBreak.add(pos.immutable());
 				continue;
 			}
