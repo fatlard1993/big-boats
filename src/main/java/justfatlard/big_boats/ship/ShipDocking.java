@@ -323,6 +323,7 @@ public class ShipDocking {
 		// Save block entity data and remove all placed blocks.
 		// Build mutable working copy, then return as immutable snapshot.
 		List<ShipBlock> updatedBlocks = new ArrayList<>(blocks);
+		Set<BlockPos> seaWater = Soaked.bySea(world, dockedBlockPositions);
 		for (BlockPos pos : dockedBlockPositions) {
 			if (posToBlockIndex.containsKey(pos)) {
 				// Paint first, while the chest is still standing at the position its colour is
@@ -344,6 +345,7 @@ public class ShipDocking {
 				// Her state as it stands now, not as it stood at her christening: a breeze rod bound
 				// into the helm while she lay moored, or a door left open, sails and docks as it is.
 				BlockState standing = world.getBlockState(pos);
+				if (seaWater.contains(pos)) standing = Soaked.dry(standing);
 				if (locked != null && !standing.isAir()) {
 					updatedBlocks.set(locked, updatedBlocks.get(locked).withState(standing.rotate(inverseRotation)));
 				}

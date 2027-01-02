@@ -8,6 +8,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerConnection;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.AABB;
 
@@ -15,7 +17,8 @@ import net.minecraft.world.phys.AABB;
  * The hold of a ship at sea is air. Under way her blocks are not in the world and the sea stands
  * where they are, so a player below her waterline was swimming, saw water and drowned. An open
  * boat's hull keeps it out as a closed one does, and what was dry at sea is bailed dry when she
- * docks, while the sea outside her stays the sea.
+ * docks, while the sea outside her stays the sea. What soaked into her own fences and stairs is left
+ * behind with it, and water she carries that it never touched is not.
  */
 public final class DryHoldAtSea implements FabricClientGameTest {
 
@@ -39,6 +42,17 @@ public final class DryHoldAtSea implements FabricClientGameTest {
 			fill(server, x - 2, deck - 3, z - 3, x + 2, deck, z + 2, "minecraft:oak_planks");
 			fill(server, x - 1, deck - 2, z - 2, x + 1, deck - 1, z + 1, "minecraft:water");
 			fill(server, x - 1, deck, z - 2, x + 1, deck, z + 1, "minecraft:air");
+			// Blocks that hold water: a fence down her side and one in the hold, both full of the sea, a
+			// slab for a window between the two, and a basin walled in on her rail that the sea never touches.
+			String wet = "[waterlogged=true]";
+			for (String block : new String[] {"oak_fence %d %d %d".formatted(x + 3, deck - 2, z), "oak_fence %d %d %d".formatted(x - 1, deck - 2, z),
+					"oak_slab %d %d %d".formatted(x + 2, deck - 1, z + 1), "oak_slab %d %d %d".formatted(x + 2, deck, z)}) {
+				String[] part = block.split(" ", 2);
+				server.runCommand("setblock " + part[1] + " minecraft:" + part[0] + wet);
+			}
+			for (int[] wall : new int[][] {{3, 0}, {1, 0}, {2, 1}}) server.runCommand("setblock %d %d %d minecraft:oak_planks".formatted(x + wall[0], deck + wall[1], z));
+			// As many taken from the stern rail, to stay inside what a plain helm holds.
+			fill(server, x - 2, deck, z + 2, x + 2, deck, z + 2, "minecraft:air");
 			server.runCommand("setblock %d %d %d big-boats-justfatlard:helm".formatted(x, deck + 1, z - 3));
 
 			server.runCommand("summon big-boats-justfatlard:christening_bottle %.1f %d %.1f {Motion:[0.0,-0.4,0.0]}".formatted(x + 2.5, deck + 10, z + 0.5));
@@ -51,6 +65,10 @@ public final class DryHoldAtSea implements FabricClientGameTest {
 				ship.undock();
 				// A cow at the wheel keeps her under way while the player goes below.
 				var cow = net.minecraft.world.entity.EntityTypes.COW.create(s.overworld(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+				check(!wet(ship, 3, -3, 3), "the fence down her side left with the sea in it");
+				check(!wet(ship, -1, -3, 3), "the fence in her hold left with the sea in it");
+				check(!wet(ship, 2, -2, 4), "the window in her side left with the sea in it");
+				check(wet(ship, 2, -1, 3), "the basin on her rail was emptied");
 				cow.snapTo(ship.getX(), ship.getY(), ship.getZ(), 0, 0);
 				s.overworld().addFreshEntity(cow);
 				check(cow.startRiding(ship, true, false), "a second rider to keep her sailing");
@@ -92,9 +110,29 @@ public final class DryHoldAtSea implements FabricClientGameTest {
 						}
 					}
 				}
+				check(wet(s.overworld().getBlockState(new BlockPos(x + 3, deck - 2, z))), "the fence down her side stands dry in the sea");
+				check(!wet(s.overworld().getBlockState(new BlockPos(x - 1, deck - 2, z))), "the fence in her dry hold came back full of water");
+				check(!wet(s.overworld().getBlockState(new BlockPos(x + 2, deck - 1, z + 1))), "the window in her side lets the sea into the hold");
+				check(wet(s.overworld().getBlockState(new BlockPos(x + 2, deck, z))), "the basin on her rail came back empty");
 				check(!s.overworld().getFluidState(new BlockPos(x + 4, deck - 1, z)).isEmpty(), "the sea beside her was drained");
 			});
 		}
+	}
+
+	private static boolean wet(BlockState state) {
+		return state.getValueOrElse(BlockStateProperties.WATERLOGGED, false);
+	}
+
+	/** The ship's own block this far from her helm. */
+	private static boolean wet(MultiBlockShipEntity ship, int dx, int dy, int dz) {
+		for (var block : ship.getBlocks()) {
+			var at = block.relativePos();
+			if (at.x() == dx && at.y() == dy && at.z() == dz) {
+				check(block.blockState().hasProperty(BlockStateProperties.WATERLOGGED), "the scene is wrong: " + block.blockState() + " at " + dx + " " + dy + " " + dz);
+				return wet(block.blockState());
+			}
+		}
+		throw new AssertionError("the ship never took the block at " + dx + " " + dy + " " + dz);
 	}
 
 	private static MultiBlockShipEntity ship(net.minecraft.server.MinecraftServer s, BlockPos origin) {
