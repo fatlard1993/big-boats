@@ -4,6 +4,9 @@
 		"Build a ship out of ordinary blocks, put a helm on it, christen it with a bottle and sail the whole thing away as one vessel."
 	],
 	"versions": {
+		"1.9.7": [
+			"Trapdoors that open as one hatch still do after a voyage, even one left open when the ship sailed."
+		],
 		"1.9.6": [
 			"A ship that lifts out of the sea leaves its water behind, instead of carrying it up in her fences, stairs and slabs.",
 			"Ships sail through sculk veins, glow lichen, resin, roots, hanging moss and vines, and mushrooms, instead of stopping dead at them.",
