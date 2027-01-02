@@ -4,6 +4,9 @@
 		"Build a ship out of ordinary blocks, put a helm on it, christen it with a bottle and sail the whole thing away as one vessel."
 	],
 	"versions": {
+		"1.9.5": [
+			"A dream, a workshop and other trips away that began on a moored ship bring you back aboard her after she has sailed."
+		],
 		"1.9.4": [
 			"A fleet battle can be fitted out by another mod, as Block Cannon does with cannons for both ships."
 		],
