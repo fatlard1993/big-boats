@@ -113,7 +113,7 @@ final class SeaChart {
 		byte guess = this.guessed.get(square);
 		if (guess == 0) {
 			this.left -= BIOME_COSTS;
-			var biome = this.level.getUncachedBiome((x * 16 + 8) >> 2, this.bottom >> 2, (z * 16 + 8) >> 2);
+			var biome = this.level.getUncachedBiome(x * 16 + 8, this.bottom, z * 16 + 8);
 			guess = (byte) (isWater(biome) ? 1 : 2);
 			this.guessed.put(square, guess);
 		}
